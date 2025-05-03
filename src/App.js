@@ -1,24 +1,27 @@
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import LoginPage from './pages/LoginPage';
+import CompanyDashboard from './pages/CompanyDashboard';
+import StudentDashboard from './pages/StudentDashboard';
+import SCADDashboard from './pages/SCADDashboard';
+import InternshipExplorerDashboard from './pages/InternshipExplorerDashboard';
+import ProStudentDashboard from './pages/ProStudentDashboard';
+import CompanyRegistration from './pages/CompanyRegistration'; // ✅ Import added
+import FacultyDashboard from './pages/FacultyDashboard';
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/company" element={<CompanyDashboard />} />
+        <Route path="/student" element={<StudentDashboard />} />
+        <Route path="/scad" element={<SCADDashboard />} />
+        <Route path="/explore" element={<InternshipExplorerDashboard />} />
+        <Route path="/prostudent" element={<ProStudentDashboard />} />
+        <Route path="/register-company" element={<CompanyRegistration />} /> {/* ✅ New Route */}
+        <Route path="/faculty" element={<FacultyDashboard />} />
+      </Routes>
+    </Router>
   );
 }
 
