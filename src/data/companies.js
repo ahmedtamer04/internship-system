@@ -1,0 +1,72 @@
+export const companies = [
+  {
+    id: 1,
+    name: "TechVision Solutions",
+    industry: "Information Technology",
+    size: "500-1000",
+    email: "careers@techvision.com",
+    logo: "https://placehold.co/400x400?text=TV",
+    description: "Leading software development company specializing in AI and ML solutions",
+    location: "Cairo, Egypt",
+    website: "www.techvision.com",
+    activeInternships: 5,
+    totalInterns: 25,
+    rating: 4.8
+  },
+  {
+    id: 2,
+    name: "EcoGreen Energy",
+    industry: "Renewable Energy",
+    size: "100-500",
+    email: "hr@ecogreen.com",
+    logo: "https://placehold.co/400x400?text=EG",
+    description: "Innovative renewable energy solutions provider",
+    location: "Alexandria, Egypt",
+    website: "www.ecogreen.com",
+    activeInternships: 3,
+    totalInterns: 15,
+    rating: 4.5
+  },
+  {
+    id: 3,
+    name: "FinanceHub",
+    industry: "Financial Services",
+    size: "1000+",
+    email: "careers@financehub.com",
+    logo: "https://placehold.co/400x400?text=FH",
+    description: "Leading financial technology and consulting firm",
+    location: "Giza, Egypt",
+    website: "www.financehub.com",
+    activeInternships: 8,
+    totalInterns: 40,
+    rating: 4.7
+  },
+  {
+    id: 4,
+    name: "MediaCraft",
+    industry: "Digital Media",
+    size: "50-100",
+    email: "internships@mediacraft.com",
+    logo: "https://placehold.co/400x400?text=MC",
+    description: "Creative digital media and marketing agency",
+    location: "Cairo, Egypt",
+    website: "www.mediacraft.com",
+    activeInternships: 4,
+    totalInterns: 20,
+    rating: 4.6
+  },
+  {
+    id: 5,
+    name: "HealthTech Solutions",
+    industry: "Healthcare Technology",
+    size: "200-500",
+    email: "careers@healthtech.com",
+    logo: "https://placehold.co/400x400?text=HT",
+    description: "Innovative healthcare technology solutions provider",
+    location: "Alexandria, Egypt",
+    website: "www.healthtech.com",
+    activeInternships: 6,
+    totalInterns: 30,
+    rating: 4.9
+  }
+]; 

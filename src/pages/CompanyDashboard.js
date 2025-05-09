@@ -1,406 +1,963 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { FaUserGraduate, FaCalendarAlt, FaChartBar, FaCheckCircle, FaEnvelope, FaDownload, FaInfoCircle, FaBriefcase, FaUserPlus, FaClipboardList, FaPlus, FaClock, FaSearch, FaFilter, FaBuilding, FaMoneyBillWave } from 'react-icons/fa';
+import siemensLogo from '../assets/Siemens.jpg';
+import InternshipPostForm from '../components/InternshipPostForm';
+import DocumentUpload from '../components/DocumentUpload';
+import EmailNotifications from '../components/EmailNotifications';
+import '../styles/InternshipForm.css';
+import '../styles/DocumentUpload.css';
+import '../styles/EmailNotifications.css';
+import { generateInternshipReport, generateEvaluationReport, generateDocumentReport, downloadPDF } from '../utils/pdfGenerator';
 
 function CompanyDashboard() {
-  const navigate = useNavigate();
+  // Tabs
+  const [tab, setTab] = useState('internships');
+
+  // Company data
+  const [companyInfo] = useState({
+    name: 'Siemens',
+    industry: 'Engineering & Technology',
+    size: 'Large Enterprise',
+    logo: siemensLogo,
+    location: 'Cairo, Egypt',
+    website: 'www.siemens.com.eg',
+    description: 'Siemens is a global technology powerhouse that brings together the digital and physical worlds to benefit customers and society. The company focuses on intelligent infrastructure, sustainable energy, and digital transformation.'
+  });
 
   const [internships, setInternships] = useState([
     {
-      title: 'Frontend Developer Internship',
-      description: 'Build UI with React and collaborate with designers.',
-      type: 'Remote',
-      deadline: '2025-06-01',
-      duration: '3 months',
-      paid: 'Paid',
-      salary: '3000',
-      skills: 'React, HTML, CSS, Git',
-      status: 'Approved',
-      feedback: 'SCAD approved ✅',
-      applicants: [
-        {
-          name: 'Ziad Khaled',
-          email: 'ziad@guc.com',
-          status: 'Pending',
-          current: true,
-          finalized: false,
-          evaluation: 'Excellent communication'
-        },
-        {
-          name: 'Lina Farouk',
-          email: 'lina@guc.com',
-          status: 'Accepted',
-          current: false,
-          finalized: true,
-          evaluation: 'Strong technical delivery'
-        }
-      ]
+      id: 1, 
+      title: 'Software Development Intern', 
+      duration: '3 months', 
+      status: 'Active', 
+      applicants: 15, 
+      startDate: '2024-06-01', 
+      endDate: '2024-08-31', 
+      requirements: 'Computer Science/Engineering student, Knowledge of Java/Python, Basic understanding of software development lifecycle'
     },
-    {
-      title: 'AI Research Intern',
-      description: 'Support model training and data prep in Python.',
-      type: 'On-Site',
-      deadline: '2025-07-10',
-      duration: '2 months',
-      paid: 'Unpaid',
-      salary: '',
-      skills: 'Python, ML, TensorFlow',
-      status: 'Pending',
-      feedback: 'Awaiting SCAD review',
-      applicants: [
-        {
-          name: 'Mariam Samir',
-          email: 'mariam@guc.com',
-          status: 'Pending',
-          current: false,
-          finalized: false,
-          evaluation: ''
-        },
-        {
-          name: 'Ahmed Tamer',
-          email: 'ahmed@guc.com',
-          status: 'Pending',
-          current: false,
-          finalized: false,
-          evaluation: ''
-        }
-      ]
+    { 
+      id: 2, 
+      title: 'Automation Engineering Intern', 
+      duration: '3 months',
+      status: 'Active', 
+      applicants: 8, 
+      startDate: '2024-06-01', 
+      endDate: '2024-08-31', 
+      requirements: 'Mechatronics/Industrial Engineering student, PLC programming basics, AutoCAD knowledge'
+    },
+    { 
+      id: 3, 
+      title: 'Digital Solutions Intern', 
+      duration: '2 months', 
+      status: 'Draft', 
+      applicants: 0, 
+      startDate: '2024-07-01', 
+      endDate: '2024-08-31', 
+      requirements: 'Business/IT student, Strong analytical skills, Interest in digital transformation'
+    },
+    { 
+      id: 4, 
+      title: 'Power Systems Intern', 
+      duration: '3 months', 
+      status: 'Completed', 
+      applicants: 12, 
+      startDate: '2024-01-01', 
+      endDate: '2024-03-31', 
+      requirements: 'Electrical Engineering student, Power systems knowledge, Strong technical background'
     }
   ]);
 
-  const [form, setForm] = useState({
-    title: '',
-    description: '',
-    type: '',
-    deadline: '',
-    duration: '',
-    paid: 'Unpaid',
-    salary: '',
-    skills: ''
+  const [applicants, setApplicants] = useState([
+    { 
+      id: 1, 
+      name: 'Ahmed Hassan', 
+      major: 'Computer Engineering', 
+      semester: 8, 
+      status: 'Interviewed', 
+      email: 'ahmed.h@guc.edu.eg', 
+      internship: 'Software Development Intern', 
+      appliedDate: '2024-03-15',
+      gpa: 3.7,
+      skills: 'Java, Python, Git, Agile'
+    },
+    { 
+      id: 2, 
+      name: 'Sara Mahmoud', 
+      major: 'Mechatronics Engineering', 
+      semester: 7, 
+      status: 'Applied', 
+      email: 'sara.m@guc.edu.eg', 
+      internship: 'Automation Engineering Intern', 
+      appliedDate: '2024-03-18',
+      gpa: 3.5,
+      skills: 'PLC, AutoCAD, Arduino'
+    },
+    { 
+      id: 3, 
+      name: 'Omar Khaled', 
+      major: 'Computer Science', 
+      semester: 6, 
+      status: 'Accepted', 
+      email: 'omar.k@guc.edu.eg', 
+      internship: 'Software Development Intern', 
+      appliedDate: '2024-03-10',
+      gpa: 3.9,
+      skills: 'Python, React, Node.js, AWS'
+    }
+  ]);
+
+  const [reports] = useState([
+    { 
+      id: 1, 
+      student: 'Mariam Ali', 
+      internship: 'Power Systems Intern', 
+      title: 'Smart Grid Implementation Project', 
+      status: 'Submitted', 
+      submissionDate: '2024-03-25', 
+      details: 'Worked on implementing smart grid solutions using Siemens technology. Focused on power distribution optimization and monitoring systems.'
+    },
+    { 
+      id: 2, 
+      student: 'Omar Khaled', 
+      internship: 'Software Development Intern', 
+      title: 'Industrial IoT Platform Development', 
+          status: 'Pending',
+      submissionDate: '2024-03-28', 
+      details: 'Developing IoT platform features for industrial automation. Implementing real-time data monitoring and analytics dashboard.'
+    }
+  ]);
+
+  const [statistics] = useState({
+    totalInternships: 4,
+    activeInternships: 2,
+    totalApplicants: 35,
+    acceptedApplicants: 8,
+    pendingApplications: 15,
+    completedInternships: 1,
+    topMajors: ['Computer Engineering', 'Mechatronics Engineering', 'Electrical Engineering']
   });
-  const [editingIndex, setEditingIndex] = useState(null);
-  const [docFile, setDocFile] = useState('');
-  const [docUploaded, setDocUploaded] = useState(false);
+
+  const [notifications] = useState([
+    { 
+      id: 1, 
+      type: 'success', 
+      message: 'New application received for Software Development Intern position', 
+      date: '2024-03-28 10:30 AM' 
+    },
+    { 
+      id: 2, 
+      type: 'info', 
+      message: 'Internship report submitted by Omar Khaled', 
+      date: '2024-03-28 09:15 AM' 
+    },
+    { 
+      id: 3, 
+      type: 'info', 
+      message: 'Upcoming interview scheduled with Sara Mahmoud', 
+      date: '2024-03-27 02:00 PM' 
+    }
+  ]);
+
+  // State for modals and notifications
+  const [showInternshipDetails, setShowInternshipDetails] = useState(null);
+  const [showApplicantDetails, setShowApplicantDetails] = useState(null);
+  const [showReportDetails, setShowReportDetails] = useState(null);
+  const [notification, setNotification] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [internSearch, setInternSearch] = useState('');
-  const [internFilter, setInternFilter] = useState('All');
-  const [selectedIntern, setSelectedIntern] = useState(null);
-  const [selectedInternshipTitle, setSelectedInternshipTitle] = useState('');
+  const [editInternship, setEditInternship] = useState(null);
+  const [editForm, setEditForm] = useState({ title: '', duration: '', status: '', applicants: 0, startDate: '', endDate: '', requirements: '' });
+  const [showAppStatus] = useState(false);
+  const [appStatus] = useState('');
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  // Add a filter for internship posts
+  const [selectedInternship, setSelectedInternship] = useState('all');
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const updated = [...internships];
-
-    if (editingIndex !== null) {
-      updated[editingIndex] = {
-        ...form,
-        applicants: internships[editingIndex].applicants || [],
-        status: internships[editingIndex].status || 'Pending',
-        feedback: internships[editingIndex].feedback || 'Awaiting SCAD review'
-      };
-      setInternships(updated);
-      setEditingIndex(null);
-    } else {
-      const newInternship = {
-        ...form,
-        status: 'Pending',
-        feedback: 'Awaiting SCAD review',
-        applicants: []
-      };
-      setInternships([...internships, newInternship]);
+  // Add state for email notifications
+  const [emailNotifications, setEmailNotifications] = useState([
+    {
+      id: 1,
+      subject: 'New Application Received',
+      body: 'Ahmed Hassan has applied for the Software Development Intern position. Please review their application.',
+      date: '2024-03-28 10:30 AM',
+      read: false,
+      type: 'application'
+    },
+    {
+      id: 2,
+      subject: 'Internship Report Submitted',
+      body: 'Omar Khaled has submitted their final internship report for the Software Development Intern position.',
+      date: '2024-03-28 09:15 AM',
+      read: true,
+      type: 'report'
+    },
+    {
+      id: 3,
+      subject: 'Interview Scheduled',
+      body: 'Interview with Sara Mahmoud for Automation Engineering Intern position is scheduled for tomorrow at 2:00 PM.',
+      date: '2024-03-27 02:00 PM',
+      read: false,
+      type: 'interview'
+    },
+    {
+      id: 4,
+      subject: 'Document Verification Required',
+      body: 'New documents have been uploaded by Mariam Ali for the Power Systems Intern position.',
+      date: '2024-03-27 11:45 AM',
+      read: false,
+      type: 'document'
+    },
+    {
+      id: 5,
+      subject: 'Internship Program Update',
+      body: 'New guidelines for the summer internship program have been finalized. Please review the attached documentation.',
+      date: '2024-03-26 03:00 PM',
+      read: true,
+      type: 'announcement'
+    },
+    {
+      id: 6,
+      subject: 'Mentor Assignment',
+      body: 'Omar Khaled has been assigned to Dr. Mohamed Saad for the Software Development internship program.',
+      date: '2024-03-26 10:15 AM',
+      read: true,
+      type: 'assignment'
+    },
+    {
+      id: 7,
+      subject: 'Application Status Update',
+      body: 'Your application for the SCAD Internship Program has been approved. Welcome to the program!',
+      date: '2024-03-25 09:30 AM',
+      read: true,
+      type: 'status'
+    },
+    {
+      id: 8,
+      subject: 'Evaluation Reminder',
+      body: 'Please complete the evaluation for Ahmed Hassan\'s internship period by the end of this week.',
+      date: '2024-03-25 02:15 PM',
+      read: false,
+      type: 'reminder'
     }
+  ]);
 
-    setForm({
+  // Add state for intern search
+  const [internSearch, setInternSearch] = useState('');
+
+  // Add state for evaluations
+  const [evaluations, setEvaluations] = useState([]);
+  const [showEvalModal, setShowEvalModal] = useState(false);
+  const [evalEdit, setEvalEdit] = useState(null);
+  const [evalForm, setEvalForm] = useState({ rating: '', comments: '' });
+
+  // Add state for documents
+  const [documents, setDocuments] = useState([]);
+
+  // Add state for SCAD internships
+  const [scadInternships] = useState([
+    {
+      id: 1,
+      companyName: 'IBM Egypt',
+      industry: 'Technology',
+      title: 'Full Stack Developer Intern',
+      duration: '3 months',
+      isPaid: true,
+      salary: '5000 EGP/month',
+      location: 'Cairo, Egypt',
+      description: 'Join IBM Egypt as a Full Stack Developer Intern and work on enterprise-level applications.'
+    },
+    {
+      id: 2,
+      companyName: 'Vodafone Egypt',
+      industry: 'Telecommunications',
+      title: 'Network Engineering Intern',
+      duration: '6 months',
+      isPaid: true,
+      salary: '4000 EGP/month',
+      location: 'Smart Village, Egypt',
+      description: 'Work with our network engineering team on 5G implementation projects.'
+    },
+    {
+      id: 3,
+      companyName: 'Orange Digital Center',
+      industry: 'Technology',
+      title: 'UI/UX Design Intern',
+      duration: '2 months',
+      isPaid: false,
+      location: 'Cairo, Egypt',
+      description: 'Design user interfaces for mobile applications and web platforms.'
+    }
+  ]);
+
+  // Add state for SCAD internship filters
+  const [scadSearch, setScadSearch] = useState('');
+  const [industryFilter, setIndustryFilter] = useState('');
+  const [durationFilter, setDurationFilter] = useState('');
+  const [paidFilter, setPaidFilter] = useState('all');
+
+  // Filtered data
+  const filteredInternships = internships.filter(internship => {
+    if (!internship) return false;
+    
+    const searchTermLower = searchTerm?.toLowerCase() || '';
+    const title = internship.title?.toLowerCase() || '';
+    const requirements = internship.requirements?.toLowerCase() || '';
+    
+    const matchesSearch = !searchTerm || 
+      title.includes(searchTermLower) ||
+      requirements.includes(searchTermLower);
+    
+    const matchesStatus = !statusFilter || internship.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  const filteredApplicants = applicants.filter(a => 
+    (selectedInternship === 'all' || a.internship === selectedInternship) &&
+    (a.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    a.major.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  const filteredReports = reports.filter(r =>
+    r.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
+    (statusFilter === '' || r.status === statusFilter)
+  );
+
+  // Filtered current and completed interns
+  const currentInterns = applicants.filter(a => 
+    a.status === 'Current Intern' && 
+    (a.name.toLowerCase().includes(internSearch.toLowerCase()) || 
+    a.internship.toLowerCase().includes(internSearch.toLowerCase()))
+  );
+  
+  const completedInterns = applicants.filter(a => 
+    a.status === 'Internship Complete' && 
+    (a.name.toLowerCase().includes(internSearch.toLowerCase()) || 
+    a.internship.toLowerCase().includes(internSearch.toLowerCase()))
+  );
+
+  // Filter SCAD internships
+  const filteredScadInternships = scadInternships.filter(internship => {
+    const matchesSearch = 
+      internship.title.toLowerCase().includes(scadSearch.toLowerCase()) ||
+      internship.companyName.toLowerCase().includes(scadSearch.toLowerCase());
+    
+    const matchesIndustry = !industryFilter || internship.industry === industryFilter;
+    const matchesDuration = !durationFilter || internship.duration === durationFilter;
+    const matchesPaid = paidFilter === 'all' || 
+      (paidFilter === 'paid' && internship.isPaid) || 
+      (paidFilter === 'unpaid' && !internship.isPaid);
+
+    return matchesSearch && matchesIndustry && matchesDuration && matchesPaid;
+  });
+
+  // Get unique industries and durations for filter options
+  const industries = [...new Set(scadInternships.map(i => i.industry))];
+  const durations = [...new Set(scadInternships.map(i => i.duration))];
+
+  // Handlers
+  const handleNewInternship = () => {
+    setEditInternship({});
+    setEditForm({
       title: '',
+      company: '',
       description: '',
-      type: '',
-      deadline: '',
+      requirements: '',
       duration: '',
-      paid: 'Unpaid',
+      startDate: '',
+      endDate: '',
+      location: '',
+      type: 'On-site',
+      isPaid: true,
       salary: '',
-      skills: ''
+      skills: [],
+      education: '',
+      department: '',
+      supervisor: '',
+      maxApplicants: '',
+      applicationDeadline: '',
+      status: 'Draft'
     });
   };
 
-  const handleApplicantAction = (iIdx, aIdx, action, value = '') => {
-    const updated = [...internships];
-    const applicant = updated[iIdx].applicants[aIdx];
-
-    if (action === 'setCurrent') applicant.current = true;
-    if (action === 'finalize') applicant.finalized = true;
-    if (action === 'evaluate') applicant.evaluation = value;
-    if (action === 'deleteEvaluation') applicant.evaluation = '';
-
-    setInternships(updated);
+  // CRUD Handlers
+  const handleEditInternship = (internship) => {
+    setEditInternship(internship);
+    setEditForm({
+      title: internship.title || '',
+      company: internship.company || '',
+      description: internship.description || '',
+      requirements: internship.requirements || '',
+      duration: internship.duration || '',
+      startDate: internship.startDate || '',
+      endDate: internship.endDate || '',
+      location: internship.location || '',
+      type: internship.type || 'On-site',
+      isPaid: internship.isPaid ?? true,
+      salary: internship.salary || '',
+      skills: internship.skills || [],
+      education: internship.education || '',
+      department: internship.department || '',
+      supervisor: internship.supervisor || '',
+      maxApplicants: internship.maxApplicants || '',
+      applicationDeadline: internship.applicationDeadline || '',
+      status: internship.status || 'Draft'
+    });
+  };
+  const handleEditFormChange = (e) => {
+    const { name, value } = e.target;
+    setEditForm(f => ({ ...f, [name]: value }));
+  };
+  const handleEditFormSubmit = (formData) => {
+    if (editInternship.id) {
+      // Update existing internship
+      setInternships(internships.map(i => i.id === editInternship.id ? { ...formData, id: i.id } : i));
+    } else {
+      // Create new internship
+      const newInternship = {
+        ...formData,
+        id: Math.max(...internships.map(i => i.id)) + 1,
+        applicants: 0
+      };
+      setInternships([...internships, newInternship]);
+    }
+    setEditInternship(null);
+    setNotification('Internship ' + (editInternship.id ? 'updated' : 'created') + '!');
+  };
+  const handleDeleteInternship = (id) => {
+    setInternships(internships.filter(i => i.id !== id));
+    setNotification('Internship deleted!');
   };
 
-  const handleDocUpload = () => {
-    if (docFile !== '') {
-      setDocUploaded(true);
-      alert(`✅ Document "${docFile}" uploaded successfully. SCAD will verify it.`);
+  // Evaluation handlers
+  const handleOpenEvalModal = (intern) => {
+    const existing = evaluations.find(e => e.internId === intern.id);
+    if (existing) {
+      setEvalEdit(existing);
+      setEvalForm({ rating: existing.rating, comments: existing.comments });
+    } else {
+      setEvalEdit({ internId: intern.id, intern });
+      setEvalForm({ rating: '', comments: '' });
+    }
+    setShowEvalModal(true);
+  };
+  const handleEvalFormChange = (e) => {
+    const { name, value } = e.target;
+    setEvalForm(f => ({ ...f, [name]: value }));
+  };
+  const handleEvalFormSubmit = (e) => {
+    e.preventDefault();
+    if (evalEdit && evalEdit.internId) {
+      setEvaluations(prev => {
+        const exists = prev.find(e => e.internId === evalEdit.internId);
+        if (exists) {
+          return prev.map(e => e.internId === evalEdit.internId ? { ...e, ...evalForm } : e);
+        } else {
+          return [...prev, { internId: evalEdit.internId, ...evalForm, intern: evalEdit.intern }];
+        }
+      });
+    }
+    setShowEvalModal(false);
+  };
+  const handleDeleteEval = (internId) => {
+    setEvaluations(prev => prev.filter(e => e.internId !== internId));
+  };
+
+  // Add handlers for document upload
+  const handleDocumentUpload = (document) => {
+    setDocuments([...documents, document]);
+    setNotification('Document uploaded successfully!');
+  };
+
+  const handleDocumentVerification = (documentId, status) => {
+    setDocuments(documents.map(doc => 
+      doc.id === documentId 
+        ? { ...doc, status, verificationNotes: status === 'Rejected' ? 'Document verification failed' : 'Document verified successfully' }
+        : doc
+    ));
+    setNotification(`Document ${status.toLowerCase()}!`);
+  };
+
+  // Add handlers for email notifications
+  const handleSendNotification = (notification) => {
+    setEmailNotifications([notification, ...emailNotifications]);
+    setNotification('Notification sent successfully!');
+  };
+
+  const handleMarkAsRead = (notificationId) => {
+    setEmailNotifications(emailNotifications.map(notif =>
+      notif.id === notificationId ? { ...notif, read: true } : notif
+    ));
+  };
+
+  // Add these handlers after the existing handlers
+  const handleDownloadInternshipReport = (internship) => {
+    const applications = applicants.filter(a => a.internship === internship.title);
+    const doc = generateInternshipReport(internship, applications);
+    downloadPDF(doc, `internship-report-${internship.title.toLowerCase().replace(/\s+/g, '-')}.pdf`);
+  };
+
+  const handleDownloadEvaluationReport = (intern) => {
+    const evaluation = evaluations.find(e => e.internId === intern.id);
+    if (evaluation) {
+      const doc = generateEvaluationReport(intern, evaluation);
+      downloadPDF(doc, `evaluation-report-${intern.name.toLowerCase().replace(/\s+/g, '-')}.pdf`);
     }
   };
-  const filteredInternships = internships.filter((i) =>
-    i.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
-    (statusFilter === '' || i.status === statusFilter)
-  );
+
+  const handleDownloadDocumentsReport = () => {
+    const doc = generateDocumentReport(documents);
+    downloadPDF(doc, 'documents-report.pdf');
+  };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h2>Company Dashboard</h2>
-      <button onClick={() => navigate('/explore')} style={{ marginBottom: '15px' }}>
-        🌍 Explore All Internships
+    <>
+      <style>{`
+        @media (max-width: 900px) {
+          .company-split-root { flex-direction: column !important; }
+          .company-split-left, .company-split-right { min-width: 0 !important; width: 100% !important; max-width: 100vw !important; min-height: unset !important; height: auto !important; justify-content: flex-start !important; padding: 32px 0 !important; }
+          .company-split-left { align-items: center !important; padding-bottom: 0 !important; }
+          .company-card { margin-top: 0 !important; }
+        }
+        .company-split-left, .company-split-right { animation: fadeInSplit 1.2s cubic-bezier(.39,.575,.56,1.000) 1; }
+        @keyframes fadeInSplit { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+        .company-card input:focus, .company-card select:focus { outline: 2px solid #2563eb; box-shadow: 0 0 0 2px #c7d2fe; }
+        .company-about-box { box-shadow: 0 4px 32px #1e3a8a33; transition: box-shadow 0.3s; }
+        .company-tabs { 
+          display: flex; 
+          gap: 12px; 
+          margin-bottom: 32px;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .company-tab-btn { 
+          background: #f1f5f9; 
+          color: #2563eb; 
+          border: none; 
+          border-radius: 999px; 
+          padding: 12px 24px; 
+          font-weight: 700; 
+          font-size: 16px; 
+          cursor: pointer; 
+          transition: background 0.2s, color 0.2s; 
+        }
+        .company-tab-btn.active, .company-tab-btn:focus { background: #2563eb; color: #fff; outline: none; }
+        .company-section { 
+          width: 100%; 
+          min-height: 400px;
+          padding: 20px;
+        }
+        .company-card-list { 
+          display: flex; 
+          flex-direction: column; 
+          gap: 24px; 
+          margin: 0; 
+          padding: 0; 
+          list-style: none; 
+        }
+        .company-card-item { 
+          background: #f9fafb; 
+          border-radius: 16px; 
+          box-shadow: 0 2px 16px #c7d2fe22; 
+          padding: 28px 32px; 
+          border: 1.5px solid #e0e7ff; 
+          display: flex; 
+          flex-direction: column; 
+          gap: 12px;
+          font-size: 16px;
+        }
+        .company-card-item .actions { 
+          margin-top: 16px; 
+          display: flex; 
+          gap: 12px; 
+        }
+        .company-status-badge { display: inline-block; border-radius: 8px; padding: 2px 10px; font-size: 13px; font-weight: 600; margin-left: 8px; }
+        .company-status-badge.Active { background: #bbf7d0; color: #059669; }
+        .company-status-badge.Draft { background: #fef9c3; color: #b45309; }
+        .company-status-badge.Completed { background: #e0e7ff; color: #2563eb; }
+        .company-status-badge.Applied { background: #fef9c3; color: #b45309; }
+        .company-status-badge.Interviewed { background: #e0e7ff; color: #2563eb; }
+        .company-status-badge.Accepted { background: #bbf7d0; color: #059669; }
+        .company-status-badge.Rejected { background: #fee2e2; color: #dc2626; }
+        .company-status-badge.Submitted { background: #bbf7d0; color: #059669; }
+        .company-status-badge.Pending { background: #fef9c3; color: #b45309; }
+        .company-modal-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.18); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .company-modal { background: #fff; border-radius: 16px; padding: 2rem 2.5rem; min-width: 320px; box-shadow: 0 8px 32px #0005; font-size: 17px; font-weight: 500; outline: 3px solid #2563eb; color: #1e293b; }
+        .company-toast { position: fixed; top: 32px; right: 32px; background: #bbf7d0; color: #059669; border-radius: 8px; padding: 14px 28px; font-weight: 700; font-size: 16px; box-shadow: 0 2px 8px #05966922; z-index: 9999; display: flex; align-items: center; gap: 10px; }
+        .scad-theme {
+          background: linear-gradient(120deg, #1e40af 0%, #2563eb 50%, #1e40af 100%);
+        }
+        .scad-card {
+          border-color: #2563eb;
+        }
+        .scad-btn {
+          background: #2563eb;
+          color: white;
+        }
+        .scad-btn:hover {
+          background: #1e40af;
+        }
+      `}</style>
+      <div className="company-split-root scad-theme" style={{ minHeight: '100vh', width: '100vw', display: 'flex', flexDirection: 'row', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+        {/* Left Side: Company Info */}
+        <div className="company-split-left" style={{ flex: '0 0 30%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', background: 'none', position: 'relative', overflow: 'hidden', padding: '40px 20px' }}>
+          <img 
+            src={siemensLogo} 
+            alt="Siemens Logo" 
+            style={{ 
+              width: '200px',
+              height: 'auto',
+              marginBottom: 32,
+              objectFit: 'contain',
+              borderRadius: '8px'
+            }} 
+          />
+          <span style={{ fontWeight: 800, fontSize: 38, letterSpacing: 1.2, textShadow: '0 2px 8px #1e40af55', marginBottom: 14 }}>{companyInfo.name}</span>
+          <span style={{ fontSize: 19, fontWeight: 600, color: '#e0e7ff', textShadow: '0 2px 8px #1e40af55', marginBottom: 22 }}>
+            {companyInfo.industry} • {companyInfo.size} • {companyInfo.location}
+          </span>
+          <div className="company-about-box" style={{ maxWidth: 370, color: '#e0e7ff', fontSize: 16, textAlign: 'center', lineHeight: 1.7, background: 'rgba(37,99,235,0.18)', borderRadius: 12, padding: '20px 22px', marginBottom: 0 }}>
+            {companyInfo.description}
+          </div>
+          <div style={{ marginTop: 32, color: '#e0e7ff', fontSize: 15, fontStyle: 'italic', textAlign: 'center', maxWidth: 340 }}>
+            "Empowering Future Leaders Through Innovation"
+          </div>
+        </div>
+        {/* Right Side: Dashboard Card */}
+        <div className="company-split-right" style={{ flex: '0 0 70%', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', background: 'rgba(255,255,255,0.04)', padding: '40px 20px', minHeight: '100vh' }}>
+          <section className="company-card scad-card" style={{ 
+            background: '#fff', 
+            borderRadius: 20, 
+            boxShadow: '0 8px 32px 0 rgba(30,58,138,0.13)', 
+            padding: '40px', 
+            width: '95%', 
+            maxWidth: '1200px',
+            display: 'flex', 
+            flexDirection: 'column', 
+            alignItems: 'stretch', 
+            color: '#1e293b', 
+            position: 'relative', 
+            zIndex: 2 
+          }}>
+            {/* Tabs */}
+            <div className="company-tabs">
+              <button className={`company-tab-btn${tab === 'internships' ? ' active' : ''}`} onClick={() => setTab('internships')}><FaBriefcase style={{ marginRight: 6 }} /> Internships</button>
+              <button className={`company-tab-btn${tab === 'applicants' ? ' active' : ''}`} onClick={() => setTab('applicants')}><FaUserPlus style={{ marginRight: 6 }} /> Applicants</button>
+              <button className={`company-tab-btn${tab === 'documents' ? ' active' : ''}`} onClick={() => setTab('documents')}>📄 Documents</button>
+              <button className={`company-tab-btn${tab === 'notifications' ? ' active' : ''}`} onClick={() => setTab('notifications')}>📧 Notifications</button>
+              <button className={`company-tab-btn${tab === 'reports' ? ' active' : ''}`} onClick={() => setTab('reports')}><FaClipboardList style={{ marginRight: 6 }} /> Reports</button>
+              <button className={`company-tab-btn${tab === 'explorer' ? ' active' : ''}`} onClick={() => setTab('explorer')}><FaSearch style={{ marginRight: 6 }} /> Explorer</button>
+            </div>
+            <div className="company-section">
+              {/* Internships Tab */}
+              {tab === 'internships' && (
+                <>
+                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
+                    <input className="explore-pill" placeholder="Search internships" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+                    <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                      <option value=''>All Statuses</option>
+                      <option value='Active'>Active</option>
+                      <option value='Draft'>Draft</option>
+                      <option value='Completed'>Completed</option>
+                    </select>
+                    <button className="company-tab-btn scad-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={handleNewInternship}><FaPlus style={{ marginRight: 6 }} /> New Position</button>
+                  </div>
+                  <ul className="company-card-list">
+                    {filteredInternships.map(i => (
+                      <li key={i.id} className="company-card-item">
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{i.title} <span className={`company-status-badge ${i.status}`}>{i.status}</span></div>
+                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> {i.duration} • {i.startDate} to {i.endDate}</div>
+                        <div><FaUserGraduate style={{ marginRight: 6 }} /> {i.applicants} Applicants</div>
+                        <div><b>Requirements:</b> {i.requirements}</div>
+                        <div className="actions">
+                          <button className="company-tab-btn" onClick={() => setShowInternshipDetails(i)}>View Details</button>
+                          <button className="company-tab-btn" style={{ background: '#fbbf24', color: '#fff' }} onClick={() => handleEditInternship(i)}>Edit</button>
+                          <button className="company-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleDeleteInternship(i.id)}>Delete</button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  {showInternshipDetails && (
+                    <div className="company-modal-bg" onClick={() => setShowInternshipDetails(null)}>
+                      <div className="company-modal" onClick={e => e.stopPropagation()}>
+                        <h3>Internship Details</h3>
+                        <p><strong>Title:</strong> {showInternshipDetails.title}</p>
+                        <p><strong>Duration:</strong> {showInternshipDetails.duration}</p>
+                        <p><strong>Status:</strong> {showInternshipDetails.status}</p>
+                        <p><strong>Start Date:</strong> {showInternshipDetails.startDate}</p>
+                        <p><strong>End Date:</strong> {showInternshipDetails.endDate}</p>
+                        <p><strong>Requirements:</strong> {showInternshipDetails.requirements}</p>
+                        <p><strong>Applicants:</strong> {showInternshipDetails.applicants}</p>
+                        <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+                          <button className="company-tab-btn" onClick={() => setShowInternshipDetails(null)}>Close</button>
+                          <button 
+                            className="company-tab-btn" 
+                            style={{ background: '#2563eb', color: '#fff' }}
+                            onClick={() => handleDownloadInternshipReport(showInternshipDetails)}
+                          >
+                            <FaDownload style={{ marginRight: 6 }} /> Download Report
       </button>
-
-      <h3>Your Company Info</h3>
-      <p><strong>Name:</strong> TechCorp Ltd.</p>
-      <p><strong>Industry:</strong> Software Development</p>
-      <p><strong>Size:</strong> 60 employees</p>
-
-      <h4>Upload Legitimacy Document</h4>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {editInternship && (
+                    <div className="company-modal-bg" onClick={() => setEditInternship(null)}>
+                      <div className="company-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%', maxHeight: '90vh', overflowY: 'auto' }}>
+                        <h3>{editInternship.id ? 'Edit Internship' : 'Create New Internship'}</h3>
+                        <InternshipPostForm
+                          onSubmit={handleEditFormSubmit}
+                          initialData={editInternship.id ? editForm : null}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              {/* Applicants Tab */}
+              {tab === 'applicants' && (
+                <>
+                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Applicants</div>
+                  <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
       <input
-        placeholder="e.g. tax_certificate.pdf"
-        value={docFile}
-        onChange={(e) => setDocFile(e.target.value)}
-        style={{ marginRight: '10px' }}
-      />
-      <button onClick={handleDocUpload}>Upload Document</button>
-      {docUploaded && <p style={{ color: 'green' }}>✅ Document submitted: {docFile}</p>}
-
-      <hr />
-      <h3>Post New Internship</h3>
-      <form onSubmit={handleSubmit}>
-        <input name="title" placeholder="Internship Title" value={form.title} onChange={handleChange} required /><br />
-        <textarea name="description" placeholder="Job Description" value={form.description} onChange={handleChange} required /><br />
-        <input name="skills" placeholder="Skills (e.g. React, Python)" value={form.skills} onChange={handleChange} required /><br />
-        <input name="duration" placeholder="Duration (e.g. 3 months)" value={form.duration} onChange={handleChange} required /><br />
-        <select name="paid" value={form.paid} onChange={handleChange}>
-          <option value="Paid">Paid</option>
-          <option value="Unpaid">Unpaid</option>
-        </select><br />
-        {form.paid === 'Paid' && (
-          <input name="salary" placeholder="Expected Salary (EGP)" value={form.salary} onChange={handleChange} />
-        )}<br />
-        <input name="type" placeholder="Type (e.g. Remote / On-Site)" value={form.type} onChange={handleChange} required /><br />
-        <input name="deadline" type="date" value={form.deadline} onChange={handleChange} required /><br />
-        <button type="submit">Upload</button>
-      </form>
-
-      <hr />
-      <h3>Search & Filter My Posts</h3>
-      <input
-        placeholder="Search by internship title"
+                      type="text"
+                      placeholder="Search applicants..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        style={{ marginRight: '10px' }}
-      />
-      <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-        <option value="">All Statuses</option>
-        <option value="Pending">Pending</option>
-        <option value="Approved">Approved</option>
+                      style={{ flex: 1, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }}
+                    />
+                    <select
+                      value={selectedInternship}
+                      onChange={(e) => setSelectedInternship(e.target.value)}
+                      style={{ padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }}
+                    >
+                      <option value="all">All Internships</option>
+                      {internships.map(i => (
+                        <option key={i.id} value={i.id}>{i.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <ul className="company-card-list">
+                    {filteredApplicants.length === 0 && <li className="company-card-item">No applicants found.</li>}
+                    {filteredApplicants.map(a => (
+                      <li key={a.id} className="company-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                          <div style={{ fontWeight: 600, fontSize: 16, color: '#1e293b' }}>{a.name}</div>
+                          <div style={{ fontSize: 13, color: '#64748b' }}>{a.date}</div>
+                        </div>
+                        <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>{a.major} • {a.semester} Semester</div>
+                        <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>Applied for: {a.internship}</div>
+                        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                          <select
+                            value={a.status || 'Applied'}
+                            onChange={e => {
+                              const newStatus = e.target.value;
+                              setApplicants(applicants.map(app => app.id === a.id ? { ...app, status: newStatus } : app));
+                            }}
+                            style={{ padding: 8, borderRadius: 6, border: '1px solid #e2e8f0', fontWeight: 600 }}
+                          >
+                            <option value="Applied">Applied</option>
+                            <option value="Interviewed">Interviewed</option>
+                            <option value="Finalized">Finalized</option>
+                            <option value="Accepted">Accepted</option>
         <option value="Rejected">Rejected</option>
+                            <option value="Current Intern">Current Intern</option>
+                            <option value="Internship Complete">Internship Complete</option>
       </select>
-
-      <hr />
-      <h3>Submitted Internships</h3>
-      {filteredInternships.length === 0 ? (
-        <p>No internships match your filter.</p>
-      ) : (
-        <ul>
-          {filteredInternships.map((item, index) => (
-            <li key={index} style={{ marginBottom: '20px' }}>
-              <strong>{item.title}</strong><br />
-              <p><strong>Duration:</strong> {item.duration}</p>
-              <p><strong>Paid:</strong> {item.paid}</p>
-              {item.paid === 'Paid' && <p><strong>Expected Salary:</strong> {item.salary} EGP</p>}
-              <p><strong>Skills Required:</strong> {item.skills}</p>
-              <p><strong>Description:</strong> {item.description}</p>
-              Type: {item.type}<br />
-              Deadline: {item.deadline}<br />
-              Status: <b>{item.status}</b><br />
-              Feedback: <i>{item.feedback}</i><br />
-              Applicants: <b>{item.applicants.length}</b><br />
-
-              <button onClick={() => {
-                setForm({
-                  title: item.title,
-                  description: item.description,
-                  type: item.type,
-                  deadline: item.deadline,
-                  duration: item.duration,
-                  paid: item.paid,
-                  salary: item.salary,
-                  skills: item.skills
-                });
-                setEditingIndex(index);
-              }}>
-                ✏️ Edit
-              </button>
-
-              <button onClick={() => {
-                const copy = [...internships];
-                copy.splice(index, 1);
-                setInternships(copy);
-              }} style={{ marginLeft: '10px' }}>
-                🗑️ Delete
-              </button>
+                          <button className="company-tab-btn" onClick={() => setShowApplicantDetails(a)}>View Details</button>
+                        </div>
             </li>
           ))}
         </ul>
-      )}
-
-      <hr />
-      <h3>📬 SCAD Decision Inbox</h3>
-      <ul>
-        {internships.flatMap((item, idx) => {
-          const msgs = [];
-
-          if (item.status === 'Approved') msgs.push(<li key={`a${idx}`}>✅ SCAD accepted <strong>{item.title}</strong></li>);
-          if (item.status === 'Rejected') msgs.push(<li key={`r${idx}`}>❌ SCAD rejected <strong>{item.title}</strong></li>);
-
-          item.applicants.forEach((a, i) => {
-            msgs.push(<li key={`app-${idx}-${i}`}>📥 {a.name} applied to <strong>{item.title}</strong></li>);
-          });
-
-          return msgs;
-        })}
-      </ul>
-      <hr />
-      <h3>📋 Applicants List</h3>
-{internships.map((internship, iIdx) =>
-  internship.applicants
-    .filter((a) => !a.current) // Only show applicants not accepted yet
-    .map((a, aIdx) => (
-      <div key={`${iIdx}-${aIdx}`} style={{ borderBottom: '1px solid #ccc', paddingBottom: '10px', marginBottom: '10px' }}>
-        <strong>{a.name}</strong> — <em>{internship.title}</em><br />
-        <strong>Email:</strong> {a.email}<br />
-        <strong>Status:</strong> {a.status}<br />
-        <strong>Current Intern:</strong> {a.current ? 'Yes' : 'No'}<br />
-        <strong>Completed:</strong> {a.finalized ? 'Yes' : 'No'}<br />
-        <strong>Evaluation:</strong> {a.evaluation || 'None'}
-        <br />
-        <button onClick={() => handleApplicantAction(iIdx, aIdx, 'setCurrent')}>
-          🟢 Set as Current Intern
+                  {showApplicantDetails && (
+                    <div className="company-modal-bg" onClick={() => setShowApplicantDetails(null)}>
+                      <div className="company-modal" onClick={e => e.stopPropagation()}>
+                        <h3>Applicant Profile</h3>
+                        <p><strong>Name:</strong> {showApplicantDetails.name}</p>
+                        <p><strong>Email:</strong> {showApplicantDetails.email}</p>
+                        <p><strong>Major:</strong> {showApplicantDetails.major}</p>
+                        <p><strong>Semester:</strong> {showApplicantDetails.semester}</p>
+                        <p><strong>Status:</strong> {showApplicantDetails.status}</p>
+                        <p><strong>Applied For:</strong> {showApplicantDetails.internship}</p>
+                        <p><strong>Applied Date:</strong> {showApplicantDetails.appliedDate}</p>
+                        <button className="company-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowApplicantDetails(null)}>Close</button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              {/* Documents Tab */}
+              {tab === 'documents' && (
+                <div className="company-section">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                    <h3>Documents</h3>
+                    <button 
+                      className="company-tab-btn" 
+                      style={{ background: '#2563eb', color: '#fff' }}
+                      onClick={handleDownloadDocumentsReport}
+                    >
+                      <FaDownload style={{ marginRight: 6 }} /> Download Report
         </button>
       </div>
-    ))
-)}
-
-
-      <hr />
-      <h3>🧑‍💼 Current Interns</h3>
-      <input
-        placeholder="Search by name or internship title"
-        value={internSearch}
-        onChange={(e) => setInternSearch(e.target.value)}
-        style={{ marginRight: '10px' }}
-      />
-      <select value={internFilter} onChange={(e) => setInternFilter(e.target.value)}>
-        <option value="All">All</option>
-        <option value="Current">Current Intern</option>
-        <option value="Completed">Internship Complete</option>
+                  <DocumentUpload
+                    documents={documents}
+                    onUpload={handleDocumentUpload}
+                    onVerification={handleDocumentVerification}
+                  />
+                </div>
+              )}
+              {/* Reports Tab */}
+              {tab === 'reports' && (
+                <>
+                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
+                    <input className="explore-pill" placeholder="Search reports" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+                    <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                      <option value=''>All Statuses</option>
+                      <option value='Submitted'>Submitted</option>
+                      <option value='Pending'>Pending</option>
       </select>
-
-      <ul>
-  {internships.flatMap((internship, iIdx) =>
-    internship.applicants
-      .filter((a) => a.current)
-      .filter((a) => {
-        const matchSearch =
-          a.name.toLowerCase().includes(internSearch.toLowerCase()) ||
-          internship.title.toLowerCase().includes(internSearch.toLowerCase());
-        const matchFilter =
-          internFilter === 'All' ||
-          (internFilter === 'Current' && !a.finalized) ||
-          (internFilter === 'Completed' && a.finalized);
-        return matchSearch && matchFilter;
-      })
-      .map((a, aIdx) => (
-        <li key={`${iIdx}-${aIdx}`}>
-          <span
-            style={{ color: 'blue', cursor: 'pointer', textDecoration: a.finalized ? 'underline' : 'none' }}
-            onClick={() => {
-              if (a.finalized) {
-                setSelectedIntern({ ...a, internshipIndex: iIdx, applicantIndex: aIdx });
-                setSelectedInternshipTitle(internship.title);
-              }
-            }}
-          >
-            {a.name}
-          </span>{' '}
-          — {internship.title}
-          <br />
-          Status: Current: {a.current ? 'Yes' : 'No'} | Completed: {a.finalized ? 'Yes' : 'No'}<br />
-          Evaluation: {a.evaluation || 'Not given'}
-          {!a.finalized && (
-            <div style={{ marginTop: '6px' }}>
-              <button onClick={() => handleApplicantAction(iIdx, aIdx, 'finalize')}>
-                ✅ Mark as Internship Complete
-              </button>
+                  </div>
+                  <ul className="company-card-list">
+                    {filteredReports.map(r => (
+                      <li key={r.id} className="company-card-item">
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{r.title} <span className={`company-status-badge ${r.status}`}>{r.status}</span></div>
+                        <div><FaUserGraduate style={{ marginRight: 6 }} /> {r.student}</div>
+                        <div><FaBriefcase style={{ marginRight: 6 }} /> {r.internship}</div>
+                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> Submitted: {r.submissionDate}</div>
+                        <div><b>Details:</b> {r.details}</div>
+                        <div className="actions">
+                          <button className="company-tab-btn" onClick={() => setShowReportDetails(r)}>View Details</button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  {showReportDetails && (
+                    <div className="company-modal-bg" onClick={() => setShowReportDetails(null)}>
+                      <div className="company-modal" onClick={e => e.stopPropagation()}>
+                        <h3>Report Details</h3>
+                        <p><strong>Student:</strong> {showReportDetails.student}</p>
+                        <p><strong>Internship:</strong> {showReportDetails.internship}</p>
+                        <p><strong>Title:</strong> {showReportDetails.title}</p>
+                        <p><strong>Status:</strong> {showReportDetails.status}</p>
+                        <p><strong>Submission Date:</strong> {showReportDetails.submissionDate}</p>
+                        <p><strong>Details:</strong> {showReportDetails.details}</p>
+                        <button className="company-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowReportDetails(null)}>Close</button>
+                      </div>
             </div>
           )}
-        </li>
-      ))
-  )}
-</ul>
-
-{selectedIntern && (
-  <div style={{ marginTop: '30px', padding: '20px', border: '1px solid #aaa', borderRadius: '8px' }}>
-    <h3>📝 Evaluation Panel for {selectedIntern.name}</h3>
-    <p><strong>Internship:</strong> {selectedInternshipTitle}</p>
-
-    <textarea
-      placeholder="Write or update evaluation here..."
-      value={selectedIntern.evaluation}
-      onChange={(e) => {
-        const updated = [...internships];
-        updated[selectedIntern.internshipIndex].applicants[selectedIntern.applicantIndex].evaluation = e.target.value;
-        setInternships(updated);
-        setSelectedIntern({
-          ...selectedIntern,
-          evaluation: e.target.value
-        });
-      }}
-      rows={4}
-      style={{ width: '100%', marginBottom: '10px' }}
-    />
-
-    <button
-      onClick={() => {
-        const updated = [...internships];
-        updated[selectedIntern.internshipIndex].applicants[selectedIntern.applicantIndex].evaluation = '';
-        setInternships(updated);
-        setSelectedIntern(null);
-        alert('Evaluation deleted');
-      }}
-      style={{ marginRight: '10px', backgroundColor: '#ff4d4d', color: 'white' }}
-    >
-      ❌ Delete Evaluation
-    </button>
-
-    <button
-      onClick={() => alert('📥 Company Evaluation downloaded (simulated)')}
-      style={{ marginRight: '10px' }}
-    >
-      📩 Download Company Evaluation
-    </button>
-
-    <button
-      onClick={() => alert('📥 Student Evaluation downloaded (simulated)')}
-    >
-      📩 Download Student Evaluation
-    </button>
-
-    <br /><br />
-    <button onClick={() => setSelectedIntern(null)} style={{ marginTop: '10px' }}>Close Panel</button>
+                </>
+              )}
+              {/* Notifications Tab */}
+              {tab === 'notifications' && (
+                <div className="company-section">
+                  <EmailNotifications
+                    notifications={emailNotifications}
+                    onSendNotification={handleSendNotification}
+                    onMarkAsRead={handleMarkAsRead}
+                  />
+                </div>
+              )}
+              {/* Explorer Tab */}
+              {tab === 'explorer' && (
+                <>
+                  <div style={{ marginBottom: 18 }}>
+                    <div style={{ display: 'flex', gap: 10, marginBottom: 15 }}>
+                      <input
+                        className="explore-pill"
+                        placeholder="Search by job title or company..."
+                        value={scadSearch}
+                        onChange={e => setScadSearch(e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                      <button className="company-tab-btn" style={{ background: '#2563eb', color: '#fff' }}>
+                        <FaSearch style={{ marginRight: 6 }} /> Search
+                      </button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 10, marginBottom: 15 }}>
+                      <select
+                        className="explore-pill"
+                        value={industryFilter}
+                        onChange={e => setIndustryFilter(e.target.value)}
+                      >
+                        <option value="">All Industries</option>
+                        {industries.map(industry => (
+                          <option key={industry} value={industry}>{industry}</option>
+                        ))}
+                      </select>
+                      <select
+                        className="explore-pill"
+                        value={durationFilter}
+                        onChange={e => setDurationFilter(e.target.value)}
+                      >
+                        <option value="">All Durations</option>
+                        {durations.map(duration => (
+                          <option key={duration} value={duration}>{duration}</option>
+                        ))}
+                      </select>
+                      <select
+                        className="explore-pill"
+                        value={paidFilter}
+                        onChange={e => setPaidFilter(e.target.value)}
+                      >
+                        <option value="all">All Types</option>
+                        <option value="paid">Paid Only</option>
+                        <option value="unpaid">Unpaid Only</option>
+                      </select>
+                    </div>
+                  </div>
+                  <ul className="company-card-list">
+                    {filteredScadInternships.length === 0 && (
+                      <li className="company-card-item">No internships found matching your criteria.</li>
+                    )}
+                    {filteredScadInternships.map(internship => (
+                      <li key={internship.id} className="company-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{internship.title}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                              <FaBuilding style={{ color: '#64748b' }} />
+                              <span style={{ color: '#1e293b', fontWeight: 500 }}>{internship.companyName}</span>
+                            </div>
+                          </div>
+                          <span className={`company-status-badge ${internship.isPaid ? 'Active' : 'Draft'}`}>
+                            {internship.isPaid ? 'Paid' : 'Unpaid'}
+                          </span>
+                        </div>
+                        <div style={{ margin: '10px 0' }}>
+                          <div><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> Duration: {internship.duration}</div>
+                          {internship.isPaid && (
+                            <div style={{ color: '#059669', fontWeight: 500, marginTop: 4 }}>
+                              <FaMoneyBillWave style={{ marginRight: 6 }} /> {internship.salary}
   </div>
 )}
-
+                          <div style={{ marginTop: 4 }}>
+                            <span style={{ color: '#64748b' }}>Industry:</span> {internship.industry}
+                          </div>
+                          <div style={{ marginTop: 4 }}>
+                            <span style={{ color: '#64748b' }}>Location:</span> {internship.location}
+                          </div>
+                        </div>
+                        <p style={{ margin: '10px 0', color: '#475569' }}>{internship.description}</p>
+                        <button className="company-tab-btn" style={{ marginTop: 10 }}>View Details</button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+      {/* Toast for notifications */}
+      {notification && (
+        <div className="company-toast"><FaInfoCircle /> {notification}</div>
+      )}
+      {showAppStatus && (
+        <div className="company-toast" style={{ background: appStatus === 'accepted' ? '#bbf7d0' : '#fee2e2', color: appStatus === 'accepted' ? '#059669' : '#dc2626' }}>
+          {appStatus === 'accepted' ? '🎉 Your company application has been accepted!' : '❌ Your company application has been rejected.'}
     </div>
+      )}
+    </>
   );
 }
 
