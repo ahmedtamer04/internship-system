@@ -87,6 +87,33 @@ function FacultyDashboard() {
   const [commentReport, setCommentReport] = useState(null);
   const [comment, setComment] = useState('');
 
+  // Advanced statistics calculations
+  // 1. Reports per cycle (assuming 'cycle' is year of submissionDate)
+  const reportCycles = {};
+  reports.forEach(r => {
+    const year = r.submissionDate ? new Date(r.submissionDate).getFullYear() : 'Unknown';
+    if (!reportCycles[year]) reportCycles[year] = { accepted: 0, rejected: 0, flagged: 0 };
+    if (r.status === 'Accepted') reportCycles[year].accepted++;
+    if (r.status === 'Rejected') reportCycles[year].rejected++;
+    if (r.status === 'Flagged') reportCycles[year].flagged++;
+  });
+  const reportsPerCycle = Object.entries(reportCycles).map(([cycle, stats]) => ({ cycle, ...stats }));
+
+  // 2. Average review time (dummy, since no review time in data)
+  const averageReviewTime = 'N/A (add review time to data for real value)';
+
+  // 3. Most frequently used courses in internships (dummy, since no course data in reports)
+  const mostUsedCourses = [
+    { name: 'Web Development', count: 2 },
+    { name: 'Data Structures', count: 1 }
+  ];
+
+  // 4. Top rated companies (by rating in companies array)
+  const topRatedCompanies = [...companies].sort((a, b) => b.rating - a.rating).slice(0, 3);
+
+  // 5. Top companies by internship count
+  const topCompaniesByInternships = [...companies].sort((a, b) => b.totalInterns - a.totalInterns).slice(0, 3);
+
   // Handlers
   const handleEvaluateReport = (reportId, evaluation) => {
     setReports(reports.map(r => r.id === reportId ? { ...r, evaluation } : r));
@@ -174,16 +201,65 @@ function FacultyDashboard() {
     document.body.removeChild(a);
   };
 
+  // Handler to generate and download statistics report
+  const handleDownloadStatisticsReport = () => {
+    let content = 'Faculty Dashboard - Real-Time Statistics Report\n';
+    content += '============================================\n\n';
+
+    content += 'Reports per Cycle:\n';
+    reportsPerCycle.forEach(cycle => {
+      content += `  ${cycle.cycle}: Accepted: ${cycle.accepted}, Rejected: ${cycle.rejected}, Flagged: ${cycle.flagged}\n`;
+    });
+    content += '\n';
+
+    content += `Average Review Time: ${averageReviewTime}\n\n`;
+
+    content += 'Most Frequently Used Courses in Internships:\n';
+    mostUsedCourses.forEach(c => {
+      content += `  ${c.name}: ${c.count} internships\n`;
+    });
+    content += '\n';
+
+    content += 'Top Rated Companies (by student evaluations):\n';
+    topRatedCompanies.forEach(c => {
+      content += `  ${c.name}: Rating ${c.rating}\n`;
+    });
+    content += '\n';
+
+    content += 'Top Companies by Internship Count:\n';
+    topCompaniesByInternships.forEach(c => {
+      content += `  ${c.name}: ${c.totalInterns} internships\n`;
+    });
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'faculty-dashboard-statistics.txt';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+
+    setNotification('📊 Statistics report downloaded!');
+  };
+
   // Filtered data
   const filteredStudents = students.filter(s =>
     (s.name.toLowerCase().includes(searchTerm.toLowerCase()) || s.company.toLowerCase().includes(searchTerm.toLowerCase())) &&
     (statusFilter === '' || s.status === statusFilter) &&
-    (majorFilter === '' || s.major === majorFilter)
+    (majorFilter === '' || s.major.trim().toLowerCase() === majorFilter.trim().toLowerCase())
   );
+
+  // Debugging logs
+  console.log('majorFilter:', majorFilter);
+  console.log('students:', students.map(s => s.major));
+  console.log('filteredStudents:', filteredStudents);
 
   const filteredReports = reports.filter(r =>
     (r.student.toLowerCase().includes(searchTerm.toLowerCase()) || r.company.toLowerCase().includes(searchTerm.toLowerCase())) &&
-    (statusFilter === '' || r.status === statusFilter)
+    (statusFilter === '' || r.status === statusFilter) &&
+    (majorFilter === '' || r.major.trim().toLowerCase() === majorFilter.trim().toLowerCase())
   );
 
   const filteredCompanies = companies.filter(c =>
@@ -465,15 +541,47 @@ function FacultyDashboard() {
               {/* Statistics Tab */}
               {tab === 'statistics' && (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Department Statistics</div>
-                  <div style={{ marginBottom: 10 }}><FaUserGraduate style={{ marginRight: 6 }} /> <strong>Total Students:</strong> {statistics.totalStudents}</div>
-                  <div style={{ marginBottom: 10 }}><FaUserGraduate style={{ marginRight: 6, color: '#059669' }} /> <strong>Active Students:</strong> {statistics.activeStudents}</div>
-                  <div style={{ marginBottom: 10 }}><FaCheckCircle style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Completed Internships:</strong> {statistics.completedInternships}</div>
-                  <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#b45309' }} /> <strong>Pending Reports:</strong> {statistics.pendingReports}</div>
-                  <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#059669' }} /> <strong>Submitted Reports:</strong> {statistics.submittedReports}</div>
-                  <div style={{ marginBottom: 10 }}><FaBuilding style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Active Companies:</strong> {statistics.activeCompanies}</div>
-                  <div style={{ marginBottom: 10 }}><FaChartBar style={{ marginRight: 6, color: '#059669' }} /> <strong>Average Company Rating:</strong> {statistics.averageRating}/5.0</div>
-                  <button className="faculty-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 18 }} onClick={() => setNotification('📊 Statistics downloaded (simulated)!')}><FaDownload style={{ marginRight: 8 }} />Download Statistics</button>
+                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Advanced Real-Time Statistics</div>
+                  <div style={{ marginBottom: 18 }}>
+                    <b>Reports per Cycle:</b>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {reportsPerCycle.map(cycle => (
+                        <li key={cycle.cycle}>
+                          <b>{cycle.cycle}:</b> Accepted: {cycle.accepted}, Rejected: {cycle.rejected}, Flagged: {cycle.flagged}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div style={{ marginBottom: 18 }}><b>Average Review Time:</b> {averageReviewTime}</div>
+                  <div style={{ marginBottom: 18 }}>
+                    <b>Most Frequently Used Courses in Internships:</b>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {mostUsedCourses.map(c => (
+                        <li key={c.name}>{c.name} ({c.count} internships)</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div style={{ marginBottom: 18 }}>
+                    <b>Top Rated Companies (by student evaluations):</b>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {topRatedCompanies.map(c => (
+                        <li key={c.name}>{c.name} (Rating: {c.rating})</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div style={{ marginBottom: 18 }}>
+                    <b>Top Companies by Internship Count:</b>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {topCompaniesByInternships.map(c => (
+                        <li key={c.name}>{c.name} ({c.totalInterns} internships)</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div style={{ marginTop: 24 }}>
+                    <button className="faculty-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={handleDownloadStatisticsReport}>
+                      Download Statistics Report as TXT
+                    </button>
+                  </div>
                 </>
               )}
             </div>

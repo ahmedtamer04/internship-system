@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaUsers, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo } from 'react-icons/fa';
+import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import NooreldeenImg from '../assets/Nooreldeen.png';
 
@@ -236,7 +236,7 @@ function ProStudentDashboard() {
   const [selectedAssessmentForShare, setSelectedAssessmentForShare] = useState(null);
 
   // Add missing state variables
-  const [availableInternships, setAvailableInternships] = useState([
+  const [availableInternships] = useState([
     { id: 1, company: 'TechCorp', title: 'Frontend Developer', duration: '3 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-08-31', requirements: 'React, TypeScript, CSS', location: 'Cairo', type: 'On-site' },
     { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', duration: '2 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-07-31', requirements: 'Docker, Kubernetes, AWS', location: 'Remote', type: 'Remote' },
     { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', duration: '4 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-09-30', requirements: 'C++, Embedded Systems, RTOS', location: 'Cairo', type: 'Hybrid' }
@@ -286,6 +286,9 @@ function ProStudentDashboard() {
   const [internshipStatusFilter, setInternshipStatusFilter] = useState('all');
   const [internshipStartDate, setInternshipStartDate] = useState('');
   const [internshipEndDate, setInternshipEndDate] = useState('');
+
+  // Add missing state for application details modal
+  const [showApplicationDetails, setShowApplicationDetails] = useState(null);
 
   // Workshop handlers
   const handleRegisterWorkshop = (workshop) => {
@@ -562,6 +565,41 @@ function ProStudentDashboard() {
     return statusMatch && startDateMatch && endDateMatch;
   });
 
+  // Add state for company evaluations
+  const [evaluations, setEvaluations] = useState([]);
+  const [showEvalModal, setShowEvalModal] = useState(false);
+  const [evalEdit, setEvalEdit] = useState(null);
+  const [evalForm, setEvalForm] = useState({ rating: '', comments: '', recommend: 'yes' });
+
+  // Add state for internship reports CRUD
+  const [internshipReports, setInternshipReports] = useState([]);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportForm, setReportForm] = useState({ title: '', intro: '', body: '', finalized: false });
+  const [showFinalizedReport, setShowFinalizedReport] = useState(null);
+
+  // Add state for suggested companies
+  const suggestedCompanies = [
+    { id: 1, name: 'TechCorp', industry: 'Software', logo: '🖥️', reason: 'Popular for Media Engineering students' },
+    { id: 2, name: 'Orange Egypt', industry: 'Telecommunications', logo: '📡', reason: 'Top telecom internships' },
+    { id: 3, name: 'Siemens', industry: 'Engineering', logo: '🏭', reason: 'Great for engineering majors' },
+  ];
+
+  // Add handlers for new functionality
+  const handleReportFormSubmit = (e) => {
+    e.preventDefault();
+    if (evalEdit && evalEdit.internId) {
+      setInternshipReports(prev => {
+        const exists = prev.find(r => r.internshipId === evalEdit.internId);
+        if (exists) {
+          return prev.map(r => r.internshipId === evalEdit.internId ? { ...r, ...reportForm } : r);
+        } else {
+          return [...prev, { internshipId: evalEdit.internId, ...reportForm, internship: evalEdit.internship }];
+        }
+      });
+    }
+    setShowReportModal(false);
+  };
+
   return (
     <div style={{ 
       minHeight: '100vh',
@@ -680,7 +718,10 @@ function ProStudentDashboard() {
         flexDirection: 'column',
         padding: '40px',
         maxWidth: '1200px',
-        margin: '0 auto'
+        margin: '0 auto',
+        width: '100%',
+        overflowY: 'auto',
+        maxHeight: 'calc(100vh - 40px)'
       }}>
         {/* Navigation Tabs */}
         <div style={{
@@ -704,30 +745,32 @@ function ProStudentDashboard() {
             { icon: FaClipboardCheck, label: 'Assessments', id: 'assessments' },
             { icon: FaUsers, label: 'Workshops', id: 'workshops' },
             { icon: FaBriefcase, label: 'Company Views', id: 'company-views' },
-            { icon: FaEnvelope, label: 'Notifications', id: 'notifications' }
-          ].map((item, index) => (
-            <div 
-              key={index} 
-              onClick={() => setTab(item.id)}
+            { icon: FaEnvelope, label: 'Notifications', id: 'notifications' },
+            { icon: FaBuilding, label: 'Suggested Companies', id: 'suggested' },
+            { icon: FaSearch, label: 'Find Internships', id: 'find-internships' },
+            { icon: FaBookmark, label: 'My Applications', id: 'applications' },
+            { icon: FaChartBar, label: 'Statistics', id: 'statistics' },
+            { icon: FaHistory, label: 'My Internships', id: 'myinternships' }
+          ].map(({ icon: Icon, label, id }) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '8px',
+                background: tab === id ? '#2563eb' : 'transparent',
+                color: tab === id ? '#fff' : '#1e293b',
+                border: 'none',
+                padding: '8px 16px',
+                borderRadius: 8,
                 cursor: 'pointer',
-                color: tab === item.id ? '#2563eb' : '#64748b',
-                transition: 'all 0.2s',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                background: tab === item.id ? '#e0e7ff' : 'transparent',
-                ':hover': {
-                  background: '#f1f5f9'
-                }
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                transition: 'all 0.2s'
               }}
             >
-              <item.icon size={20} />
-              <span style={{ fontSize: 14, fontWeight: 500 }}>{item.label}</span>
-            </div>
+              <Icon />
+              {label}
+            </button>
           ))}
         </div>
 
@@ -1485,6 +1528,157 @@ function ProStudentDashboard() {
               ))}
             </div>
           </div>
+        )}
+
+        {tab === 'suggested' && (
+          <>
+            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Suggested Companies</div>
+            <ul className="student-card-list">
+              {suggestedCompanies.map(company => (
+                <li key={company.id} className="student-card-item">
+                  <div style={{ fontSize: 24, marginBottom: 8 }}>{company.logo}</div>
+                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{company.name}</div>
+                  <div style={{ color: '#475569' }}>{company.industry}</div>
+                  <div style={{ color: '#64748b', fontSize: 14 }}>{company.reason}</div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {tab === 'find-internships' && (
+          <>
+            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Available Internships</div>
+            <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
+              <input
+                className="explore-pill"
+                placeholder="Search internships..."
+                value={internshipSearch}
+                onChange={e => setInternshipSearch(e.target.value)}
+              />
+              <select
+                className="explore-pill"
+                value={internshipStatusFilter}
+                onChange={e => setInternshipStatusFilter(e.target.value)}
+              >
+                <option value="all">All Statuses</option>
+                <option value="Open">Open</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <ul className="student-card-list">
+              {availableInternships
+                .filter(i => i.title.toLowerCase().includes(internshipSearch.toLowerCase()) || i.company.toLowerCase().includes(internshipSearch.toLowerCase()))
+                .map(i => (
+                  <li key={i.id} className="student-card-item">
+                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{i.title}</div>
+                    <div><FaBuilding style={{ marginRight: 6 }} /> {i.company}</div>
+                    <div><FaClock style={{ marginRight: 6 }} /> Duration: {i.duration}</div>
+                    <div><FaCalendarAlt style={{ marginRight: 6 }} /> Start: {i.startDate}</div>
+                    <div style={{ marginTop: 8 }}><b>Requirements:</b> {i.requirements}</div>
+                    <div style={{ marginTop: 8 }}><b>Location:</b> {i.location} ({i.type})</div>
+                    <div className="actions">
+                      <button className="student-tab-btn" onClick={() => {
+                        setApplyInternship(i);
+                        setShowApplyModal(true);
+                      }}>Apply Now</button>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          </>
+        )}
+
+        {tab === 'applications' && (
+          <>
+            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>My Applications</div>
+            <ul className="student-card-list">
+              {applications.map(a => (
+                <li key={a.id} className="student-card-item">
+                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} <span className={`student-status-badge ${a.status}`}>{a.status}</span></div>
+                  <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
+                  <div><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
+                  <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
+                  <div className="actions">
+                    <button className="student-tab-btn" onClick={() => setShowApplicationDetails(a)}>View Details</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {tab === 'statistics' && (
+          <>
+            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>My Statistics</div>
+            <div style={{ marginBottom: 10 }}><FaBookmark style={{ marginRight: 6 }} /> <strong>Total Applications:</strong> {statistics.totalApplications}</div>
+            <div style={{ marginBottom: 10 }}><FaClock style={{ marginRight: 6, color: '#b45309' }} /> <strong>Active Applications:</strong> {statistics.activeApplications}</div>
+            <div style={{ marginBottom: 10 }}><FaCalendarAlt style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Interviews Scheduled:</strong> {statistics.interviewsScheduled}</div>
+            <div style={{ marginBottom: 10 }}><FaCheckCircle style={{ marginRight: 6, color: '#059669' }} /> <strong>Accepted Offers:</strong> {statistics.acceptedOffers}</div>
+            <div style={{ marginBottom: 10 }}><FaHistory style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Completed Internships:</strong> {statistics.completedInternships}</div>
+            <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#059669' }} /> <strong>Reports Submitted:</strong> {statistics.reportsSubmitted}</div>
+            <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#b45309' }} /> <strong>Reports Pending:</strong> {statistics.reportsPending}</div>
+            <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 18 }} onClick={() => handleDownloadPDF('Statistics')}><FaDownload style={{ marginRight: 8 }} />Download Statistics</button>
+          </>
+        )}
+
+        {tab === 'myinternships' && (
+          <>
+            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Current Internships</div>
+            <ul className="student-card-list">
+              {filteredCurrentInternships.map(a => {
+                const reportObj = internshipReports.find(r => r.internshipId === a.id);
+                return (
+                  <li key={a.id} className="student-card-item">
+                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title}</div>
+                    <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
+                    <div><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
+                    <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
+                    {reportObj && (
+                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Report Status:</b> {reportObj.finalized ? 'Finalized' : 'Draft'}</div>
+                    )}
+                    {selectedCourses.length > 0 && (
+                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Courses that helped:</b>
+                        <ul style={{ margin: 0, paddingLeft: 18 }}>
+                          {selectedCourses.map(id => {
+                            const course = courses.find(c => c.id === id);
+                            return <li key={id}>{course ? course.name : ''}</li>;
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div style={{ fontWeight: 600, color: '#2563eb', margin: '24px 0 8px 0' }}>Past Internships</div>
+            <ul className="student-card-list">
+              {filteredPastInternships.map(a => {
+                const reportObj = internshipReports.find(r => r.internshipId === a.id);
+                return (
+                  <li key={a.id} className="student-card-item">
+                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title}</div>
+                    <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
+                    <div><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
+                    <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
+                    {reportObj && (
+                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Report Status:</b> {reportObj.finalized ? 'Finalized' : 'Draft'}</div>
+                    )}
+                    {selectedCourses.length > 0 && (
+                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Courses that helped:</b>
+                        <ul style={{ margin: 0, paddingLeft: 18 }}>
+                          {selectedCourses.map(id => {
+                            const course = courses.find(c => c.id === id);
+                            return <li key={id}>{course ? course.name : ''}</li>;
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </div>
     </div>
