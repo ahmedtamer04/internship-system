@@ -1,0 +1,72 @@
+export const students = [
+  {
+    id: 1,
+    name: "Ahmed Hassan",
+    email: "ahmed.hassan@student.edu.eg",
+    major: "Computer Science",
+    year: "Senior",
+    gpa: 3.8,
+    university: "Cairo University",
+    skills: ["Python", "JavaScript", "React", "Machine Learning"],
+    applications: [1, 3],
+    resume: "path/to/resume1.pdf",
+    phone: "+20 100 123 4567",
+    linkedin: "linkedin.com/in/ahmed-hassan"
+  },
+  {
+    id: 2,
+    name: "Nour Ibrahim",
+    email: "nour.ibrahim@student.edu.eg",
+    major: "Mechanical Engineering",
+    year: "Junior",
+    gpa: 3.6,
+    university: "Alexandria University",
+    skills: ["AutoCAD", "MATLAB", "Project Management", "Technical Writing"],
+    applications: [2],
+    resume: "path/to/resume2.pdf",
+    phone: "+20 100 234 5678",
+    linkedin: "linkedin.com/in/nour-ibrahim"
+  },
+  {
+    id: 3,
+    name: "Sara Ahmed",
+    email: "sara.ahmed@student.edu.eg",
+    major: "Finance",
+    year: "Senior",
+    gpa: 3.9,
+    university: "Ain Shams University",
+    skills: ["Financial Analysis", "Excel", "SQL", "Bloomberg Terminal"],
+    applications: [3, 4],
+    resume: "path/to/resume3.pdf",
+    phone: "+20 100 345 6789",
+    linkedin: "linkedin.com/in/sara-ahmed"
+  },
+  {
+    id: 4,
+    name: "Omar Mahmoud",
+    email: "omar.mahmoud@student.edu.eg",
+    major: "Marketing",
+    year: "Junior",
+    gpa: 3.5,
+    university: "Cairo University",
+    skills: ["Digital Marketing", "Social Media", "Content Creation", "Adobe Creative Suite"],
+    applications: [4],
+    resume: "path/to/resume4.pdf",
+    phone: "+20 100 456 7890",
+    linkedin: "linkedin.com/in/omar-mahmoud"
+  },
+  {
+    id: 5,
+    name: "Layla Kamal",
+    email: "layla.kamal@student.edu.eg",
+    major: "Computer Engineering",
+    year: "Senior",
+    gpa: 3.7,
+    university: "Ain Shams University",
+    skills: ["Java", "C++", "Web Development", "Database Management"],
+    applications: [1, 5],
+    resume: "path/to/resume5.pdf",
+    phone: "+20 100 567 8901",
+    linkedin: "linkedin.com/in/layla-kamal"
+  }
+]; 
