@@ -847,7 +847,7 @@ function StudentDashboard() {
                     Watch this short video to learn what kinds of internships count towards your internship requirement as a {studentInfo.major} major.
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <iframe width="420" height="236" src="https://www.youtube.com/embed/1hHMwLxN6EM" title="Internship Requirement Video" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen></iframe>
+                    <iframe width="420" height="236" src="https://www.youtube.com/embed/6y74uab34wg?si=wSFAA-AuV6WpiQ28" title="Internship Requirement Video" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen></iframe>
                   </div>
                 </>
               )}
