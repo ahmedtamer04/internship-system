@@ -1,30 +1,120 @@
-import React, { useState } from 'react';
-import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers } from 'react-icons/fa';
+import React, { useState, useEffect } from 'react';
+import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers, FaChevronLeft, FaChevronRight, FaShare, FaEdit, FaSyncAlt, FaBell, FaMicrophone, FaVideoSlash, FaPhoneSlash } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import NooreldeenImg from '../assets/Nooreldeen.png';
+import VideoImg from '../assets/Video.png';
 
 function ProStudentDashboard() {
   // Tabs
   const [tab, setTab] = useState('profile');
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
+
+  // Dummy data for majors
+  const availableMajors = [
+    'Computer Science',
+    'Media Engineering',
+    'Information Engineering',
+    'Electronics Engineering',
+    'Mechatronics Engineering',
+    'Industrial Engineering',
+    'Architecture Engineering',
+    'Civil Engineering',
+    'Mechanical Engineering',
+    'Electrical Engineering'
+  ];
+
+  // Add new state variables for editing
+  const [showEditInternshipModal, setShowEditInternshipModal] = useState(false);
+  const [showEditJobModal, setShowEditJobModal] = useState(false);
+  const [showEditActivityModal, setShowEditActivityModal] = useState(false);
+  const [editingInternship, setEditingInternship] = useState(null);
+  const [editingJob, setEditingJob] = useState(null);
+  const [editingActivity, setEditingActivity] = useState(null);
+  const [newResponsibility, setNewResponsibility] = useState('');
+  const [showEditProjectModal, setShowEditProjectModal] = useState(false);
+  const [showEditCertificationModal, setShowEditCertificationModal] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
+  const [editingCertification, setEditingCertification] = useState(null);
+  const [projectForm, setProjectForm] = useState({
+    name: '',
+    description: '',
+    technologies: [],
+    github: '',
+    demo: ''
+  });
+  const [certificationForm, setCertificationForm] = useState({
+    name: '',
+    issuer: '',
+    date: '',
+    skills: []
+  });
+  const [newTechnology, setNewTechnology] = useState('');
+  const [newCertificationSkill, setNewCertificationSkill] = useState('');
 
   // Dummy data
   const [studentInfo, setStudentInfo] = useState({
     name: 'Nooreldeen Amir',
-    major: 'Media Engineering',
+    major: 'Computer Science',
     semester: 6,
-    email: 'ziad@guc.com',
-    gpa: 3.8,
+    email: 'nooreldeen.mohamed@student.guc.edu.eg',
+    gpa: 1.7,
     avatar: NooreldeenImg,
     status: 'Active',
     graduationYear: 2025,
     skills: ['React', 'TypeScript', 'Node.js', 'Python', 'Machine Learning'],
     languages: ['English', 'Arabic', 'German'],
-    linkedin: 'linkedin.com/in/ziadkhaled',
-    github: 'github.com/ziadkhaled',
-    jobInterests: 'Frontend Development, AI',
-    internships: 'TechCorp (Frontend, 2023)',
-    partTimeJobs: 'GUC Labs (Assistant, 2022)',
-    activities: 'GUC Robotics Club',
+    linkedin: 'linkedin.com/in/nooreldeenamir',
+    github: 'github.com/nooreldeenamir',
+    jobInterests: {
+      primary: 'Frontend Development',
+      secondary: ['AI', 'Mobile Development'],
+      preferredRoles: ['Software Engineer', 'Full Stack Developer'],
+      preferredIndustries: ['Technology', 'Finance', 'Healthcare']
+    },
+    internships: [
+      {
+        company: 'TechCorp',
+        role: 'Frontend Developer Intern',
+        duration: '3 months',
+        startDate: '2023-06',
+        endDate: '2023-09',
+        responsibilities: [
+          'Developed responsive UI components using React',
+          'Implemented state management with Redux',
+          'Collaborated with backend team on API integration'
+        ]
+      }
+    ],
+    partTimeJobs: [
+      {
+        company: 'GUC Labs',
+        role: 'Teaching Assistant',
+        duration: '6 months',
+        startDate: '2023-01',
+        endDate: '2023-07',
+        responsibilities: [
+          'Assisted students with programming assignments',
+          'Conducted weekly lab sessions',
+          'Graded assignments and provided feedback'
+        ]
+      }
+    ],
+    activities: [
+      {
+        name: 'GUC Robotics Club',
+        role: 'Technical Lead',
+        duration: '2 years',
+        startDate: '2022-09',
+        endDate: 'Present',
+        responsibilities: [
+          'Led team in robotics competitions',
+          'Organized workshops on robotics and automation',
+          'Mentored new members'
+        ]
+      }
+    ],
     bio: 'Expected graduation in 2025. Passionate about technology and eager to gain real-world experience through internships.',
     statistics: {
       totalInternships: 2,
@@ -57,7 +147,13 @@ function ProStudentDashboard() {
     certifications: 2,
     projects: 2,
     skills: 5,
-    languages: 3
+    languages: 3,
+    totalApplications: 10,
+    activeApplications: 2,
+    interviewsScheduled: 1,
+    acceptedOffers: 1,
+    reportsSubmitted: 2,
+    reportsPending: 1
   });
 
   // State for modals and notifications
@@ -69,10 +165,39 @@ function ProStudentDashboard() {
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [editProfile, setEditProfile] = useState({ ...studentInfo });
+  const [editProfile, setEditProfile] = useState({
+    name: '',
+    email: '',
+    major: '',
+    semester: '',
+    bio: '',
+    jobInterests: {
+      primary: '',
+      secondary: '',
+      preferredRoles: '',
+      preferredIndustries: ''
+    },
+    skills: [],
+    languages: [],
+    linkedin: '',
+    github: ''
+  });
+  const [newSkill, setNewSkill] = useState('');
+  const [newLanguage, setNewLanguage] = useState('');
 
   // Add state for appointments
-  const [appointments, setAppointments] = useState([]);
+  const [appointments, setAppointments] = useState([
+    {
+      id: 1,
+      date: '2024-04-17',
+      time: '15:00',
+      reason: 'Career Path Discussion',
+      status: 'accepted',
+      type: 'online',
+      isOnline: true,
+      lastSeen: 'Just now'
+    }
+  ]);
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [appointmentForm, setAppointmentForm] = useState({ date: '', time: '', reason: '' });
 
@@ -243,14 +368,24 @@ function ProStudentDashboard() {
   ]);
 
   const [applications, setApplications] = useState([
-    { id: 1, company: 'TechCorp', title: 'Frontend Developer', status: 'Applied', appliedDate: '2024-03-15', lastUpdate: '2024-03-15' },
-    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', status: 'Interviewed', appliedDate: '2024-03-10', lastUpdate: '2024-03-20' },
-    { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', status: 'Accepted', appliedDate: '2024-02-01', lastUpdate: '2024-02-15' }
+    { id: 1, company: 'TechCorp', title: 'Frontend Developer', status: 'Accepted', appliedDate: '2024-03-15', lastUpdate: '2024-03-15' },
+    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', status: 'Current Intern', appliedDate: '2024-03-10', lastUpdate: '2024-03-20' },
+    { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', status: 'Current Intern', appliedDate: '2024-02-01', lastUpdate: '2024-02-15' },
+    { id: 4, company: 'Valeo', title: 'AI Research Intern', status: 'Accepted', appliedDate: '2024-04-01', lastUpdate: '2024-04-15' },
+    { id: 5, company: 'Microsoft', title: 'Cloud Solutions Intern', status: 'Current Intern', appliedDate: '2024-05-01', lastUpdate: '2024-05-10' },
+    // Dummy completed internships
+    { id: 6, company: 'Vodafone', title: 'Backend Developer', status: 'Internship Complete', appliedDate: '2023-07-01', lastUpdate: '2023-09-30' },
+    { id: 7, company: 'Amazon', title: 'Data Science Intern', status: 'Internship Complete', appliedDate: '2023-06-01', lastUpdate: '2023-08-31' },
+    { id: 8, company: 'IBM', title: 'Cloud Engineer Intern', status: 'Internship Complete', appliedDate: '2022-12-01', lastUpdate: '2023-02-28' }
   ]);
 
   const [reports, setReports] = useState([
     { id: 1, company: 'Siemens', title: 'Embedded Systems Project', status: 'Submitted', submissionDate: '2024-02-25', details: 'Developed RTOS-based control system for industrial automation.' },
-    { id: 2, company: 'TechCorp', title: 'Frontend Development Report', status: 'Draft', submissionDate: null, details: 'Building responsive UI components with React and TypeScript.' }
+    { id: 2, company: 'TechCorp', title: 'Frontend Development Report', status: 'Draft', submissionDate: null, details: 'Building responsive UI components with React and TypeScript.' },
+    // Dummy rejected report
+    { id: 3, company: 'Vodafone', title: 'Backend API Report', status: 'Rejected', submissionDate: '2024-03-10', details: 'Built RESTful APIs for backend systems.', comment: 'The report lacks sufficient technical depth and documentation.' },
+    // Dummy flagged report
+    { id: 4, company: 'Valeo', title: 'Embedded Software Report', status: 'Flagged', submissionDate: '2024-03-15', details: 'Worked on embedded software for automotive systems.', comment: 'Please clarify your individual contribution to the project.' }
   ]);
 
   const [courses] = useState([
@@ -269,8 +404,16 @@ function ProStudentDashboard() {
   const [selectedCourses, setSelectedCourses] = useState([]);
 
   const [studentNotifications, setStudentNotifications] = useState([
+    {
+      id: Date.now() + 100,
+      message: 'Reminder: You have an upcoming workshop you are registered in: Career Planning in Tech (2024-04-20 14:00)',
+      date: '2024-04-19',
+      read: false
+    },
     { id: 1, message: 'A new internship cycle will begin soon. Get ready to apply!', date: '2024-06-01', read: false },
-    { id: 2, message: 'The new internship cycle has started! Check out the latest opportunities.', date: '2024-06-10', read: false }
+    { id: 2, message: 'The new internship cycle has started! Check out the latest opportunities.', date: '2024-06-10', read: false },
+    { id: 3, message: 'Your internship report status has been updated to "Accepted".', date: '2024-06-15', read: false },
+    { id: 4, message: 'Your internship report has been flagged. Please review the comments and make necessary changes.', date: '2024-06-20', read: false }
   ]);
 
   const [reportStatusNotifications, setReportStatusNotifications] = useState([]);
@@ -309,8 +452,8 @@ function ProStudentDashboard() {
   };
 
   const handleJoinWorkshop = (workshop) => {
-    // Simulate joining workshop
-    window.open(workshop.meetingLink, '_blank');
+    setCurrentWorkshop(workshop);
+    setShowWorkshopSimulation(true);
     setNotification(`Joining workshop: ${workshop.title}`);
   };
 
@@ -327,7 +470,8 @@ function ProStudentDashboard() {
   };
 
   const handlePlayRecording = (workshop) => {
-    setShowWorkshopPlayer(workshop);
+    setCurrentWorkshop(workshop);
+    setShowVideoPlayer(true);
     setIsPlaying(true);
   };
 
@@ -341,8 +485,13 @@ function ProStudentDashboard() {
   };
 
   const handleShareScore = (assessment) => {
-    setSelectedAssessmentForShare(assessment);
-    setShowScoreShareModal(true);
+    if (sharedScores.includes(assessment.id)) {
+      setSharedScores(prev => prev.filter(id => id !== assessment.id));
+      setNotification('Score removed from profile');
+    } else {
+      setSharedScores(prev => [...prev, assessment.id]);
+      setNotification('Score shared to profile');
+    }
   };
 
   const handleConfirmShareScore = () => {
@@ -362,14 +511,30 @@ function ProStudentDashboard() {
 
   const handleEditProfileChange = (e) => {
     const { name, value } = e.target;
-    setEditProfile(f => ({ ...f, [name]: value }));
+    if (name.includes('.')) {
+      const [parent, child] = name.split('.');
+      setEditProfile(prev => ({
+        ...prev,
+        [parent]: {
+          ...prev[parent],
+          [child]: value
+        }
+      }));
+    } else {
+      setEditProfile(prev => ({
+        ...prev,
+        [name]: value
+      }));
+    }
   };
 
   const handleEditProfileSave = (e) => {
     e.preventDefault();
-    setStudentInfo({ ...editProfile });
+    setStudentInfo(prev => ({
+      ...prev,
+      ...editProfile
+    }));
     setShowEditProfile(false);
-    setNotification('Profile updated!');
   };
 
   // Filtered data
@@ -434,6 +599,7 @@ function ProStudentDashboard() {
 
   const handleAcceptCall = () => {
     setVideoCall(vc => ({ ...vc, incoming: false, inCall: true, notification: 'Call started.' }));
+    setTab('video-call');
   };
 
   const handleRejectCall = () => {
@@ -600,6 +766,632 @@ function ProStudentDashboard() {
     setShowReportModal(false);
   };
 
+  const [showWorkshopSimulation, setShowWorkshopSimulation] = useState(false);
+  const [showVideoPlayer, setShowVideoPlayer] = useState(false);
+  const [currentWorkshop, setCurrentWorkshop] = useState(null);
+  const [workshopChat, setWorkshopChat] = useState('');
+  const [workshopMessages, setWorkshopMessages] = useState([]);
+
+  const handleSendWorkshopMessage = () => {
+    if (workshopChat.trim()) {
+      setWorkshopMessages([...workshopMessages, { sender: 'You', text: workshopChat }]);
+      setWorkshopChat('');
+    }
+  };
+
+  const [workshopRating, setWorkshopRating] = useState(0);
+  const [workshopFeedback, setWorkshopFeedback] = useState('');
+  const [showCertificate, setShowCertificate] = useState(false);
+
+  const handleWorkshopExit = () => {
+    if (workshopRating === 0) {
+      alert('Please rate the workshop before exiting');
+      return;
+    }
+    if (!workshopFeedback.trim()) {
+      alert('Please provide feedback before exiting');
+      return;
+    }
+    setShowCertificate(true);
+    setShowWorkshopSimulation(false);
+    setNotification('Thank you for your feedback! Your certificate is ready.');
+  };
+
+  const [sharedScores, setSharedScores] = useState([]);
+
+  const [collaborationMode, setCollaborationMode] = useState(false);
+  const [collaborationNotes, setCollaborationNotes] = useState('');
+  const [sharedDocuments, setSharedDocuments] = useState([]);
+
+  const handleToggleCollaboration = () => {
+    setCollaborationMode(!collaborationMode);
+    if (!collaborationMode) {
+      setNotification('Collaboration mode enabled');
+    }
+  };
+
+  const handleAddDocument = () => {
+    const newDoc = {
+      id: Date.now(),
+      name: 'Career Plan Document',
+      content: '',
+      lastEdited: new Date().toISOString()
+    };
+    setSharedDocuments([...sharedDocuments, newDoc]);
+    setNotification('New document added to collaboration');
+  };
+
+  const handleUpdateDocument = (docId, content) => {
+    setSharedDocuments(prev => prev.map(doc => 
+      doc.id === docId ? { ...doc, content, lastEdited: new Date().toISOString() } : doc
+    ));
+  };
+
+  const [appointmentRequests, setAppointmentRequests] = useState([
+    {
+      id: 1,
+      date: '2024-04-15',
+      time: '14:30',
+      reason: 'Career Planning Discussion',
+      status: 'pending',
+      type: 'online',
+      requestedBy: 'SCAD Office',
+      isOnline: true,
+      lastSeen: '2 minutes ago'
+    },
+    {
+      id: 2,
+      date: '2024-04-16',
+      time: '10:00',
+      reason: 'Internship Progress Review',
+      status: 'pending',
+      type: 'in-person',
+      requestedBy: 'SCAD Office',
+      isOnline: false,
+      lastSeen: '1 hour ago'
+    }
+  ]);
+
+  const handleBookAppointment = (e) => {
+    e.preventDefault();
+    const newAppointment = {
+      id: Date.now(),
+      ...appointmentForm,
+      status: 'pending',
+      type: appointmentForm.type || 'online'
+    };
+    setAppointments(prev => [newAppointment, ...prev]);
+    setShowAppointmentModal(false);
+    setAppointmentForm({ date: '', time: '', reason: '', type: 'online' });
+    setNotification('Appointment request submitted successfully!');
+  };
+
+  const handleAcceptRequest = (requestId) => {
+    setAppointmentRequests(prev => prev.map(req => 
+      req.id === requestId ? { ...req, status: 'accepted' } : req
+    ));
+    setNotification('Appointment request accepted!');
+  };
+
+  const handleRejectRequest = (requestId) => {
+    setAppointmentRequests(prev => prev.map(req => 
+      req.id === requestId ? { ...req, status: 'rejected' } : req
+    ));
+    setNotification('Appointment request rejected.');
+  };
+
+  // Add function to simulate online status changes
+  const handleToggleOnlineStatus = (appointmentId, isRequest = false) => {
+    if (isRequest) {
+      setAppointmentRequests(prev => prev.map(req => 
+        req.id === appointmentId ? { ...req, isOnline: !req.isOnline, lastSeen: 'Just now' } : req
+      ));
+    } else {
+      setAppointments(prev => prev.map(app => 
+        app.id === appointmentId ? { ...app, isOnline: !app.isOnline, lastSeen: 'Just now' } : app
+      ));
+    }
+  };
+
+  // Add function to handle starting a call from an appointment
+  const handleStartAppointmentCall = (appointment) => {
+    setVideoCall({
+      incoming: false,
+      inCall: true,
+      videoEnabled: true,
+      micMuted: false,
+      screenShared: false,
+      otherOnline: true,
+      callEnded: false,
+      notification: `Call started with SCAD Office for ${appointment.reason}`,
+      appointmentId: appointment.id
+    });
+    // Switch to video call tab
+    setTab('video-call');
+  };
+
+  const handleEditProfile = () => {
+    setEditProfile({
+      name: studentInfo.name,
+      email: studentInfo.email,
+      major: studentInfo.major,
+      semester: studentInfo.semester,
+      bio: studentInfo.bio,
+      jobInterests: {
+        primary: studentInfo.jobInterests?.primary || '',
+        secondary: studentInfo.jobInterests?.secondary || '',
+        preferredRoles: studentInfo.jobInterests?.preferredRoles || '',
+        preferredIndustries: studentInfo.jobInterests?.preferredIndustries || ''
+      },
+      skills: [...studentInfo.skills],
+      languages: [...studentInfo.languages],
+      linkedin: studentInfo.linkedin,
+      github: studentInfo.github
+    });
+    setShowEditProfile(true);
+  };
+
+  const handleAddSkill = () => {
+    if (newSkill.trim()) {
+      setEditProfile(prev => ({
+        ...prev,
+        skills: [...prev.skills, newSkill.trim()]
+      }));
+      setNewSkill('');
+    }
+  };
+
+  const handleRemoveSkill = (index) => {
+    setEditProfile(prev => ({
+      ...prev,
+      skills: prev.skills.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleAddLanguage = () => {
+    if (newLanguage.trim()) {
+      setEditProfile(prev => ({
+        ...prev,
+        languages: [...prev.languages, newLanguage.trim()]
+      }));
+      setNewLanguage('');
+    }
+  };
+
+  const handleRemoveLanguage = (index) => {
+    setEditProfile(prev => ({
+      ...prev,
+      languages: prev.languages.filter((_, i) => i !== index)
+    }));
+  };
+
+  // Add these handlers before the return statement
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    setStartX(e.pageX - e.currentTarget.offsetLeft);
+    setScrollLeft(e.currentTarget.scrollLeft);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - e.currentTarget.offsetLeft;
+    const walk = (x - startX) * 2; // Scroll speed multiplier
+    e.currentTarget.scrollLeft = scrollLeft - walk;
+  };
+
+  // Add handlers for editing
+  const handleEditInternship = (internship) => {
+    setEditingInternship(internship);
+    setShowEditInternshipModal(true);
+  };
+
+  const handleEditJob = (job) => {
+    setEditingJob(job);
+    setShowEditJobModal(true);
+  };
+
+  const handleEditActivity = (activity) => {
+    setEditingActivity(activity);
+    setShowEditActivityModal(true);
+  };
+
+  const handleAddInternship = () => {
+    setEditingInternship({
+      company: '',
+      role: '',
+      duration: '',
+      startDate: '',
+      endDate: '',
+      responsibilities: []
+    });
+    setShowEditInternshipModal(true);
+  };
+
+  const handleAddJob = () => {
+    setEditingJob({
+      company: '',
+      role: '',
+      duration: '',
+      startDate: '',
+      endDate: '',
+      responsibilities: []
+    });
+    setShowEditJobModal(true);
+  };
+
+  const handleAddActivity = () => {
+    setEditingActivity({
+      name: '',
+      role: '',
+      duration: '',
+      startDate: '',
+      endDate: '',
+      responsibilities: []
+    });
+    setShowEditActivityModal(true);
+  };
+
+  const handleSaveInternship = (e) => {
+    e.preventDefault();
+    if (editingInternship) {
+      setStudentInfo(prev => {
+        const updatedInternships = editingInternship.company === '' 
+          ? [...prev.internships, editingInternship]
+          : prev.internships.map(i => i === editingInternship ? editingInternship : i);
+        
+        return {
+          ...prev,
+          internships: updatedInternships
+        };
+      });
+    }
+    setShowEditInternshipModal(false);
+    setEditingInternship(null);
+  };
+
+  const handleSaveJob = (e) => {
+    e.preventDefault();
+    if (editingJob) {
+      setStudentInfo(prev => {
+        const updatedJobs = editingJob.company === '' 
+          ? [...prev.partTimeJobs, editingJob]
+          : prev.partTimeJobs.map(j => j === editingJob ? editingJob : j);
+        
+        return {
+          ...prev,
+          partTimeJobs: updatedJobs
+        };
+      });
+    }
+    setShowEditJobModal(false);
+    setEditingJob(null);
+  };
+
+  const handleSaveActivity = (e) => {
+    e.preventDefault();
+    if (editingActivity) {
+      setStudentInfo(prev => {
+        const updatedActivities = editingActivity.name === '' 
+          ? [...prev.activities, editingActivity]
+          : prev.activities.map(a => a === editingActivity ? editingActivity : a);
+        
+        return {
+          ...prev,
+          activities: updatedActivities
+        };
+      });
+    }
+    setShowEditActivityModal(false);
+    setEditingActivity(null);
+  };
+
+  const handleAddResponsibility = (type) => {
+    if (newResponsibility.trim()) {
+      if (type === 'internship' && editingInternship) {
+        setEditingInternship(prev => ({
+          ...prev,
+          responsibilities: [...prev.responsibilities, newResponsibility.trim()]
+        }));
+      } else if (type === 'job' && editingJob) {
+        setEditingJob(prev => ({
+          ...prev,
+          responsibilities: [...prev.responsibilities, newResponsibility.trim()]
+        }));
+      } else if (type === 'activity' && editingActivity) {
+        setEditingActivity(prev => ({
+          ...prev,
+          responsibilities: [...prev.responsibilities, newResponsibility.trim()]
+        }));
+      }
+      setNewResponsibility('');
+    }
+  };
+
+  const handleRemoveResponsibility = (type, index) => {
+    if (type === 'internship' && editingInternship) {
+      setEditingInternship(prev => ({
+        ...prev,
+        responsibilities: prev.responsibilities.filter((_, i) => i !== index)
+      }));
+    } else if (type === 'job' && editingJob) {
+      setEditingJob(prev => ({
+        ...prev,
+        responsibilities: prev.responsibilities.filter((_, i) => i !== index)
+      }));
+    } else if (type === 'activity' && editingActivity) {
+      setEditingActivity(prev => ({
+        ...prev,
+        responsibilities: prev.responsibilities.filter((_, i) => i !== index)
+      }));
+    }
+  };
+
+  const handleEditProject = (project) => {
+    setEditingProject(project);
+    setProjectForm({
+      name: project.name,
+      description: project.description,
+      technologies: [...project.technologies],
+      github: project.github,
+      demo: project.demo
+    });
+    setShowEditProjectModal(true);
+  };
+
+  const handleEditCertification = (certification) => {
+    setEditingCertification(certification);
+    setCertificationForm({
+      name: certification.name,
+      issuer: certification.issuer,
+      date: certification.date,
+      skills: [...certification.skills]
+    });
+    setShowEditCertificationModal(true);
+  };
+
+  const handleProjectFormChange = (e) => {
+    const { name, value } = e.target;
+    setProjectForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleCertificationFormChange = (e) => {
+    const { name, value } = e.target;
+    setCertificationForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleAddTechnology = () => {
+    if (newTechnology.trim()) {
+      setProjectForm(prev => ({
+        ...prev,
+        technologies: [...prev.technologies, newTechnology.trim()]
+      }));
+      setNewTechnology('');
+    }
+  };
+
+  const handleRemoveTechnology = (index) => {
+    setProjectForm(prev => ({
+      ...prev,
+      technologies: prev.technologies.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleAddCertificationSkill = () => {
+    if (newCertificationSkill.trim()) {
+      setCertificationForm(prev => ({
+        ...prev,
+        skills: [...prev.skills, newCertificationSkill.trim()]
+      }));
+      setNewCertificationSkill('');
+    }
+  };
+
+  const handleRemoveCertificationSkill = (index) => {
+    setCertificationForm(prev => ({
+      ...prev,
+      skills: prev.skills.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleProjectFormSubmit = (e) => {
+    e.preventDefault();
+    if (editingProject) {
+      setProjects(prev => prev.map(p => 
+        p.id === editingProject.id ? { ...p, ...projectForm } : p
+      ));
+    } else {
+      setProjects(prev => [...prev, { id: Date.now(), ...projectForm }]);
+    }
+    setShowEditProjectModal(false);
+    setEditingProject(null);
+    setProjectForm({
+      name: '',
+      description: '',
+      technologies: [],
+      github: '',
+      demo: ''
+    });
+  };
+
+  const handleCertificationFormSubmit = (e) => {
+    e.preventDefault();
+    if (editingCertification) {
+      setCertifications(prev => prev.map(c => 
+        c.id === editingCertification.id ? { ...c, ...certificationForm } : c
+      ));
+    } else {
+      setCertifications(prev => [...prev, { id: Date.now(), ...certificationForm }]);
+    }
+    setShowEditCertificationModal(false);
+    setEditingCertification(null);
+    setCertificationForm({
+      name: '',
+      issuer: '',
+      date: '',
+      skills: []
+    });
+  };
+
+  const handleDeleteProject = (projectId) => {
+    setProjects(prev => prev.filter(p => p.id !== projectId));
+  };
+
+  const handleDeleteCertification = (certificationId) => {
+    setCertifications(prev => prev.filter(c => c.id !== certificationId));
+  };
+
+  const handleDeleteInternship = (internshipId) => {
+    setStudentInfo(prev => ({
+      ...prev,
+      internships: prev.internships.filter(i => i.id !== internshipId)
+    }));
+  };
+
+  const handleDeleteJob = (jobId) => {
+    setStudentInfo(prev => ({
+      ...prev,
+      partTimeJobs: prev.partTimeJobs.filter(j => j.id !== jobId)
+    }));
+  };
+
+  const handleDeleteActivity = (activityId) => {
+    setStudentInfo(prev => ({
+      ...prev,
+      activities: prev.activities.filter(a => a.id !== activityId)
+    }));
+  };
+
+  const [reportEdit, setReportEdit] = useState(null);
+  const [selectedCompletedInternshipId, setSelectedCompletedInternshipId] = useState(null);
+
+  const handleEvalFormChange = (e) => {
+    const { name, value } = e.target;
+    setEvalForm(f => ({ ...f, [name]: value }));
+  };
+
+  const handleEvalFormSubmit = (e) => {
+    e.preventDefault();
+    if (evalEdit && evalEdit.internId) {
+      setEvaluations(prev => {
+        const exists = prev.find(e => e.internId === evalEdit.internId);
+        if (exists) {
+          return prev.map(e => e.internId === evalEdit.internId ? { ...e, ...evalForm } : e);
+        } else {
+          return [...prev, { internId: evalEdit.internId, ...evalForm, intern: evalEdit.internship }];
+        }
+      });
+    }
+    setShowEvalModal(false);
+  };
+
+  const handleReportFormChange = (e) => {
+    const { name, value } = e.target;
+    setReportForm(f => ({ ...f, [name]: value }));
+  };
+
+  // Add unread notifications count
+  const unreadCount = studentNotifications.filter(n => !n.read).length;
+
+  // Add useEffect to trigger incoming call after 2 minutes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setVideoCall(vc => ({ ...vc, incoming: true, notification: 'Incoming call from SCAD Office!' }));
+    }, 2 * 60 * 1000); // 2 minutes
+    return () => clearTimeout(timer);
+  }, []);
+
+  const [shownNotificationIds, setShownNotificationIds] = useState(new Set());
+  const [activeNotificationIndex, setActiveNotificationIndex] = useState(null);
+  const [showNotificationPopup, setShowNotificationPopup] = useState(false);
+
+  useEffect(() => {
+    if (studentNotifications.length === 0) return;
+    let idx = 0;
+    const unseen = studentNotifications.filter(n => !shownNotificationIds.has(n.id));
+    if (unseen.length === 0) return;
+    setActiveNotificationIndex(studentNotifications.findIndex(n => n.id === unseen[0].id));
+    setShowNotificationPopup(true);
+    const interval = setInterval(() => {
+      const nextUnseen = studentNotifications.filter(n => !shownNotificationIds.has(n.id));
+      if (nextUnseen.length === 0) {
+        setShowNotificationPopup(false);
+        clearInterval(interval);
+        return;
+      }
+      const nextId = nextUnseen[0].id;
+      setActiveNotificationIndex(studentNotifications.findIndex(n => n.id === nextId));
+      setShowNotificationPopup(true);
+    }, 20000);
+    return () => clearInterval(interval);
+  }, [studentNotifications, shownNotificationIds]);
+
+  const handleDismissNotificationPopup = () => {
+    if (activeNotificationIndex !== null && studentNotifications[activeNotificationIndex]) {
+      setShownNotificationIds(prev => new Set([...prev, studentNotifications[activeNotificationIndex].id]));
+    }
+    setShowNotificationPopup(false);
+  };
+
+  // Add state for other caller left popup
+  const [showOtherLeftPopup, setShowOtherLeftPopup] = useState(false);
+  // Add state for camera popup
+  const [showCameraPopup, setShowCameraPopup] = useState(false);
+  // Add useEffect to trigger the popup 20 seconds after call starts
+  useEffect(() => {
+    let timer;
+    if (videoCall.inCall) {
+      timer = setTimeout(() => {
+        setShowOtherLeftPopup(true);
+        // Optionally, you can also end the call here:
+        // handleOtherLeaves();
+      }, 20000); // 20 seconds
+    }
+    return () => clearTimeout(timer);
+  }, [videoCall.inCall]);
+  // Add useEffect to trigger the camera popup 40 seconds after call starts
+  useEffect(() => {
+    let timer;
+    if (videoCall.inCall) {
+      timer = setTimeout(() => {
+        setShowCameraPopup(true);
+      }, 40000); // 40 seconds
+    }
+    return () => clearTimeout(timer);
+  }, [videoCall.inCall]);
+
+  // Add these state variables near the other useState declarations
+  const [showReportDetails, setShowReportDetails] = useState(null);
+  const [filteredReports, setFilteredReports] = useState([]);
+
+  // Add these handlers near the other handler functions
+  const handleSubmitReport = (reportId) => {
+    setReports(reports.map(r => r.id === reportId ? { ...r, status: 'Submitted', submissionDate: new Date().toISOString().split('T')[0] } : r));
+    setNotification('Report submitted successfully!');
+  };
+
+  // Add this useEffect to handle filtered reports
+  useEffect(() => {
+    setFilteredReports(reports.filter(r =>
+      (r.title.toLowerCase().includes(searchTerm.toLowerCase()) || r.company.toLowerCase().includes(searchTerm.toLowerCase())) &&
+      (statusFilter === '' || r.status === statusFilter)
+    ));
+  }, [reports, searchTerm, statusFilter]);
+
   return (
     <div style={{ 
       minHeight: '100vh',
@@ -607,17 +1399,24 @@ function ProStudentDashboard() {
       display: 'flex',
       background: 'linear-gradient(120deg, #1e3a8a 0%, #2563eb 50%, #7c3aed 100%)',
       fontFamily: 'Segoe UI, Arial, sans-serif',
-      padding: '20px'
+      padding: '20px',
+      position: 'relative'
     }}>
       {/* Left Side: Student Info */}
       <div style={{ 
-        flex: '0 0 400px',
+        width: '400px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         color: '#fff',
-        padding: '40px'
+        padding: '40px',
+        position: 'fixed',
+        height: '100vh',
+        overflowY: 'auto',
+        left: 20,
+        top: 20,
+        zIndex: 1
       }}>
         <div style={{ position: 'relative' }}>
           <img 
@@ -661,6 +1460,18 @@ function ProStudentDashboard() {
         }}>
           {studentInfo.name}
         </span>
+        <div style={{
+          color: 'gold',
+          fontWeight: 700,
+          fontSize: 13,
+          marginBottom: 10,
+          textShadow: '0 1px 6px #f59e0b99',
+          letterSpacing: 1,
+          textAlign: 'center',
+          width: '100%'
+        }}>
+          Congratulations! You've earned PRO Student status by completing a 3+ month internship.
+        </div>
         <span style={{ 
           fontSize: 19, 
           fontWeight: 600, 
@@ -684,10 +1495,13 @@ function ProStudentDashboard() {
           {studentInfo.bio}
         </div>
         <div style={{ width: '100%', textAlign: 'left', fontSize: 15, color: '#e0e7ff' }}>
-          <p><strong>Job Interests:</strong> {studentInfo.jobInterests}</p>
-          <p><strong>Internships:</strong> {studentInfo.internships}</p>
-          <p><strong>Part-time Jobs:</strong> {studentInfo.partTimeJobs}</p>
-          <p><strong>Activities:</strong> {studentInfo.activities}</p>
+          <div style={{ marginBottom: 20 }}>
+            <h4 style={{ color: '#fff', marginBottom: 10 }}>Job Interests</h4>
+            <p><strong>Primary:</strong> {studentInfo.jobInterests.primary}</p>
+            <p><strong>Secondary:</strong> {studentInfo.jobInterests.secondary.join(', ')}</p>
+            <p><strong>Preferred Roles:</strong> {studentInfo.jobInterests.preferredRoles.join(', ')}</p>
+            <p><strong>Preferred Industries:</strong> {studentInfo.jobInterests.preferredIndustries.join(', ')}</p>
+          </div>
         </div>
         <button 
           style={{
@@ -705,7 +1519,7 @@ function ProStudentDashboard() {
               transform: 'translateY(-2px)'
             }
           }}
-          onClick={() => { setEditProfile({ ...studentInfo }); setShowEditProfile(true); }}
+          onClick={handleEditProfile}
         >
           Edit Profile
         </button>
@@ -718,640 +1532,705 @@ function ProStudentDashboard() {
         flexDirection: 'column',
         padding: '40px',
         maxWidth: '1200px',
-        margin: '0 auto',
-        width: '100%',
-        overflowY: 'auto',
-        maxHeight: 'calc(100vh - 40px)'
+        width: 'calc(100% - 440px)', // Account for left sidebar (400px) + padding (40px)
+        position: 'relative',
+        marginLeft: '420px', // Account for left sidebar (400px) + padding (20px)
+        zIndex: 1
       }}>
-        {/* Navigation Tabs */}
+        {/* Navigation Tabs - Fixed at top */}
         <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
+          position: 'fixed',
+          top: 20,
+          left: '420px', // Account for left sidebar (400px) + padding (20px)
+          right: '20px',
+          zIndex: 1000,
           background: '#fff',
           borderRadius: 20,
           padding: '20px 30px',
-          marginBottom: 30,
-          boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+          width: 'calc(100% - 440px)', // Account for left sidebar (400px) + padding (40px)
+          maxWidth: '1200px'
         }}>
-          {[
-            { icon: FaUserGraduate, label: 'Profile', id: 'profile' },
-            { icon: FaBriefcase, label: 'Internships', id: 'internships' },
-            { icon: FaFileAlt, label: 'Reports', id: 'reports' },
-            { icon: FaGraduationCap, label: 'Courses', id: 'courses' },
-            { icon: FaCertificate, label: 'Certifications', id: 'certifications' },
-            { icon: FaProjectDiagram, label: 'Projects', id: 'projects' },
-            { icon: FaCalendarCheck, label: 'Appointments', id: 'appointments' },
-            { icon: FaVideo, label: 'Video Call', id: 'video-call' },
-            { icon: FaClipboardCheck, label: 'Assessments', id: 'assessments' },
-            { icon: FaUsers, label: 'Workshops', id: 'workshops' },
-            { icon: FaBriefcase, label: 'Company Views', id: 'company-views' },
-            { icon: FaEnvelope, label: 'Notifications', id: 'notifications' },
-            { icon: FaBuilding, label: 'Suggested Companies', id: 'suggested' },
-            { icon: FaSearch, label: 'Find Internships', id: 'find-internships' },
-            { icon: FaBookmark, label: 'My Applications', id: 'applications' },
-            { icon: FaChartBar, label: 'Statistics', id: 'statistics' },
-            { icon: FaHistory, label: 'My Internships', id: 'myinternships' }
-          ].map(({ icon: Icon, label, id }) => (
-            <button
-              key={id}
-              onClick={() => setTab(id)}
-              style={{
-                background: tab === id ? '#2563eb' : 'transparent',
-                color: tab === id ? '#fff' : '#1e293b',
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                transition: 'all 0.2s'
-              }}
-            >
-              <Icon />
-              {label}
-            </button>
-          ))}
-        </div>
+          {/* Left Arrow */}
+          <button
+            onClick={() => {
+              const tabsContainer = document.getElementById('tabs-container');
+              tabsContainer.scrollBy({ left: -200, behavior: 'smooth' });
+            }}
+            style={{
+              position: 'absolute',
+              left: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: '#f8fafc',
+              border: 'none',
+              borderRadius: '50%',
+              width: 32,
+              height: 32,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 1,
+              boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+            }}
+          >
+            <FaChevronLeft style={{ color: '#64748b' }} />
+          </button>
 
-        {/* Content based on selected tab */}
-        {tab === 'profile' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Professional Profile</h2>
-            
-            {/* Skills */}
-            <div style={{ marginBottom: 24 }}>
-              <h3 style={{ marginBottom: 12, color: '#475569' }}>Skills</h3>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {studentInfo.skills.map((skill, index) => (
-                  <span key={index} style={{
-                    background: '#e0e7ff',
-                    color: '#2563eb',
-                    padding: '6px 12px',
-                    borderRadius: 999,
-                    fontSize: 14,
-                    fontWeight: 500
-                  }}>
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
+          {/* Right Arrow */}
+          <button
+            onClick={() => {
+              const tabsContainer = document.getElementById('tabs-container');
+              tabsContainer.scrollBy({ left: 200, behavior: 'smooth' });
+            }}
+            style={{
+              position: 'absolute',
+              right: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: '#f8fafc',
+              border: 'none',
+              borderRadius: '50%',
+              width: 32,
+              height: 32,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 1,
+              boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+            }}
+          >
+            <FaChevronRight style={{ color: '#64748b' }} />
+          </button>
 
-            {/* Languages */}
-            <div style={{ marginBottom: 24 }}>
-              <h3 style={{ marginBottom: 12, color: '#475569' }}>Languages</h3>
-              <div style={{ display: 'flex', gap: 8 }}>
-                {studentInfo.languages.map((language, index) => (
-                  <span key={index} style={{
-                    background: '#e0e7ff',
-                    color: '#2563eb',
-                    padding: '6px 12px',
-                    borderRadius: 999,
-                    fontSize: 14,
-                    fontWeight: 500
-                  }}>
-                    {language}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Contact Information */}
-            <div style={{ marginBottom: 24 }}>
-              <h3 style={{ marginBottom: 12, color: '#475569' }}>Contact Information</h3>
-              <p style={{ color: '#475569' }}>
-                <strong>Email:</strong> {studentInfo.email}
-              </p>
-            </div>
-
-            {/* Statistics */}
-            <div>
-              <h3 style={{ marginBottom: 12, color: '#475569' }}>Statistics</h3>
-              <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                gap: 16 
-              }}>
-                {Object.entries(studentInfo.statistics).map(([key, value]) => (
-                  <div key={key} style={{
-                    background: '#f8fafc',
-                    padding: '16px',
-                    borderRadius: 12,
-                    textAlign: 'center'
-                  }}>
-                    <div style={{ color: '#2563eb', fontWeight: 700, fontSize: 24 }}>{value}</div>
-                    <div style={{ color: '#475569', fontSize: 14, textTransform: 'capitalize' }}>
-                      {key.replace(/([A-Z])/g, ' $1').trim()}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab === 'internships' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Internships</h2>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {internships.map((internship) => (
-                <div key={internship.id} style={{
-                  background: '#f8fafc',
-                  padding: '20px',
-                  borderRadius: 12,
-                  flex: '1 1 300px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{internship.title}</h3>
-                  <p style={{ color: '#475569', marginBottom: 8 }}>{internship.company}</p>
-                  <p style={{ color: '#64748b', fontSize: 14 }}>{internship.duration}</p>
-                  <div style={{ marginTop: 12 }}>
-                    <span style={{
-                      background: internship.status === 'Active' ? '#dcfce7' : '#f1f5f9',
-                      color: internship.status === 'Active' ? '#16a34a' : '#64748b',
-                      padding: '4px 8px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      fontWeight: 500
-                    }}>
-                      {internship.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'certifications' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Certifications</h2>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {certifications.map((cert) => (
-                <div key={cert.id} style={{
-                  background: '#f8fafc',
-                  padding: '20px',
-                  borderRadius: 12,
-                  flex: '1 1 300px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{cert.name}</h3>
-                  <p style={{ color: '#475569', marginBottom: 8 }}>{cert.issuer}</p>
-                  <p style={{ color: '#64748b', fontSize: 14 }}>Issued: {cert.date}</p>
-                  <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {cert.skills.map((skill, index) => (
-                      <span key={index} style={{
-                        background: '#e0e7ff',
-                        color: '#2563eb',
-                        padding: '4px 8px',
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 500
-                      }}>
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'projects' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Projects</h2>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {projects.map((project) => (
-                <div key={project.id} style={{
-                  background: '#f8fafc',
-                  padding: '20px',
-                  borderRadius: 12,
-                  flex: '1 1 300px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{project.name}</h3>
-                  <p style={{ color: '#475569', marginBottom: 12 }}>{project.description}</p>
-                  <div style={{ marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {project.technologies.map((tech, index) => (
-                      <span key={index} style={{
-                        background: '#e0e7ff',
-                        color: '#2563eb',
-                        padding: '4px 8px',
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 500
-                      }}>
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <div style={{ display: 'flex', gap: 12 }}>
-                    <a href={project.github} target="_blank" rel="noopener noreferrer" style={{
-                      color: '#2563eb',
-                      textDecoration: 'none',
-                      fontSize: 14,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 4
-                    }}>
-                      <FaGithub /> GitHub
-                    </a>
-                    <a href={project.demo} target="_blank" rel="noopener noreferrer" style={{
-                      color: '#2563eb',
-                      textDecoration: 'none',
-                      fontSize: 14,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 4
-                    }}>
-                      <FaLink /> Demo
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'appointments' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-              <h2 style={{ color: '#1e293b', fontSize: 24 }}>Appointments</h2>
+          {/* Tabs Container */}
+          <div
+            id="tabs-container"
+            style={{
+              display: 'flex',
+              gap: '20px',
+              overflowX: 'auto',
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
+              padding: '0 40px',
+              cursor: isDragging ? 'grabbing' : 'grab',
+              userSelect: 'none',
+              '&::-webkit-scrollbar': {
+                display: 'none'
+              }
+            }}
+            onMouseDown={handleMouseDown}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseLeave}
+            onMouseMove={handleMouseMove}
+          >
+            {[
+              { icon: FaUserGraduate, label: 'Profile', id: 'profile' },
+              { icon: FaBuilding, label: 'Suggested Companies', id: 'suggested' },
+              { icon: FaSearch, label: 'Find Internships', id: 'find-internships' },
+              { icon: FaBookmark, label: 'My Applications', id: 'applications' },
+              { icon: FaSyncAlt, label: 'Current Internships', id: 'myinternships' },
+              { icon: FaFileAlt, label: 'Reports', id: 'reports' },
+              { icon: FaGraduationCap, label: 'Courses', id: 'courses' },
+              { icon: FaCalendarAlt, label: 'Appointments', id: 'appointments' },
+              { icon: FaVideo, label: 'Video Call', id: 'video-call' },
+              { icon: FaClipboardCheck, label: 'Assessments', id: 'assessments' },
+              { icon: FaUsers, label: 'Workshops', id: 'workshops' },
+              { icon: FaCheckCircle, label: 'Completed Internships', id: 'completed' },
+              { icon: FaBell, label: 'Notifications', id: 'notifications', badge: unreadCount },
+            ].map(({ icon: Icon, label, id, badge }) => (
               <button
-                onClick={handleOpenAppointmentModal}
+                key={id}
+                onClick={() => setTab(id)}
                 style={{
-                  background: '#2563eb',
-                  color: '#fff',
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: 'none',
-                  cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 8
+                  gap: '8px',
+                  padding: '8px 16px',
+                  background: tab === id ? '#2563eb' : 'transparent',
+                  color: tab === id ? '#fff' : '#64748b',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.2s',
+                  flexShrink: 0,
+                  '&:hover': {
+                    background: tab === id ? '#2563eb' : '#f8fafc',
+                    color: tab === id ? '#fff' : '#1e293b'
+                  }
                 }}
               >
-                <FaPlus /> New Appointment
+                <Icon style={{ fontSize: 16 }} />
+                {label}
+                {badge && <span style={{ background: '#dc2626', color: '#fff', padding: '2px 6px', borderRadius: '50%', fontSize: '12px', marginLeft: '4px' }}>{badge}</span>}
               </button>
-            </div>
-            {appointments.length === 0 ? (
-              <p style={{ color: '#64748b', textAlign: 'center' }}>No appointments scheduled</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {appointments.map((appointment) => (
-                  <div key={appointment.id} style={{
-                    background: '#f8fafc',
-                    padding: '20px',
-                    borderRadius: 12,
-                    border: '1px solid #e2e8f0'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div>
-                        <p style={{ color: '#1e293b', fontWeight: 500 }}>Date: {appointment.date}</p>
-                        <p style={{ color: '#475569' }}>Time: {appointment.time}</p>
-                        <p style={{ color: '#64748b', fontSize: 14 }}>Reason: {appointment.reason}</p>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <span style={{
-                          background: appointment.status === 'pending' ? '#fef3c7' : 
-                                    appointment.status === 'accepted' ? '#dcfce7' : '#fee2e2',
-                          color: appointment.status === 'pending' ? '#d97706' :
-                                appointment.status === 'accepted' ? '#16a34a' : '#dc2626',
-                          padding: '4px 8px',
-                          borderRadius: 999,
-                          fontSize: 12,
-                          fontWeight: 500
-                        }}>
-                          {appointment.status}
-                        </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Content Container - Add top margin to account for fixed tabs */}
+        <div style={{ marginTop: '100px' }}>
+          {/* Content based on selected tab */}
+          {tab === 'profile' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Professional Profile</h2>
+              
+              {/* Skills */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ marginBottom: 12, color: '#475569' }}>Skills</h3>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {studentInfo.skills.map((skill, index) => (
+                    <span key={index} style={{
+                      background: '#e0e7ff',
+                      color: '#2563eb',
+                      padding: '6px 12px',
+                      borderRadius: 999,
+                      fontSize: 14,
+                      fontWeight: 500
+                    }}>
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Languages */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ marginBottom: 12, color: '#475569' }}>Languages</h3>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  {studentInfo.languages.map((language, index) => (
+                    <span key={index} style={{
+                      background: '#e0e7ff',
+                      color: '#2563eb',
+                      padding: '6px 12px',
+                      borderRadius: 999,
+                      fontSize: 14,
+                      fontWeight: 500
+                    }}>
+                      {language}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ marginBottom: 12, color: '#475569' }}>Contact Information</h3>
+                <p style={{ color: '#475569' }}>
+                  <strong>Email:</strong> {studentInfo.email}
+                </p>
+              </div>
+
+              {/* Statistics */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ marginBottom: 12, color: '#475569' }}>Statistics</h3>
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: 16 
+                }}>
+                  {Object.entries(studentInfo.statistics).map(([key, value]) => (
+                    <div key={key} style={{
+                      background: '#f8fafc',
+                      padding: '16px',
+                      borderRadius: 12,
+                      textAlign: 'center'
+                    }}>
+                      <div style={{ color: '#2563eb', fontWeight: 700, fontSize: 24 }}>{value}</div>
+                      <div style={{ color: '#475569', fontSize: 14, textTransform: 'capitalize' }}>
+                        {key.replace(/([A-Z])/g, ' $1').trim()}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            )}
-          </div>
-        )}
 
-        {tab === 'video-call' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Video Call</h2>
-            <div style={{
-              background: '#f8fafc',
-              padding: '20px',
-              borderRadius: 12,
-              border: '1px solid #e2e8f0',
-              textAlign: 'center'
-            }}>
-              {videoCall.inCall ? (
-                <div>
-                  <div style={{ marginBottom: 16 }}>
-                    <p style={{ color: '#1e293b', fontSize: 18 }}>In call with SCAD Office</p>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: 16 }}>
-                    <button
-                      onClick={handleToggleVideo}
-                      style={{
-                        background: videoCall.videoEnabled ? '#dc2626' : '#16a34a',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {videoCall.videoEnabled ? 'Turn Off Video' : 'Turn On Video'}
-                    </button>
-                    <button
-                      onClick={handleToggleMic}
-                      style={{
-                        background: videoCall.micMuted ? '#dc2626' : '#16a34a',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {videoCall.micMuted ? 'Unmute' : 'Mute'}
-                    </button>
-                    <button
-                      onClick={handleLeaveCall}
-                      style={{
-                        background: '#dc2626',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      End Call
-                    </button>
-                  </div>
-                </div>
-              ) : videoCall.incoming ? (
-                <div>
-                  <p style={{ color: '#1e293b', fontSize: 18, marginBottom: 16 }}>Incoming call from SCAD Office</p>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: 16 }}>
-                    <button
-                      onClick={handleAcceptCall}
-                      style={{
-                        background: '#16a34a',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Accept
-                    </button>
-                    <button
-                      onClick={handleRejectCall}
-                      style={{
-                        background: '#dc2626',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Reject
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <p style={{ color: '#64748b' }}>No active call</p>
+              {/* Certifications Section */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <h3 style={{ color: '#475569' }}>Certifications</h3>
                   <button
-                    onClick={handleSimulateIncomingCall}
+                    onClick={() => {
+                      setEditingCertification(null);
+                      setCertificationForm({
+                        name: '',
+                        issuer: '',
+                        date: '',
+                        skills: []
+                      });
+                      setShowEditCertificationModal(true);
+                    }}
                     style={{
                       background: '#2563eb',
                       color: '#fff',
-                      padding: '8px 16px',
-                      borderRadius: 8,
                       border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '8px',
                       cursor: 'pointer',
-                      marginTop: 16
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
                     }}
                   >
-                    Simulate Incoming Call
+                    <FaPlus /> Add Certification
                   </button>
+                </div>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                  {certifications.map((cert) => (
+                    <div key={cert.id} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      flex: '1 1 300px',
+                      border: '1px solid #e2e8f0',
+                      position: 'relative'
+                    }}>
+                      <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 8 }}>
+                        <button
+                          onClick={() => handleEditCertification(cert)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#2563eb',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteCertification(cert.id)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaTimesCircle />
+                        </button>
+                      </div>
+                      <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{cert.name}</h3>
+                      <p style={{ color: '#475569', marginBottom: 8 }}>{cert.issuer}</p>
+                      <p style={{ color: '#64748b', fontSize: 14 }}>Issued: {cert.date}</p>
+                      <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {cert.skills.map((skill, index) => (
+                          <span key={index} style={{
+                            background: '#e0e7ff',
+                            color: '#2563eb',
+                            padding: '4px 8px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500
+                          }}>
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Projects Section */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <h3 style={{ color: '#475569' }}>Projects</h3>
+                  <button
+                    onClick={() => {
+                      setEditingProject(null);
+                      setProjectForm({
+                        name: '',
+                        description: '',
+                        technologies: [],
+                        github: '',
+                        demo: ''
+                      });
+                      setShowEditProjectModal(true);
+                    }}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    <FaPlus /> Add Project
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                  {projects.map((project) => (
+                    <div key={project.id} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      flex: '1 1 300px',
+                      border: '1px solid #e2e8f0',
+                      position: 'relative'
+                    }}>
+                      <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 8 }}>
+                        <button
+                          onClick={() => handleEditProject(project)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#2563eb',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteProject(project.id)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaTimesCircle />
+                        </button>
+                      </div>
+                      <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{project.name}</h3>
+                      <p style={{ color: '#475569', marginBottom: 12 }}>{project.description}</p>
+                      <div style={{ marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {project.technologies.map((tech, index) => (
+                          <span key={index} style={{
+                            background: '#e0e7ff',
+                            color: '#2563eb',
+                            padding: '4px 8px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500
+                          }}>
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                      <div style={{ display: 'flex', gap: 12 }}>
+                        <a href={project.github} target="_blank" rel="noopener noreferrer" style={{
+                          color: '#2563eb',
+                          textDecoration: 'none',
+                          fontSize: 14,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 4
+                        }}>
+                          <FaGithub /> GitHub
+                        </a>
+                        <a href={project.demo} target="_blank" rel="noopener noreferrer" style={{
+                          color: '#2563eb',
+                          textDecoration: 'none',
+                          fontSize: 14,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 4
+                        }}>
+                          <FaLink /> Demo
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Internships Section */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <h3 style={{ color: '#475569' }}>Internships</h3>
+                  <button
+                    onClick={handleAddInternship}
+                    style={{
+                      padding: '8px 16px',
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    <FaPlus /> Add Internship
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                  {studentInfo.internships.map((internship, index) => (
+                    <div key={index} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      flex: '1 1 300px',
+                      border: '1px solid #e2e8f0',
+                      position: 'relative'
+                    }}>
+                      <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 8 }}>
+                        <button
+                          onClick={() => handleEditInternship(internship)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#2563eb',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteInternship(internship.id)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaTimesCircle />
+                        </button>
+                      </div>
+                      <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{internship.role}</h3>
+                      <p style={{ color: '#475569', marginBottom: 8 }}>{internship.company}</p>
+                      <p style={{ color: '#64748b', fontSize: 14 }}>Duration: {internship.duration}</p>
+                      <div style={{ marginTop: 12 }}>
+                        <h4 style={{ color: '#475569', marginBottom: 8 }}>Responsibilities:</h4>
+                        <ul style={{ margin: 0, paddingLeft: 20, color: '#64748b' }}>
+                          {internship.responsibilities.map((resp, idx) => (
+                            <li key={idx}>{resp}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Part-time Jobs Section */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <h3 style={{ color: '#475569' }}>Part-time Jobs</h3>
+                  <button
+                    onClick={handleAddJob}
+                    style={{
+                      padding: '8px 16px',
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    <FaPlus /> Add Job
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                  {studentInfo.partTimeJobs.map((job, index) => (
+                    <div key={index} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      flex: '1 1 300px',
+                      border: '1px solid #e2e8f0',
+                      position: 'relative'
+                    }}>
+                      <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 8 }}>
+                        <button
+                          onClick={() => handleEditJob(job)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#2563eb',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteJob(job.id)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaTimesCircle />
+                        </button>
+                      </div>
+                      <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{job.role}</h3>
+                      <p style={{ color: '#475569', marginBottom: 8 }}>{job.company}</p>
+                      <p style={{ color: '#64748b', fontSize: 14 }}>Duration: {job.duration}</p>
+                      <div style={{ marginTop: 12 }}>
+                        <h4 style={{ color: '#475569', marginBottom: 8 }}>Responsibilities:</h4>
+                        <ul style={{ margin: 0, paddingLeft: 20, color: '#64748b' }}>
+                          {job.responsibilities.map((resp, idx) => (
+                            <li key={idx}>{resp}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Activities Section */}
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <h3 style={{ color: '#475569' }}>Activities</h3>
+                  <button
+                    onClick={handleAddActivity}
+                    style={{
+                      padding: '8px 16px',
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    <FaPlus /> Add Activity
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                  {studentInfo.activities.map((activity, index) => (
+                    <div key={index} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      flex: '1 1 300px',
+                      border: '1px solid #e2e8f0',
+                      position: 'relative'
+                    }}>
+                      <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 8 }}>
+                        <button
+                          onClick={() => handleEditActivity(activity)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#2563eb',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteActivity(activity.id)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            padding: '4px'
+                          }}
+                        >
+                          <FaTimesCircle />
+                        </button>
+                      </div>
+                      <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{activity.name}</h3>
+                      <p style={{ color: '#475569', marginBottom: 8 }}>Role: {activity.role}</p>
+                      <p style={{ color: '#64748b', fontSize: 14 }}>Duration: {activity.duration}</p>
+                      <div style={{ marginTop: 12 }}>
+                        <h4 style={{ color: '#475569', marginBottom: 8 }}>Responsibilities:</h4>
+                        <ul style={{ margin: 0, paddingLeft: 20, color: '#64748b' }}>
+                          {activity.responsibilities.map((resp, idx) => (
+                            <li key={idx}>{resp}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Add Assessment Scores Section */}
+              {sharedScores.length > 0 && (
+                <div style={{ marginTop: 24 }}>
+                  <h3 style={{ marginBottom: 12, color: '#475569' }}>Shared Assessment Scores</h3>
+                  <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                    {assessments
+                      .filter(assessment => sharedScores.includes(assessment.id))
+                      .map(assessment => (
+                        <div key={assessment.id} style={{
+                          background: '#f8fafc',
+                          padding: '20px',
+                          borderRadius: 12,
+                          flex: '1 1 300px',
+                          border: '1px solid #e2e8f0'
+                        }}>
+                          <h4 style={{ color: '#1e293b', marginBottom: 8 }}>{assessment.title}</h4>
+                          <p style={{ color: '#475569', marginBottom: 8 }}>{assessment.company}</p>
+                          <div style={{ 
+                            background: '#e0e7ff',
+                            color: '#2563eb',
+                            padding: '8px 16px',
+                            borderRadius: 999,
+                            fontSize: 16,
+                            fontWeight: 600,
+                            display: 'inline-block'
+                          }}>
+                            Score: {assessment.score}%
+                          </div>
+                          <p style={{ color: '#64748b', fontSize: 14, marginTop: 8 }}>
+                            Completed: {assessment.completedDate}
+                          </p>
+                        </div>
+                      ))}
+                  </div>
                 </div>
               )}
             </div>
-          </div>
-        )}
+          )}
 
-        {tab === 'assessments' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Assessments</h2>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {assessments.map((assessment) => (
-                <div key={assessment.id} style={{
-                  background: '#f8fafc',
-                  padding: '20px',
-                  borderRadius: 12,
-                  flex: '1 1 300px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{assessment.title}</h3>
-                  <p style={{ color: '#475569', marginBottom: 8 }}>{assessment.company}</p>
-                  <p style={{ color: '#64748b', fontSize: 14 }}>Duration: {assessment.duration} minutes</p>
-                  <div style={{ marginTop: 12 }}>
-                    <span style={{
-                      background: assessment.status === 'pending' ? '#fef3c7' : '#dcfce7',
-                      color: assessment.status === 'pending' ? '#d97706' : '#16a34a',
-                      padding: '4px 8px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      fontWeight: 500
-                    }}>
-                      {assessment.status}
-                    </span>
-                  </div>
-                  {assessment.status === 'pending' && (
-                    <button
-                      onClick={() => handleStartAssessment(assessment)}
-                      style={{
-                        background: '#2563eb',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer',
-                        marginTop: 16,
-                        width: '100%'
-                      }}
-                    >
-                      Start Assessment
-                    </button>
-                  )}
-                  {assessment.status === 'completed' && (
-                    <div style={{ marginTop: 16 }}>
-                      <p style={{ color: '#1e293b', fontWeight: 500 }}>Score: {assessment.score}%</p>
-                      <p style={{ color: '#64748b', fontSize: 14 }}>Completed: {assessment.completedDate}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'workshops' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Workshops</h2>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {workshops.map((workshop) => (
-                <div key={workshop.id} style={{
-                  background: '#f8fafc',
-                  padding: '20px',
-                  borderRadius: 12,
-                  flex: '1 1 300px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{workshop.title}</h3>
-                  <p style={{ color: '#475569', marginBottom: 8 }}>{workshop.description}</p>
-                  <p style={{ color: '#64748b', fontSize: 14 }}>Date: {workshop.date}</p>
-                  <p style={{ color: '#64748b', fontSize: 14 }}>Time: {workshop.time}</p>
-                  <div style={{ marginTop: 12 }}>
-                    <span style={{
-                      background: workshop.status === 'upcoming' ? '#fef3c7' : '#dcfce7',
-                      color: workshop.status === 'upcoming' ? '#d97706' : '#16a34a',
-                      padding: '4px 8px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      fontWeight: 500
-                    }}>
-                      {workshop.status}
-                    </span>
-                  </div>
-                  {workshop.type === 'live' && workshop.status === 'upcoming' && !workshop.isRegistered && (
-                    <button
-                      onClick={() => handleRegisterWorkshop(workshop)}
-                      style={{
-                        background: '#2563eb',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer',
-                        marginTop: 16,
-                        width: '100%'
-                      }}
-                    >
-                      Register
-                    </button>
-                  )}
-                  {workshop.type === 'live' && workshop.status === 'upcoming' && workshop.isRegistered && (
-                    <button
-                      onClick={() => handleJoinWorkshop(workshop)}
-                      style={{
-                        background: '#16a34a',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer',
-                        marginTop: 16,
-                        width: '100%'
-                      }}
-                    >
-                      Join Workshop
-                    </button>
-                  )}
-                  {workshop.type === 'recorded' && (
-                    <button
-                      onClick={() => handlePlayRecording(workshop)}
-                      style={{
-                        background: '#2563eb',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer',
-                        marginTop: 16,
-                        width: '100%'
-                      }}
-                    >
-                      Watch Recording
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'company-views' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Company Views</h2>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {companyViews.map((view) => (
-                <div key={view.id} style={{
-                  background: '#f8fafc',
-                  padding: '20px',
-                  borderRadius: 12,
-                  flex: '1 1 300px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{view.company}</h3>
-                  <p style={{ color: '#475569', marginBottom: 8 }}>Date: {view.date}</p>
-                  <p style={{ color: '#64748b', fontSize: 14 }}>Time: {view.time}</p>
-                  <div style={{ marginTop: 12 }}>
-                    <p style={{ color: '#1e293b', fontSize: 14, fontWeight: 500 }}>Viewed Sections:</p>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-                      {view.viewedSections.map((section, index) => (
+          {tab === 'certifications' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Certifications</h2>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                {certifications.map((cert) => (
+                  <div key={cert.id} style={{
+                    background: '#f8fafc',
+                    padding: '20px',
+                    borderRadius: 12,
+                    flex: '1 1 300px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{cert.name}</h3>
+                    <p style={{ color: '#475569', marginBottom: 8 }}>{cert.issuer}</p>
+                    <p style={{ color: '#64748b', fontSize: 14 }}>Issued: {cert.date}</p>
+                    <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {cert.skills.map((skill, index) => (
                         <span key={index} style={{
                           background: '#e0e7ff',
                           color: '#2563eb',
@@ -1360,327 +2239,3099 @@ function ProStudentDashboard() {
                           fontSize: 12,
                           fontWeight: 500
                         }}>
-                          {section}
+                          {skill}
                         </span>
                       ))}
                     </div>
                   </div>
-                  <div style={{ marginTop: 12 }}>
-                    <p style={{ color: '#1e293b', fontSize: 14, fontWeight: 500 }}>Interested In:</p>
-                    <p style={{ color: '#64748b', fontSize: 14 }}>{view.interestedIn}</p>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {tab === 'reports' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-              <h2 style={{ color: '#1e293b', fontSize: 24 }}>My Reports</h2>
-              <button
-                onClick={() => handleDownloadPDF('reports')}
-                style={{
-                  background: '#2563eb',
-                  color: '#fff',
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: 'none',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8
-                }}
-              >
-                <FaDownload /> Download All Reports
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {reports.map((report) => (
-                <div key={report.id} style={{
-                  background: '#f8fafc',
-                  padding: '20px',
-                  borderRadius: 12,
-                  flex: '1 1 300px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: 12 }}>
-                    <div>
-                      <h3 style={{ color: '#1e293b', marginBottom: 8 }}>{report.title}</h3>
-                      <p style={{ color: '#475569' }}>{report.company}</p>
-                    </div>
-                    <span style={{
-                      background: report.status === 'Submitted' ? '#dcfce7' : 
-                                report.status === 'Draft' ? '#fef3c7' : '#fee2e2',
-                      color: report.status === 'Submitted' ? '#16a34a' :
-                            report.status === 'Draft' ? '#d97706' : '#dc2626',
-                      padding: '4px 8px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      fontWeight: 500
-                    }}>
-                      {report.status}
-                    </span>
-                  </div>
-                  <p style={{ color: '#64748b', marginBottom: 16 }}>{report.details}</p>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ color: '#64748b', fontSize: 14 }}>
-                      {report.submissionDate ? `Submitted on ${report.submissionDate}` : 'Not submitted yet'}
-                    </span>
-                    {report.status === 'Submitted' && (
-                      <button
-                        onClick={() => handleOpenAppealModal(report)}
-                        style={{
-                          color: '#2563eb',
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          fontSize: 14,
-                          fontWeight: 500
-                        }}
-                      >
-                        Appeal
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'courses' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Courses</h2>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {courses.map((course) => (
-                <div
-                  key={course.id}
-                  onClick={() => handleCourseToggle(course.id)}
-                  style={{
+          {tab === 'projects' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Projects</h2>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                {projects.map((project) => (
+                  <div key={project.id} style={{
                     background: '#f8fafc',
                     padding: '20px',
                     borderRadius: 12,
                     flex: '1 1 300px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{project.name}</h3>
+                    <p style={{ color: '#475569', marginBottom: 12 }}>{project.description}</p>
+                    <div style={{ marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {project.technologies.map((tech, index) => (
+                        <span key={index} style={{
+                          background: '#e0e7ff',
+                          color: '#2563eb',
+                          padding: '4px 8px',
+                          borderRadius: 999,
+                          fontSize: 12,
+                          fontWeight: 500
+                        }}>
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <div style={{ display: 'flex', gap: 12 }}>
+                      <a href={project.github} target="_blank" rel="noopener noreferrer" style={{
+                        color: '#2563eb',
+                        textDecoration: 'none',
+                        fontSize: 14,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 4
+                      }}>
+                        <FaGithub /> GitHub
+                      </a>
+                      <a href={project.demo} target="_blank" rel="noopener noreferrer" style={{
+                        color: '#2563eb',
+                        textDecoration: 'none',
+                        fontSize: 14,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 4
+                      }}>
+                        <FaLink /> Demo
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'appointments' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+                <h2 style={{ color: '#1e293b', fontSize: 24 }}>Appointments</h2>
+                <button
+                  onClick={handleOpenAppointmentModal}
+                  style={{
+                    background: '#2563eb',
+                    color: '#fff',
+                    padding: '8px 16px',
+                    borderRadius: 8,
+                    border: 'none',
                     cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    borderColor: selectedCourses.includes(course.id) ? '#2563eb' : '#e2e8f0'
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3 style={{ color: '#1e293b', marginBottom: 8 }}>{course.name}</h3>
-                    <input
-                      type="checkbox"
-                      checked={selectedCourses.includes(course.id)}
-                      onChange={() => handleCourseToggle(course.id)}
-                      style={{
-                        width: 20,
-                        height: 20,
-                        cursor: 'pointer'
-                      }}
-                    />
-                  </div>
-                  <p style={{ color: '#64748b', fontSize: 14 }}>Course ID: {course.id}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                  <FaPlus /> Book New Appointment
+                </button>
+              </div>
 
-        {tab === 'notifications' && (
-          <div style={{
-            background: '#fff',
-            borderRadius: 20,
-            padding: '30px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Notifications</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {studentNotifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  style={{
+              {/* Appointment Requests Section */}
+              <div style={{ marginBottom: 32 }}>
+                <h3 style={{ color: '#1e293b', fontSize: 18, marginBottom: 16 }}>Appointment Requests</h3>
+                {appointmentRequests.length === 0 ? (
+                  <p style={{ color: '#64748b', textAlign: 'center' }}>No pending appointment requests</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {appointmentRequests.map((request) => (
+                      <div key={request.id} style={{
+                        background: '#f8fafc',
+                        padding: '20px',
+                        borderRadius: 12,
+                        border: '1px solid #e2e8f0'
+                      }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                              <p style={{ color: '#1e293b', fontWeight: 500 }}>{request.requestedBy}</p>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <span style={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: '50%',
+                                  background: request.isOnline ? '#16a34a' : '#64748b'
+                                }} />
+                                <span style={{ 
+                                  color: request.isOnline ? '#16a34a' : '#64748b',
+                                  fontSize: 12
+                                }}>
+                                  {request.isOnline ? 'Online' : `Last seen ${request.lastSeen}`}
+                                </span>
+                              </div>
+                            </div>
+                            <p style={{ color: '#475569' }}>Date: {request.date}</p>
+                            <p style={{ color: '#475569' }}>Time: {request.time}</p>
+                            <p style={{ color: '#64748b', fontSize: 14 }}>Reason: {request.reason}</p>
+                            <p style={{ color: '#64748b', fontSize: 14 }}>Type: {request.type}</p>
+                          </div>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            {request.status === 'pending' && (
+                              <>
+                                <button
+                                  onClick={() => handleAcceptRequest(request.id)}
+                                  style={{
+                                    background: '#16a34a',
+                                    color: '#fff',
+                                    padding: '6px 12px',
+                                    borderRadius: 6,
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    fontSize: 14
+                                  }}
+                                >
+                                  Accept
+                                </button>
+                                <button
+                                  onClick={() => handleRejectRequest(request.id)}
+                                  style={{
+                                    background: '#dc2626',
+                                    color: '#fff',
+                                    padding: '6px 12px',
+                                    borderRadius: 6,
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    fontSize: 14
+                                  }}
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            )}
+                            <span style={{
+                              background: request.status === 'pending' ? '#fef3c7' : 
+                                        request.status === 'accepted' ? '#dcfce7' : '#fee2e2',
+                              color: request.status === 'pending' ? '#d97706' :
+                                    request.status === 'accepted' ? '#16a34a' : '#dc2626',
+                              padding: '4px 8px',
+                              borderRadius: 999,
+                              fontSize: 12,
+                              fontWeight: 500
+                            }}>
+                              {request.status}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* My Appointments Section */}
+              <div>
+                <h3 style={{ color: '#1e293b', fontSize: 18, marginBottom: 16 }}>My Appointments</h3>
+              {appointments.length === 0 ? (
+                <p style={{ color: '#64748b', textAlign: 'center' }}>No appointments scheduled</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {appointments.map((appointment) => (
+                    <div key={appointment.id} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      border: '1px solid #e2e8f0'
+                    }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                              <p style={{ color: '#1e293b', fontWeight: 500 }}>SCAD Office</p>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <span style={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: '50%',
+                                  background: appointment.isOnline ? '#16a34a' : '#64748b'
+                                }} />
+                                <span style={{ 
+                                  color: appointment.isOnline ? '#16a34a' : '#64748b',
+                                  fontSize: 12
+                                }}>
+                                  {appointment.isOnline ? 'Online' : `Last seen ${appointment.lastSeen}`}
+                                </span>
+                              </div>
+                            </div>
+                            <p style={{ color: '#475569' }}>Date: {appointment.date}</p>
+                          <p style={{ color: '#475569' }}>Time: {appointment.time}</p>
+                          <p style={{ color: '#64748b', fontSize: 14 }}>Reason: {appointment.reason}</p>
+                            <p style={{ color: '#64748b', fontSize: 14 }}>Type: {appointment.type}</p>
+                        </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+                          <span style={{
+                            background: appointment.status === 'pending' ? '#fef3c7' : 
+                                      appointment.status === 'accepted' ? '#dcfce7' : '#fee2e2',
+                            color: appointment.status === 'pending' ? '#d97706' :
+                                  appointment.status === 'accepted' ? '#16a34a' : '#dc2626',
+                            padding: '4px 8px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500
+                          }}>
+                            {appointment.status}
+                          </span>
+                            {appointment.status === 'accepted' && appointment.type === 'online' && (
+                              <button
+                                onClick={() => handleStartAppointmentCall(appointment)}
+                                style={{
+                                  background: '#2563eb',
+                                  color: '#fff',
+                                  padding: '8px 16px',
+                                  borderRadius: 8,
+                                  border: 'none',
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 8,
+                                  fontSize: 14,
+                                  fontWeight: 500
+                                }}
+                              >
+                                <FaVideo /> Start Call
+                              </button>
+                            )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Appointment Booking Modal */}
+              {showAppointmentModal && (
+                <div style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: 'rgba(0, 0, 0, 0.8)',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  zIndex: 1000
+                }}>
+                  <div style={{
+                    background: '#fff',
+                    padding: '30px',
+                    borderRadius: 12,
+                    width: '90%',
+                    maxWidth: '500px'
+                  }}>
+                    <h3 style={{ color: '#1e293b', fontSize: 20, marginBottom: 20 }}>Book New Appointment</h3>
+                    <form onSubmit={handleBookAppointment}>
+                      <div style={{ marginBottom: 16 }}>
+                        <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Date</label>
+                        <input
+                          type="date"
+                          name="date"
+                          value={appointmentForm.date}
+                          onChange={handleAppointmentFormChange}
+                          required
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            borderRadius: 6,
+                            border: '1px solid #e2e8f0'
+                          }}
+                        />
+                      </div>
+                      <div style={{ marginBottom: 16 }}>
+                        <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Time</label>
+                        <input
+                          type="time"
+                          name="time"
+                          value={appointmentForm.time}
+                          onChange={handleAppointmentFormChange}
+                          required
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            borderRadius: 6,
+                            border: '1px solid #e2e8f0'
+                          }}
+                        />
+                      </div>
+                      <div style={{ marginBottom: 16 }}>
+                        <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Reason</label>
+                        <textarea
+                          name="reason"
+                          value={appointmentForm.reason}
+                          onChange={handleAppointmentFormChange}
+                          required
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            borderRadius: 6,
+                            border: '1px solid #e2e8f0',
+                            minHeight: '100px'
+                          }}
+                          placeholder="Please describe the reason for your appointment..."
+                        />
+                      </div>
+                      <div style={{ marginBottom: 24 }}>
+                        <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Appointment Type</label>
+                        <select
+                          name="type"
+                          value={appointmentForm.type}
+                          onChange={handleAppointmentFormChange}
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            borderRadius: 6,
+                            border: '1px solid #e2e8f0'
+                          }}
+                        >
+                          <option value="online">Online</option>
+                          <option value="in-person">In-person</option>
+                        </select>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                        <button
+                          type="button"
+                          onClick={() => setShowAppointmentModal(false)}
+                          style={{
+                            background: '#64748b',
+                            color: '#fff',
+                            padding: '8px 16px',
+                            borderRadius: 6,
+                            border: 'none',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          style={{
+                            background: '#2563eb',
+                            color: '#fff',
+                            padding: '8px 16px',
+                            borderRadius: 6,
+                            border: 'none',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          Book Appointment
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {tab === 'video-call' && (
+            <div style={{
+              background: 'linear-gradient(120deg, #1e293b 0%, #334155 100%)',
+              borderRadius: 20,
+              padding: '0',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+              minHeight: 500,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative',
+              overflow: 'hidden'
+            }}>
+              <div style={{
+                width: 640,
+                height: 360,
+                background: '#000',
+                borderRadius: 16,
+                margin: '40px auto 0 auto',
+                boxShadow: '0 8px 32px #0005',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                position: 'relative'
+              }}>
+                <img src={VideoImg} alt="Video Call" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {/* Optionally, add a small self-view in the corner */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: 16,
+                  right: 16,
+                  width: 120,
+                  height: 80,
+                  borderRadius: 12,
+                  overflow: 'hidden',
+                  border: '2px solid #fff',
+                  background: '#222'
+                }}>
+                  <img src={studentInfo.avatar} alt="You" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+              </div>
+              {/* Call Controls */}
+              <div style={{
+                display: 'flex',
+                gap: 32,
+                justifyContent: 'center',
+                alignItems: 'center',
+                margin: '40px 0 30px 0'
+              }}>
+                <button onClick={handleToggleMic} style={{ background: videoCall.micMuted ? '#dc2626' : '#16a34a', color: '#fff', border: 'none', borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, boxShadow: '0 2px 8px #0002', cursor: 'pointer' }}>{videoCall.micMuted ? <FaTimesCircle /> : <FaMicrophone />}</button>
+                <button onClick={handleToggleVideo} style={{ background: videoCall.videoEnabled ? '#16a34a' : '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, boxShadow: '0 2px 8px #0002', cursor: 'pointer' }}>{videoCall.videoEnabled ? <FaVideo /> : <FaVideoSlash />}</button>
+                <button onClick={handleLeaveCall} style={{ background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, boxShadow: '0 2px 8px #0002', cursor: 'pointer' }}><FaPhoneSlash /></button>
+              </div>
+            </div>
+          )}
+
+          {tab === 'assessments' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Assessments</h2>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                {assessments.map((assessment) => (
+                  <div key={assessment.id} style={{
                     background: '#f8fafc',
                     padding: '20px',
                     borderRadius: 12,
-                    border: '1px solid #e2e8f0',
-                    borderLeft: !notification.read ? '4px solid #2563eb' : '1px solid #e2e8f0'
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
-                    <p style={{ color: '#1e293b', flex: 1 }}>{notification.message}</p>
-                    <span style={{ color: '#64748b', fontSize: 14, marginLeft: 16 }}>{notification.date}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'suggested' && (
-          <>
-            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Suggested Companies</div>
-            <ul className="student-card-list">
-              {suggestedCompanies.map(company => (
-                <li key={company.id} className="student-card-item">
-                  <div style={{ fontSize: 24, marginBottom: 8 }}>{company.logo}</div>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{company.name}</div>
-                  <div style={{ color: '#475569' }}>{company.industry}</div>
-                  <div style={{ color: '#64748b', fontSize: 14 }}>{company.reason}</div>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        {tab === 'find-internships' && (
-          <>
-            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Available Internships</div>
-            <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-              <input
-                className="explore-pill"
-                placeholder="Search internships..."
-                value={internshipSearch}
-                onChange={e => setInternshipSearch(e.target.value)}
-              />
-              <select
-                className="explore-pill"
-                value={internshipStatusFilter}
-                onChange={e => setInternshipStatusFilter(e.target.value)}
-              >
-                <option value="all">All Statuses</option>
-                <option value="Open">Open</option>
-                <option value="Closed">Closed</option>
-              </select>
-            </div>
-            <ul className="student-card-list">
-              {availableInternships
-                .filter(i => i.title.toLowerCase().includes(internshipSearch.toLowerCase()) || i.company.toLowerCase().includes(internshipSearch.toLowerCase()))
-                .map(i => (
-                  <li key={i.id} className="student-card-item">
-                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{i.title}</div>
-                    <div><FaBuilding style={{ marginRight: 6 }} /> {i.company}</div>
-                    <div><FaClock style={{ marginRight: 6 }} /> Duration: {i.duration}</div>
-                    <div><FaCalendarAlt style={{ marginRight: 6 }} /> Start: {i.startDate}</div>
-                    <div style={{ marginTop: 8 }}><b>Requirements:</b> {i.requirements}</div>
-                    <div style={{ marginTop: 8 }}><b>Location:</b> {i.location} ({i.type})</div>
-                    <div className="actions">
-                      <button className="student-tab-btn" onClick={() => {
-                        setApplyInternship(i);
-                        setShowApplyModal(true);
-                      }}>Apply Now</button>
+                    flex: '1 1 300px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{assessment.title}</h3>
+                    <p style={{ color: '#475569', marginBottom: 8 }}>{assessment.company}</p>
+                    <p style={{ color: '#64748b', fontSize: 14 }}>Duration: {assessment.duration} minutes</p>
+                    <div style={{ marginTop: 12 }}>
+                      <span style={{
+                        background: assessment.status === 'pending' ? '#fef3c7' : '#dcfce7',
+                        color: assessment.status === 'pending' ? '#d97706' : '#16a34a',
+                        padding: '4px 8px',
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 500
+                      }}>
+                        {assessment.status}
+                      </span>
                     </div>
+                    {assessment.status === 'pending' && (
+                      <button
+                        onClick={() => handleStartAssessment(assessment)}
+                        style={{
+                          background: '#2563eb',
+                          color: '#fff',
+                          padding: '8px 16px',
+                          borderRadius: 8,
+                          border: 'none',
+                          cursor: 'pointer',
+                          marginTop: 16,
+                          width: '100%'
+                        }}
+                      >
+                        Start Assessment
+                      </button>
+                    )}
+                    {assessment.status === 'completed' && (
+                      <div style={{ marginTop: 16 }}>
+                        <p style={{ color: '#1e293b', fontWeight: 500 }}>Score: {assessment.score}%</p>
+                        <p style={{ color: '#64748b', fontSize: 14 }}>Completed: {assessment.completedDate}</p>
+                        <button
+                          onClick={() => handleShareScore(assessment)}
+                          style={{
+                            background: sharedScores.includes(assessment.id) ? '#dc2626' : '#2563eb',
+                            color: '#fff',
+                            padding: '8px 16px',
+                            borderRadius: 8,
+                            border: 'none',
+                            cursor: 'pointer',
+                            marginTop: 12,
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          {sharedScores.includes(assessment.id) ? (
+                            <>
+                              <FaTimesCircle /> Remove from Profile
+                            </>
+                          ) : (
+                            <>
+                              <FaShare /> Share on Profile
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'workshops' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Workshops</h2>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                {workshops.map((workshop) => (
+                  <div key={workshop.id} style={{
+                    background: '#f8fafc',
+                    padding: '20px',
+                    borderRadius: 12,
+                    flex: '1 1 300px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{workshop.title}</h3>
+                    <p style={{ color: '#475569', marginBottom: 8 }}>{workshop.description}</p>
+                    <p style={{ color: '#64748b', fontSize: 14 }}>Date: {workshop.date}</p>
+                    <p style={{ color: '#64748b', fontSize: 14 }}>Time: {workshop.time}</p>
+                    <div style={{ marginTop: 12 }}>
+                      <span style={{
+                        background: workshop.status === 'upcoming' ? '#fef3c7' : '#dcfce7',
+                        color: workshop.status === 'upcoming' ? '#d97706' : '#16a34a',
+                        padding: '4px 8px',
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 500
+                      }}>
+                        {workshop.status}
+                      </span>
+                    </div>
+                    {workshop.type === 'live' && workshop.status === 'upcoming' && !workshop.isRegistered && (
+                      <button
+                        onClick={() => handleRegisterWorkshop(workshop)}
+                        style={{
+                          background: '#2563eb',
+                          color: '#fff',
+                          padding: '8px 16px',
+                          borderRadius: 8,
+                          border: 'none',
+                          cursor: 'pointer',
+                          marginTop: 16,
+                          width: '100%'
+                        }}
+                      >
+                        Register
+                      </button>
+                    )}
+                    {workshop.type === 'live' && workshop.status === 'upcoming' && workshop.isRegistered && (
+                      <button
+                        onClick={() => handleJoinWorkshop(workshop)}
+                        style={{
+                          background: '#16a34a',
+                          color: '#fff',
+                          padding: '8px 16px',
+                          borderRadius: 8,
+                          border: 'none',
+                          cursor: 'pointer',
+                          marginTop: 16,
+                          width: '100%'
+                        }}
+                      >
+                        Join Workshop
+                      </button>
+                    )}
+                    {workshop.type === 'recorded' && (
+                      <button
+                        onClick={() => handlePlayRecording(workshop)}
+                        style={{
+                          background: '#2563eb',
+                          color: '#fff',
+                          padding: '8px 16px',
+                          borderRadius: 8,
+                          border: 'none',
+                          cursor: 'pointer',
+                          marginTop: 16,
+                          width: '100%'
+                        }}
+                      >
+                        Watch Recording
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'company-views' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Company Views</h2>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                {companyViews.map((view) => (
+                  <div key={view.id} style={{
+                    background: '#f8fafc',
+                    padding: '20px',
+                    borderRadius: 12,
+                    flex: '1 1 300px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <h3 style={{ color: '#1e293b', marginBottom: 12 }}>{view.company}</h3>
+                    <p style={{ color: '#475569', marginBottom: 8 }}>Date: {view.date}</p>
+                    <p style={{ color: '#64748b', fontSize: 14 }}>Time: {view.time}</p>
+                    <div style={{ marginTop: 12 }}>
+                      <p style={{ color: '#1e293b', fontSize: 14, fontWeight: 500 }}>Viewed Sections:</p>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                        {view.viewedSections.map((section, index) => (
+                          <span key={index} style={{
+                            background: '#e0e7ff',
+                            color: '#2563eb',
+                            padding: '4px 8px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500
+                          }}>
+                            {section}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div style={{ marginTop: 12 }}>
+                      <p style={{ color: '#1e293b', fontSize: 14, fontWeight: 500 }}>Interested In:</p>
+                      <p style={{ color: '#64748b', fontSize: 14 }}>{view.interestedIn}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'reports' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+              marginBottom: 32
+            }}>
+              <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
+                <input className="explore-pill" placeholder="Search reports" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+                <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                  <option value=''>All Statuses</option>
+                  <option value='Submitted'>Submitted</option>
+                  <option value='Draft'>Draft</option>
+                </select>
+              </div>
+              <ul className="student-card-list" style={{ padding: 0, margin: 0 }}>
+                {filteredReports.map(r => (
+                  <li key={r.id} style={{
+                    background: '#f8fafc',
+                    borderRadius: 14,
+                    boxShadow: '0 2px 8px #2563eb11',
+                    padding: '22px 28px',
+                    marginBottom: 18,
+                    border: '1.5px solid #e0e7ff',
+                    color: '#1e293b',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8
+                  }}>
+                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 2 }}>{r.title} <span className={`student-status-badge ${r.status}`}>{r.status}</span></div>
+                    <div style={{ color: '#475569' }}><FaBuilding style={{ marginRight: 6 }} /> {r.company}</div>
+                    <div style={{ color: '#64748b', fontSize: 14 }}><FaCalendarAlt style={{ marginRight: 6 }} /> {r.submissionDate ? `Submitted: ${r.submissionDate}` : 'Not submitted yet'}</div>
+                    <div style={{ color: '#334155', fontSize: 15 }}><b>Details:</b> {r.details}</div>
+                    <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                      {r.status === 'Draft' && (
+                        <button
+                          className="student-tab-btn"
+                          style={{
+                            background: '#22c55e',
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: 8,
+                            padding: '8px 18px',
+                            fontWeight: 600,
+                            fontSize: 15,
+                            cursor: 'pointer',
+                            boxShadow: '0 1px 4px #22c55e22',
+                            transition: 'background 0.2s',
+                            outline: 'none',
+                          }}
+                          onMouseOver={e => e.currentTarget.style.background = '#16a34a'}
+                          onMouseOut={e => e.currentTarget.style.background = '#22c55e'}
+                          onClick={() => handleSubmitReport(r.id)}
+                        >
+                          Submit Report
+                        </button>
+                      )}
+                      <button
+                        className="student-tab-btn"
+                        style={{
+                          background: '#f1f5f9',
+                          color: '#2563eb',
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          fontWeight: 600,
+                          fontSize: 15,
+                          cursor: 'pointer',
+                          boxShadow: '0 1px 4px #2563eb11',
+                          transition: 'background 0.2s',
+                          outline: 'none',
+                        }}
+                        onMouseOver={e => e.currentTarget.style.background = '#e0e7ff'}
+                        onMouseOut={e => e.currentTarget.style.background = '#f1f5f9'}
+                        onClick={() => setShowReportDetails(r)}
+                      >
+                        View Details
+                      </button>
+                    </div>
+                    {['rejected', 'flagged'].includes((r.status || '').toLowerCase()) && (
+                      <button
+                        className="student-tab-btn"
+                        style={{
+                          background: '#2563eb',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          fontWeight: 600,
+                          fontSize: 15,
+                          cursor: 'pointer',
+                          boxShadow: '0 1px 4px #2563eb22',
+                          marginTop: 8,
+                          transition: 'background 0.2s',
+                          outline: 'none',
+                        }}
+                        onMouseOver={e => e.currentTarget.style.background = '#1d4ed8'}
+                        onMouseOut={e => e.currentTarget.style.background = '#2563eb'}
+                        onClick={() => handleOpenAppealModal(r)}
+                      >
+                        Appeal
+                      </button>
+                    )}
                   </li>
                 ))}
-            </ul>
-          </>
-        )}
-
-        {tab === 'applications' && (
-          <>
-            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>My Applications</div>
-            <ul className="student-card-list">
-              {applications.map(a => (
-                <li key={a.id} className="student-card-item">
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} <span className={`student-status-badge ${a.status}`}>{a.status}</span></div>
-                  <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
-                  <div><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
-                  <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
-                  <div className="actions">
-                    <button className="student-tab-btn" onClick={() => setShowApplicationDetails(a)}>View Details</button>
+              </ul>
+              {showReportDetails && (
+                <div className="student-modal-bg" onClick={() => setShowReportDetails(null)}>
+                  <div className="student-modal" onClick={e => e.stopPropagation()}>
+                    <h3>Report Details</h3>
+                    <p><strong>Title:</strong> {showReportDetails.title}</p>
+                    <p><strong>Company:</strong> {showReportDetails.company}</p>
+                    <p><strong>Status:</strong> {showReportDetails.status}</p>
+                    <p><strong>Submission Date:</strong> {showReportDetails.submissionDate || 'Not submitted yet'}</p>
+                    <p><strong>Details:</strong> {showReportDetails.details}</p>
+                    {showReportDetails.status === 'Draft' && (
+                      <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} onClick={() => handleSubmitReport(showReportDetails.id)}>Submit Report</button>
+                    )}
+                    <button className="student-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowReportDetails(null)}>Close</button>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+                </div>
+              )}
+            </div>
+          )}
 
-        {tab === 'statistics' && (
-          <>
-            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>My Statistics</div>
-            <div style={{ marginBottom: 10 }}><FaBookmark style={{ marginRight: 6 }} /> <strong>Total Applications:</strong> {statistics.totalApplications}</div>
-            <div style={{ marginBottom: 10 }}><FaClock style={{ marginRight: 6, color: '#b45309' }} /> <strong>Active Applications:</strong> {statistics.activeApplications}</div>
-            <div style={{ marginBottom: 10 }}><FaCalendarAlt style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Interviews Scheduled:</strong> {statistics.interviewsScheduled}</div>
-            <div style={{ marginBottom: 10 }}><FaCheckCircle style={{ marginRight: 6, color: '#059669' }} /> <strong>Accepted Offers:</strong> {statistics.acceptedOffers}</div>
-            <div style={{ marginBottom: 10 }}><FaHistory style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Completed Internships:</strong> {statistics.completedInternships}</div>
-            <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#059669' }} /> <strong>Reports Submitted:</strong> {statistics.reportsSubmitted}</div>
-            <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#b45309' }} /> <strong>Reports Pending:</strong> {statistics.reportsPending}</div>
-            <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 18 }} onClick={() => handleDownloadPDF('Statistics')}><FaDownload style={{ marginRight: 8 }} />Download Statistics</button>
-          </>
-        )}
+          {tab === 'courses' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Courses</h2>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                {courses.map((course) => (
+                  <div
+                    key={course.id}
+                    onClick={() => handleCourseToggle(course.id)}
+                    style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      flex: '1 1 300px',
+                      border: '1px solid #e2e8f0',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      borderColor: selectedCourses.includes(course.id) ? '#2563eb' : '#e2e8f0'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ color: '#1e293b', marginBottom: 8 }}>{course.name}</h3>
+                      <input
+                        type="checkbox"
+                        checked={selectedCourses.includes(course.id)}
+                        onChange={() => handleCourseToggle(course.id)}
+                        style={{
+                          width: 20,
+                          height: 20,
+                          cursor: 'pointer'
+                        }}
+                      />
+                    </div>
+                    <p style={{ color: '#64748b', fontSize: 14 }}>Course ID: {course.id}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
-        {tab === 'myinternships' && (
-          <>
-            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Current Internships</div>
-            <ul className="student-card-list">
-              {filteredCurrentInternships.map(a => {
-                const reportObj = internshipReports.find(r => r.internshipId === a.id);
-                return (
-                  <li key={a.id} className="student-card-item">
-                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title}</div>
-                    <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
-                    <div><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
-                    <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
-                    {reportObj && (
-                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Report Status:</b> {reportObj.finalized ? 'Finalized' : 'Draft'}</div>
+          {tab === 'notifications' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Notifications</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {studentNotifications.length === 0 && <div style={{ color: '#64748b' }}>No notifications yet.</div>}
+                {studentNotifications.map((notification) => (
+                  <div
+                    key={notification.id}
+                    style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      border: '1px solid #e2e8f0',
+                      borderLeft: !notification.read ? '4px solid #2563eb' : '1px solid #e2e8f0'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+                      <p style={{ color: '#1e293b', flex: 1 }}>{notification.message}</p>
+                      <span style={{ color: '#64748b', fontSize: 14, marginLeft: 16 }}>{notification.date}</span>
+                    </div>
+                  </div>
+                ))}
+                {/* Show report status notifications if any */}
+                {reportStatusNotifications.map(n => (
+                  <div key={n.id} style={{ background: '#f8fafc', padding: '20px', borderRadius: 12, borderLeft: n.status === 'accepted' ? '6px solid #059669' : n.status === 'flagged' ? '6px solid #fbbf24' : '6px solid #dc2626', border: '1px solid #e2e8f0', marginTop: 8 }}>
+                    <div style={{ fontWeight: 600, fontSize: 16, color: n.status === 'accepted' ? '#059669' : n.status === 'flagged' ? '#fbbf24' : '#dc2626', marginBottom: 4 }}>{n.message}</div>
+                    <div style={{ fontSize: 13, color: '#64748b' }}>{n.date}</div>
+                    {n.comment && (['flagged', 'rejected'].includes(n.status)) && (
+                      <div style={{ fontSize: 14, color: '#dc2626', marginTop: 6 }}><b>Faculty Comments:</b> {n.comment}</div>
                     )}
-                    {selectedCourses.length > 0 && (
-                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Courses that helped:</b>
-                        <ul style={{ margin: 0, paddingLeft: 18 }}>
-                          {selectedCourses.map(id => {
-                            const course = courses.find(c => c.id === id);
-                            return <li key={id}>{course ? course.name : ''}</li>;
-                          })}
-                        </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'suggested' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Suggested Companies</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {suggestedCompanies.map(company => (
+                  <div key={company.id} style={{
+                    background: '#f8fafc',
+                    padding: '20px',
+                    borderRadius: 12,
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+                      <div style={{ 
+                        fontSize: 32, 
+                        background: '#e0e7ff', 
+                        padding: '12px', 
+                        borderRadius: 12,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 56,
+                        height: 56
+                      }}>
+                        {company.logo}
+                      </div>
+                      <div>
+                        <h3 style={{ color: '#1e293b', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{company.name}</h3>
+                        <p style={{ color: '#475569', fontSize: 14 }}>{company.industry}</p>
+                      </div>
+                    </div>
+                    <p style={{ color: '#64748b', fontSize: 14 }}>{company.reason}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'find-internships' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Available Internships</h2>
+              
+              {/* Search and Filter Section */}
+              <div style={{ 
+                display: 'flex', 
+                gap: 16, 
+                marginBottom: 24,
+                flexWrap: 'wrap'
+              }}>
+                <input
+                  style={{
+                    flex: 1,
+                    minWidth: '200px',
+                    padding: '10px 16px',
+                    borderRadius: 8,
+                    border: '1px solid #e2e8f0',
+                    fontSize: 14,
+                    color: '#1e293b',
+                    background: '#f8fafc'
+                  }}
+                  placeholder="Search internships..."
+                  value={internshipSearch}
+                  onChange={e => setInternshipSearch(e.target.value)}
+                />
+                <select
+                  style={{
+                    padding: '10px 16px',
+                    borderRadius: 8,
+                    border: '1px solid #e2e8f0',
+                    fontSize: 14,
+                    color: '#1e293b',
+                    background: '#f8fafc',
+                    minWidth: '150px'
+                  }}
+                  value={internshipStatusFilter}
+                  onChange={e => setInternshipStatusFilter(e.target.value)}
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="Open">Open</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </div>
+
+              {/* Internships List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {availableInternships
+                  .filter(i => i.title.toLowerCase().includes(internshipSearch.toLowerCase()) || 
+                               i.company.toLowerCase().includes(internshipSearch.toLowerCase()))
+                  .map(i => (
+                    <div key={i.id} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      border: '1px solid #e2e8f0'
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                        <div>
+                          <h3 style={{ color: '#1e293b', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{i.title}</h3>
+                          <p style={{ color: '#475569', fontSize: 14, marginBottom: 8 }}>
+                            <FaBuilding style={{ marginRight: 6 }} /> {i.company}
+                          </p>
+                        </div>
+                        <span style={{
+                          background: i.status === 'Open' ? '#dcfce7' : '#fee2e2',
+                          color: i.status === 'Open' ? '#16a34a' : '#dc2626',
+                          padding: '4px 12px',
+                          borderRadius: 999,
+                          fontSize: 12,
+                          fontWeight: 500
+                        }}>
+                          {i.status}
+                        </span>
+                      </div>
+                      
+                      <div style={{ display: 'flex', gap: 16, marginBottom: 12, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <FaClock style={{ color: '#64748b' }} />
+                          <span style={{ color: '#64748b', fontSize: 14 }}>{i.duration}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <FaCalendarAlt style={{ color: '#64748b' }} />
+                          <span style={{ color: '#64748b', fontSize: 14 }}>Start: {i.startDate}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <FaBuilding style={{ color: '#64748b' }} />
+                          <span style={{ color: '#64748b', fontSize: 14 }}>{i.location} ({i.type})</span>
+                        </div>
+                      </div>
+
+                      <div style={{ marginBottom: 16 }}>
+                        <p style={{ color: '#475569', fontSize: 14, marginBottom: 4 }}><strong>Requirements:</strong></p>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          {i.requirements.split(', ').map((req, index) => (
+                            <span key={index} style={{
+                              background: '#e0e7ff',
+                              color: '#2563eb',
+                              padding: '4px 12px',
+                              borderRadius: 999,
+                              fontSize: 12,
+                              fontWeight: 500
+                            }}>
+                              {req}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          setApplyInternship(i);
+                          setShowApplyModal(true);
+                        }}
+                        style={{
+                          background: '#2563eb',
+                          color: '#fff',
+                          padding: '8px 16px',
+                          borderRadius: 8,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: 14,
+                          fontWeight: 500,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8
+                        }}
+                      >
+                        <FaPlus /> Apply Now
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'applications' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Applications</h2>
+              
+              {/* Applications List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {applications.map(application => (
+                  <div key={application.id} style={{
+                    background: '#f8fafc',
+                    padding: '20px',
+                    borderRadius: 12,
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                      <div>
+                        <h3 style={{ color: '#1e293b', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{application.title}</h3>
+                        <p style={{ color: '#475569', fontSize: 14, marginBottom: 8 }}>
+                          <FaBuilding style={{ marginRight: 6 }} /> {application.company}
+                        </p>
+                      </div>
+                      <span style={{
+                        background: application.status === 'Accepted' ? '#dcfce7' : 
+                                   application.status === 'Rejected' ? '#fee2e2' :
+                                   application.status === 'Finalized' ? '#e0e7ff' : '#fef3c7',
+                        color: application.status === 'Accepted' ? '#16a34a' :
+                               application.status === 'Rejected' ? '#dc2626' :
+                               application.status === 'Finalized' ? '#2563eb' : '#d97706',
+                        padding: '4px 12px',
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 500
+                      }}>
+                        {application.status}
+                      </span>
+                    </div>
+                    
+                    <div style={{ display: 'flex', gap: 16, marginBottom: 12, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <FaCalendarAlt style={{ color: '#64748b' }} />
+                        <span style={{ color: '#64748b', fontSize: 14 }}>Applied: {application.appliedDate}</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <FaClock style={{ color: '#64748b' }} />
+                        <span style={{ color: '#64748b', fontSize: 14 }}>Last Update: {application.lastUpdate}</span>
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: 12 }}>
+                      <p style={{ color: '#64748b', fontSize: 14 }}>
+                        {application.status === 'Pending' && 'Your application is pending review.'}
+                        {application.status === 'Finalized' && 'Your application is being considered as one of the top applicants.'}
+                        {application.status === 'Accepted' && 'Congratulations! Your application has been accepted.'}
+                        {application.status === 'Rejected' && 'Your application was not selected for this position.'}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => setShowApplicationDetails(application)}
+                      style={{
+                        background: '#2563eb',
+                        color: '#fff',
+                        padding: '8px 16px',
+                        borderRadius: 8,
+                        border: 'none',
+                        cursor: 'pointer',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        marginTop: 16,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8
+                      }}
+                    >
+                      <FaInfoCircle /> View Details
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'statistics' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Statistics</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ background: '#f8fafc', padding: '20px', borderRadius: 12, border: '1px solid #e2e8f0' }}>
+                  <div style={{ marginBottom: 10 }}><FaBookmark style={{ marginRight: 6 }} /> <strong>Total Applications:</strong> {statistics.totalApplications}</div>
+                  <div style={{ marginBottom: 10 }}><FaClock style={{ marginRight: 6, color: '#b45309' }} /> <strong>Active Applications:</strong> {statistics.activeApplications}</div>
+                  <div style={{ marginBottom: 10 }}><FaCalendarAlt style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Interviews Scheduled:</strong> {statistics.interviewsScheduled}</div>
+                  <div style={{ marginBottom: 10 }}><FaCheckCircle style={{ marginRight: 6, color: '#059669' }} /> <strong>Accepted Offers:</strong> {statistics.acceptedOffers}</div>
+                  <div style={{ marginBottom: 10 }}><FaHistory style={{ marginRight: 6, color: '#2563eb' }} /> <strong>Completed Internships:</strong> {statistics.completedInternships}</div>
+                  <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#059669' }} /> <strong>Reports Submitted:</strong> {statistics.reportsSubmitted}</div>
+                  <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6, color: '#b45309' }} /> <strong>Reports Pending:</strong> {statistics.reportsPending}</div>
+                </div>
+                <button
+                  onClick={() => handleDownloadPDF('Statistics')}
+                  style={{
+                    background: '#2563eb',
+                    color: '#fff',
+                    padding: '6px 12px',
+                    borderRadius: 8,
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: 12,
+                    fontWeight: 500,
+                    display: 'inline-block',
+                    alignItems: 'center',
+                    gap: 6,
+                    transition: 'background 0.2s',
+                    ':hover': {
+                      background: '#1d4ed8'
+                    }
+                  }}
+                >
+                  <FaDownload /> Download Statistics
+                </button>
+              </div>
+            </div>
+          )}
+
+          {tab === 'myinternships' && (
+            <div style={{
+              background: '#fff',
+              borderRadius: 20,
+              padding: '30px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Internships</h2>
+              <div style={{ fontWeight: 600, color: '#2563eb', margin: '0 0 18px 0' }}>Current Internships</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {filteredCurrentInternships.map(a => {
+                  const reportObj = internshipReports.find(r => r.internshipId === a.id);
+                  return (
+                    <div key={a.id} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      border: '1px solid #e2e8f0',
+                      marginBottom: 0
+                    }}>
+                      <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 8 }}>{a.title}</div>
+                      <div style={{ color: '#475569', marginBottom: 4 }}><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
+                      <div style={{ color: '#64748b', fontSize: 14, marginBottom: 4 }}><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
+                      <div style={{ color: '#64748b', fontSize: 14, marginBottom: 4 }}><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
+                      {reportObj && (
+                        <div style={{ marginTop: 8, fontSize: 15 }}><b>Report Status:</b> {reportObj.finalized ? 'Finalized' : 'Draft'}</div>
+                      )}
+                      {selectedCourses.length > 0 && (
+                        <div style={{ marginTop: 8, fontSize: 15 }}><b>Courses that helped:</b>
+                          <ul style={{ margin: 0, paddingLeft: 18 }}>
+                            {selectedCourses.map(id => {
+                              const course = courses.find(c => c.id === id);
+                              return <li key={id}>{course ? course.name : ''}</li>;
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ fontWeight: 600, color: '#2563eb', margin: '24px 0 8px 0' }}></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {filteredPastInternships.map(a => {
+                  const reportObj = internshipReports.find(r => r.internshipId === a.id);
+                  return (
+                    <div key={a.id} style={{
+                      background: '#f8fafc',
+                      padding: '20px',
+                      borderRadius: 12,
+                      border: '1px solid #e2e8f0',
+                      marginBottom: 0
+                    }}>
+                      <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 8 }}>{a.title}</div>
+                      <div style={{ color: '#475569', marginBottom: 4 }}><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
+                      <div style={{ color: '#64748b', fontSize: 14, marginBottom: 4 }}><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
+                      <div style={{ color: '#64748b', fontSize: 14, marginBottom: 4 }}><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
+                      {reportObj && (
+                        <div style={{ marginTop: 8, fontSize: 15 }}><b>Report Status:</b> {reportObj.finalized ? 'Finalized' : 'Draft'}</div>
+                      )}
+                      {selectedCourses.length > 0 && (
+                        <div style={{ marginTop: 8, fontSize: 15 }}><b>Courses that helped:</b>
+                          <ul style={{ margin: 0, paddingLeft: 18 }}>
+                            {selectedCourses.map(id => {
+                              const course = courses.find(c => c.id === id);
+                              return <li key={id}>{course ? course.name : ''}</li>;
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {tab === 'completed' && (
+            <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', color: '#1e293b' }}>
+              <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Completed Internships</div>
+              <ul className="student-card-list">
+                {filteredPastInternships.length === 0 && <li className="student-card-item">No completed internships found.</li>}
+                {filteredPastInternships.map(a => (
+                  <li key={a.id} className="student-card-item" style={{ cursor: 'pointer', background: selectedCompletedInternshipId === a.id ? '#e0e7ff' : undefined }} onClick={() => setSelectedCompletedInternshipId(a.id)}>
+                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} <span className={`student-status-badge ${a.status}`}>{a.status}</span></div>
+                    <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
+                    <div><FaCalendarAlt style={{ marginRight: 6 }} /> Start: {a.appliedDate}</div>
+                    <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
+                  </li>
+                ))}
+              </ul>
+              {selectedCompletedInternshipId ? (() => {
+                const a = filteredPastInternships.find(i => i.id === selectedCompletedInternshipId);
+                const reportObj = internshipReports.find(r => r.internshipId === a.id);
+                const evalObj = evaluations.find(e => e.internId === a.id);
+                const appealObj = reportAppeals.find(ap => ap.internshipId === a.id);
+                return (
+                  <div style={{ marginTop: 24, background: '#f8fafc', borderRadius: 12, padding: 24, boxShadow: '0 2px 12px #2563eb22', color: '#1e293b' }}>
+                    {/* Evaluation Section */}
+                    <div style={{ marginTop: 12, marginBottom: 12 }}>
+                      <b>Company Evaluation:</b>
+                      {evalObj ? (
+                        <div>
+                          <div>Rating: {evalObj.rating} ★</div>
+                          <div>Comments: {evalObj.comments}</div>
+                          <div>Recommend: {evalObj.recommend === 'yes' ? 'Yes' : 'No'}</div>
+                          <button className="student-tab-btn" onClick={() => { setEvalEdit(a); setShowEvalModal(true); }}>Edit</button>
+                          <button className="student-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => setEvaluations(prev => prev.filter(e => e.internId !== a.id))}>Delete</button>
+                        </div>
+                      ) : (
+                        <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => { setEvalEdit(a); setShowEvalModal(true); }}>Add Evaluation</button>
+                      )}
+                      <div style={{ fontSize: 13, color: '#64748b' }}>This can only be done once.</div>
+                    </div>
+                    {/* Report Section */}
+                    <div style={{ marginTop: 12, marginBottom: 12 }}>
+                      <b>Internship Report:</b>
+                      {reportObj && reportObj.finalized ? (
+                        <div>
+                          <div><b>Title:</b> {reportObj.title}</div>
+                          <div><b>Introduction:</b> {reportObj.intro}</div>
+                          <div><b>Body:</b> {reportObj.body}</div>
+                          <div style={{ color: '#059669', fontWeight: 600 }}>Finalized</div>
+                        </div>
+                      ) : (
+                        <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => { setReportEdit(a); setShowReportModal(true); }}>Add/Edit Report</button>
+                      )}
+                      {reportObj && !reportObj.finalized && (
+                        <button className="student-tab-btn" style={{ background: '#059669', color: '#fff', marginLeft: 10 }} onClick={() => setInternshipReports(prev => prev.map(r => r.internshipId === a.id ? { ...r, finalized: true } : r))}>Finalize Report</button>
+                      )}
+                    </div>
+                    {/* Courses Section */}
+                    <div style={{ marginTop: 12, marginBottom: 12 }}>
+                      <b>Courses that helped during internship:</b>
+                      <ul style={{ margin: 0, paddingLeft: 18 }}>
+                        {courses.map(course => (
+                          <li key={course.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <input
+                              type="checkbox"
+                              checked={selectedCourses.includes(course.id)}
+                              onChange={() => setSelectedCourses(prev => prev.includes(course.id) ? prev.filter(id => id !== course.id) : [...prev, course.id])}
+                              disabled={reportObj && reportObj.finalized}
+                            />
+                            <span>{course.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    {reportObj && (['flagged', 'rejected'].includes((reportObj.status || '').toLowerCase())) && reportObj.comment && (
+                      <div style={{ color: '#dc2626', marginTop: 8 }}>
+                        <b>Faculty Comments:</b> {reportObj.comment}
                       </div>
                     )}
-                  </li>
-                );
-              })}
-            </ul>
-            <div style={{ fontWeight: 600, color: '#2563eb', margin: '24px 0 8px 0' }}>Past Internships</div>
-            <ul className="student-card-list">
-              {filteredPastInternships.map(a => {
-                const reportObj = internshipReports.find(r => r.internshipId === a.id);
-                return (
-                  <li key={a.id} className="student-card-item">
-                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title}</div>
-                    <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
-                    <div><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
-                    <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
-                    {reportObj && (
-                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Report Status:</b> {reportObj.finalized ? 'Finalized' : 'Draft'}</div>
+                    {reportObj && (['flagged', 'rejected'].includes((reportObj.status || '').toLowerCase())) && (
+                      <button
+                        className="student-tab-btn"
+                        style={{ background: '#2563eb', color: '#fff', marginTop: 8 }}
+                        onClick={() => handleOpenAppealModal(a)}
+                      >
+                        Appeal Decision
+                      </button>
                     )}
-                    {selectedCourses.length > 0 && (
-                      <div style={{ marginTop: 8, fontSize: 15 }}><b>Courses that helped:</b>
-                        <ul style={{ margin: 0, paddingLeft: 18 }}>
-                          {selectedCourses.map(id => {
-                            const course = courses.find(c => c.id === id);
-                            return <li key={id}>{course ? course.name : ''}</li>;
-                          })}
-                        </ul>
+                    {appealObj && (
+                      <div style={{ marginTop: 8, fontSize: 15, color: '#2563eb' }}>
+                        <b>Your Appeal:</b> {appealObj.message}
                       </div>
                     )}
-                  </li>
+                  </div>
                 );
-              })}
-            </ul>
-          </>
-        )}
+              })() : <div style={{ marginTop: 24, color: '#64748b', fontWeight: 500 }}>Select a completed internship to view and submit your evaluation, report, and courses.</div>}
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Workshop Simulation Modal */}
+      {showWorkshopSimulation && currentWorkshop && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '20px',
+            borderRadius: '12px',
+            width: '80%',
+            maxWidth: '1000px',
+            maxHeight: '80vh',
+            overflow: 'auto'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ margin: 0 }}>{currentWorkshop.title}</h2>
+              <button
+                onClick={handleWorkshopExit}
+                style={{
+                  background: '#dc2626',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                Exit Workshop
+              </button>
+            </div>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
+              <div>
+                <div style={{
+                  background: '#000',
+                  aspectRatio: '16/9',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  color: '#fff',
+                  marginBottom: '20px'
+                }}>
+                  Live Workshop Stream
+                </div>
+                
+                <div style={{ marginBottom: '20px' }}>
+                  <h3>Take Notes</h3>
+                  <textarea
+                    value={workshopNotes}
+                    onChange={(e) => setWorkshopNotes(e.target.value)}
+                    style={{
+                      width: '100%',
+                      height: '150px',
+                      padding: '10px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0'
+                    }}
+                    placeholder="Write your notes here..."
+                  />
+                </div>
+
+                <div style={{ marginBottom: '20px' }}>
+                  <h3>Rate the Workshop</h3>
+                  <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => setWorkshopRating(star)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: '24px',
+                          color: star <= workshopRating ? '#fbbf24' : '#e2e8f0'
+                        }}
+                      >
+                        ★
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    value={workshopFeedback}
+                    onChange={(e) => setWorkshopFeedback(e.target.value)}
+                    style={{
+                      width: '100%',
+                      height: '100px',
+                      padding: '10px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      marginTop: '10px'
+                    }}
+                    placeholder="Share your feedback about the workshop..."
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <h3>Chat with Attendees</h3>
+                <div style={{
+                  height: '300px',
+                  overflowY: 'auto',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  padding: '10px',
+                  marginBottom: '10px'
+                }}>
+                  {workshopMessages.map((msg, i) => (
+                    <div key={i} style={{ marginBottom: '8px' }}>
+                      <strong>{msg.sender}:</strong> {msg.text}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <input
+                    value={workshopChat}
+                    onChange={(e) => setWorkshopChat(e.target.value)}
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0'
+                    }}
+                    placeholder="Type a message..."
+                  />
+                  <button
+                    onClick={handleSendWorkshopMessage}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '8px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Send
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Video Player Modal */}
+      {showVideoPlayer && currentWorkshop && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '20px',
+            borderRadius: '12px',
+            width: '80%',
+            maxWidth: '1000px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ margin: 0 }}>{currentWorkshop.title}</h2>
+              <button
+                onClick={() => setShowVideoPlayer(false)}
+                style={{
+                  background: '#dc2626',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                Close
+              </button>
+            </div>
+            
+            <div style={{
+              background: '#000',
+              aspectRatio: '16/9',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              color: '#fff',
+              marginBottom: '20px'
+            }}>
+              Workshop Recording
+            </div>
+            
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
+              <button
+                onClick={() => setIsPlaying(!isPlaying)}
+                style={{
+                  background: '#2563eb',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                {isPlaying ? 'Pause' : 'Play'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Certificate Modal */}
+      {showCertificate && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '40px',
+            borderRadius: '12px',
+            width: '80%',
+            maxWidth: '800px',
+            textAlign: 'center'
+          }}>
+            <div style={{
+              border: '2px solid #2563eb',
+              padding: '40px',
+              borderRadius: '8px',
+              background: '#f8fafc'
+            }}>
+              <img src={scadLogo} alt="SCAD Logo" style={{ width: '100px', marginBottom: '20px' }} />
+              <h2 style={{ color: '#1e293b', marginBottom: '20px' }}>Certificate of Attendance</h2>
+              <p style={{ fontSize: '18px', color: '#475569', marginBottom: '10px' }}>This is to certify that</p>
+              <h3 style={{ color: '#2563eb', fontSize: '24px', marginBottom: '20px' }}>{studentInfo.name}</h3>
+              <p style={{ fontSize: '16px', color: '#475569', marginBottom: '20px' }}>
+                has successfully attended the workshop
+              </p>
+              <h4 style={{ color: '#1e293b', fontSize: '20px', marginBottom: '20px' }}>{currentWorkshop.title}</h4>
+              <p style={{ fontSize: '16px', color: '#475569', marginBottom: '20px' }}>
+                on {currentWorkshop.date} at {currentWorkshop.time}
+              </p>
+              <div style={{ marginTop: '40px', display: 'flex', justifyContent: 'space-between', padding: '0 40px' }}>
+                <div>
+                  <div style={{ borderTop: '1px solid #64748b', paddingTop: '10px' }}>Workshop Speaker</div>
+                  <div style={{ color: '#475569' }}>{currentWorkshop.speaker}</div>
+                </div>
+                <div>
+                  <div style={{ borderTop: '1px solid #64748b', paddingTop: '10px' }}>Date</div>
+                  <div style={{ color: '#475569' }}>{currentWorkshop.date}</div>
+                </div>
+              </div>
+            </div>
+            <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+              <button
+                onClick={() => {
+                  setShowCertificate(false);
+                  setWorkshopRating(0);
+                  setWorkshopFeedback('');
+                }}
+                style={{
+                  background: '#2563eb',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                Download Certificate
+              </button>
+              <button
+                onClick={() => {
+                  setShowCertificate(false);
+                  setWorkshopRating(0);
+                  setWorkshopFeedback('');
+                }}
+                style={{
+                  background: '#64748b',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showEditProfile && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '30px',
+            borderRadius: 12,
+            width: '90%',
+            maxWidth: '800px',
+            maxHeight: '90vh',
+            overflow: 'auto'
+          }}>
+            <h2 style={{ color: '#1e293b', fontSize: 24, marginBottom: 24 }}>Edit Profile</h2>
+            <form onSubmit={handleEditProfileSave}>
+              {/* Basic Information */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Basic Information</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Name</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={editProfile.name}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Email</label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={editProfile.email}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Major</label>
+                    <select
+                      name="major"
+                      value={editProfile.major}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    >
+                      <option value="">Select Major</option>
+                      {availableMajors.map((major) => (
+                        <option key={major} value={major}>{major}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Semester</label>
+                    <select
+                      name="semester"
+                      value={editProfile.semester}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    >
+                      <option value="">Select Semester</option>
+                      {[...Array(10)].map((_, i) => (
+                        <option key={i + 1} value={i + 1}>Semester {i + 1}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bio */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Bio</h3>
+                <textarea
+                  name="bio"
+                  value={editProfile.bio}
+                  onChange={handleEditProfileChange}
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: 6,
+                    border: '1px solid #e2e8f0',
+                    minHeight: '100px'
+                  }}
+                />
+              </div>
+
+              {/* Job Interests */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Job Interests</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Primary Interest</label>
+                    <input
+                      type="text"
+                      name="jobInterests.primary"
+                      value={editProfile.jobInterests?.primary || ''}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Secondary Interest</label>
+                    <input
+                      type="text"
+                      name="jobInterests.secondary"
+                      value={editProfile.jobInterests?.secondary || ''}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Preferred Roles</label>
+                    <input
+                      type="text"
+                      name="jobInterests.preferredRoles"
+                      value={editProfile.jobInterests?.preferredRoles || ''}
+                      onChange={handleEditProfileChange}
+                      placeholder="e.g., Frontend Developer, Data Scientist"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Preferred Industries</label>
+                    <input
+                      type="text"
+                      name="jobInterests.preferredIndustries"
+                      value={editProfile.jobInterests?.preferredIndustries || ''}
+                      onChange={handleEditProfileChange}
+                      placeholder="e.g., Tech, Finance, Healthcare"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Skills */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Skills</h3>
+                <div>
+                  <input
+                    type="text"
+                    value={newSkill}
+                    onChange={(e) => setNewSkill(e.target.value)}
+                    placeholder="Add a skill"
+                    style={{
+                      width: '100%',
+                      padding: '8px',
+                      borderRadius: 6,
+                      border: '1px solid #e2e8f0',
+                      marginBottom: 8
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddSkill}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border: 'none',
+                      cursor: 'pointer',
+                      marginBottom: 16
+                    }}
+                  >
+                    Add Skill
+                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {editProfile.skills.map((skill, index) => (
+                      <span key={index} style={{
+                        background: '#e0e7ff',
+                        color: '#2563eb',
+                        padding: '6px 12px',
+                        borderRadius: 999,
+                        fontSize: 14,
+                        fontWeight: 500,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8
+                      }}>
+                        {skill}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSkill(index)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#2563eb',
+                            cursor: 'pointer',
+                            padding: 0,
+                            fontSize: 16
+                          }}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Languages */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Languages</h3>
+                <div>
+                  <input
+                    type="text"
+                    value={newLanguage}
+                    onChange={(e) => setNewLanguage(e.target.value)}
+                    placeholder="Add a language"
+                    style={{
+                      width: '100%',
+                      padding: '8px',
+                      borderRadius: 6,
+                      border: '1px solid #e2e8f0',
+                      marginBottom: 8
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddLanguage}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border: 'none',
+                      cursor: 'pointer',
+                      marginBottom: 16
+                    }}
+                  >
+                    Add Language
+                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {editProfile.languages.map((language, index) => (
+                      <span key={index} style={{
+                        background: '#e0e7ff',
+                        color: '#2563eb',
+                        padding: '6px 12px',
+                        borderRadius: 999,
+                        fontSize: 14,
+                        fontWeight: 500,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8
+                      }}>
+                        {language}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveLanguage(index)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#2563eb',
+                            cursor: 'pointer',
+                            padding: 0,
+                            fontSize: 16
+                          }}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Links */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Social Links</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>LinkedIn</label>
+                    <input
+                      type="url"
+                      name="linkedin"
+                      value={editProfile.linkedin}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>GitHub</label>
+                    <input
+                      type="url"
+                      name="github"
+                      value={editProfile.github}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Form Actions */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                <button
+                  type="button"
+                  onClick={() => setShowEditProfile(false)}
+                  style={{
+                    background: '#64748b',
+                    color: '#fff',
+                    padding: '8px 16px',
+                    borderRadius: 6,
+                    border: 'none',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    background: '#2563eb',
+                    color: '#fff',
+                    padding: '8px 16px',
+                    borderRadius: 6,
+                    border: 'none',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Internship Modal */}
+      {showEditInternshipModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '24px',
+            borderRadius: '12px',
+            width: '500px',
+            maxWidth: '90%'
+          }}>
+            <h3 style={{ marginBottom: '20px', color: '#1e293b' }}>Edit Internship</h3>
+            <form onSubmit={handleSaveInternship}>
+              <input
+                type="text"
+                placeholder="Company"
+                value={editingInternship?.company || ''}
+                onChange={e => setEditingInternship(prev => ({ ...prev, company: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="text"
+                placeholder="Role"
+                value={editingInternship?.role || ''}
+                onChange={e => setEditingInternship(prev => ({ ...prev, role: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="text"
+                placeholder="Duration"
+                value={editingInternship?.duration || ''}
+                onChange={e => setEditingInternship(prev => ({ ...prev, duration: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="month"
+                placeholder="Start Date"
+                value={editingInternship?.startDate || ''}
+                onChange={e => setEditingInternship(prev => ({ ...prev, startDate: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="month"
+                placeholder="End Date"
+                value={editingInternship?.endDate || ''}
+                onChange={e => setEditingInternship(prev => ({ ...prev, endDate: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <div style={{ marginBottom: '12px' }}>
+                <h4 style={{ marginBottom: '8px', color: '#475569' }}>Responsibilities</h4>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <input
+                    type="text"
+                    placeholder="Add responsibility"
+                    value={newResponsibility}
+                    onChange={e => setNewResponsibility(e.target.value)}
+                    style={{ flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddResponsibility('internship')}
+                    style={{
+                      padding: '8px 16px',
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add
+                  </button>
+                </div>
+                <ul style={{ listStyle: 'none', padding: 0 }}>
+                  {editingInternship?.responsibilities.map((resp, index) => (
+                    <li key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ flex: 1 }}>{resp}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveResponsibility('internship', index)}
+                        style={{
+                          padding: '4px 8px',
+                          background: '#ef4444',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditInternshipModal(false);
+                    setEditingInternship(null);
+                    setNewResponsibility('');
+                  }}
+                  style={{
+                    padding: '8px 16px',
+                    background: '#e2e8f0',
+                    color: '#475569',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    padding: '8px 16px',
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Job Modal */}
+      {showEditJobModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '24px',
+            borderRadius: '12px',
+            width: '500px',
+            maxWidth: '90%'
+          }}>
+            <h3 style={{ marginBottom: '20px', color: '#1e293b' }}>Edit Job</h3>
+            <form onSubmit={handleSaveJob}>
+              <input
+                type="text"
+                placeholder="Company"
+                value={editingJob?.company || ''}
+                onChange={e => setEditingJob(prev => ({ ...prev, company: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="text"
+                placeholder="Role"
+                value={editingJob?.role || ''}
+                onChange={e => setEditingJob(prev => ({ ...prev, role: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="text"
+                placeholder="Duration"
+                value={editingJob?.duration || ''}
+                onChange={e => setEditingJob(prev => ({ ...prev, duration: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="month"
+                placeholder="Start Date"
+                value={editingJob?.startDate || ''}
+                onChange={e => setEditingJob(prev => ({ ...prev, startDate: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="month"
+                placeholder="End Date"
+                value={editingJob?.endDate || ''}
+                onChange={e => setEditingJob(prev => ({ ...prev, endDate: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <div style={{ marginBottom: '12px' }}>
+                <h4 style={{ marginBottom: '8px', color: '#475569' }}>Responsibilities</h4>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <input
+                    type="text"
+                    placeholder="Add responsibility"
+                    value={newResponsibility}
+                    onChange={e => setNewResponsibility(e.target.value)}
+                    style={{ flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddResponsibility('job')}
+                    style={{
+                      padding: '8px 16px',
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add
+                  </button>
+                </div>
+                <ul style={{ listStyle: 'none', padding: 0 }}>
+                  {editingJob?.responsibilities.map((resp, index) => (
+                    <li key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ flex: 1 }}>{resp}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveResponsibility('job', index)}
+                        style={{
+                          padding: '4px 8px',
+                          background: '#ef4444',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditJobModal(false);
+                    setEditingJob(null);
+                    setNewResponsibility('');
+                  }}
+                  style={{
+                    padding: '8px 16px',
+                    background: '#e2e8f0',
+                    color: '#475569',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    padding: '8px 16px',
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Activity Modal */}
+      {showEditActivityModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '24px',
+            borderRadius: '12px',
+            width: '500px',
+            maxWidth: '90%'
+          }}>
+            <h3 style={{ marginBottom: '20px', color: '#1e293b' }}>Edit Activity</h3>
+            <form onSubmit={handleSaveActivity}>
+              <input
+                type="text"
+                placeholder="Activity Name"
+                value={editingActivity?.name || ''}
+                onChange={e => setEditingActivity(prev => ({ ...prev, name: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="text"
+                placeholder="Role"
+                value={editingActivity?.role || ''}
+                onChange={e => setEditingActivity(prev => ({ ...prev, role: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="text"
+                placeholder="Duration"
+                value={editingActivity?.duration || ''}
+                onChange={e => setEditingActivity(prev => ({ ...prev, duration: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="month"
+                placeholder="Start Date"
+                value={editingActivity?.startDate || ''}
+                onChange={e => setEditingActivity(prev => ({ ...prev, startDate: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <input
+                type="month"
+                placeholder="End Date"
+                value={editingActivity?.endDate || ''}
+                onChange={e => setEditingActivity(prev => ({ ...prev, endDate: e.target.value }))}
+                style={{ width: '100%', marginBottom: '12px', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+              />
+              <div style={{ marginBottom: '12px' }}>
+                <h4 style={{ marginBottom: '8px', color: '#475569' }}>Responsibilities</h4>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <input
+                    type="text"
+                    placeholder="Add responsibility"
+                    value={newResponsibility}
+                    onChange={e => setNewResponsibility(e.target.value)}
+                    style={{ flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddResponsibility('activity')}
+                    style={{
+                      padding: '8px 16px',
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add
+                  </button>
+                </div>
+                <ul style={{ listStyle: 'none', padding: 0 }}>
+                  {editingActivity?.responsibilities.map((resp, index) => (
+                    <li key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ flex: 1 }}>{resp}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveResponsibility('activity', index)}
+                        style={{
+                          padding: '4px 8px',
+                          background: '#ef4444',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditActivityModal(false);
+                    setEditingActivity(null);
+                    setNewResponsibility('');
+                  }}
+                  style={{
+                    padding: '8px 16px',
+                    background: '#e2e8f0',
+                    color: '#475569',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    padding: '8px 16px',
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Project Modal */}
+      {showEditProjectModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '24px',
+            borderRadius: '12px',
+            width: '90%',
+            maxWidth: '600px'
+          }}>
+            <h2 style={{ marginBottom: '20px', color: '#1e293b' }}>
+              {editingProject ? 'Edit Project' : 'Add New Project'}
+            </h2>
+            <form onSubmit={handleProjectFormSubmit}>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Project Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={projectForm.name}
+                  onChange={handleProjectFormChange}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Description</label>
+                <textarea
+                  name="description"
+                  value={projectForm.description}
+                  onChange={handleProjectFormChange}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0',
+                    minHeight: '100px'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Technologies</label>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <input
+                    type="text"
+                    value={newTechnology}
+                    onChange={(e) => setNewTechnology(e.target.value)}
+                    placeholder="Add technology"
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      borderRadius: '6px',
+                      border: '1px solid #e2e8f0'
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddTechnology}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {projectForm.technologies.map((tech, index) => (
+                    <span key={index} style={{
+                      background: '#e0e7ff',
+                      color: '#2563eb',
+                      padding: '4px 8px',
+                      borderRadius: '999px',
+                      fontSize: '14px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    }}>
+                      {tech}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTechnology(index)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#2563eb',
+                          cursor: 'pointer',
+                          padding: '0 4px'
+                        }}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>GitHub URL</label>
+                <input
+                  type="url"
+                  name="github"
+                  value={projectForm.github}
+                  onChange={handleProjectFormChange}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Demo URL</label>
+                <input
+                  type="url"
+                  name="demo"
+                  value={projectForm.demo}
+                  onChange={handleProjectFormChange}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowEditProjectModal(false)}
+                  style={{
+                    background: '#64748b',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {editingProject ? 'Save Changes' : 'Add Project'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Certification Modal */}
+      {showEditCertificationModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '24px',
+            borderRadius: '12px',
+            width: '90%',
+            maxWidth: '600px'
+          }}>
+            <h2 style={{ marginBottom: '20px', color: '#1e293b' }}>
+              {editingCertification ? 'Edit Certification' : 'Add New Certification'}
+            </h2>
+            <form onSubmit={handleCertificationFormSubmit}>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Certification Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={certificationForm.name}
+                  onChange={handleCertificationFormChange}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Issuing Organization</label>
+                <input
+                  type="text"
+                  name="issuer"
+                  value={certificationForm.issuer}
+                  onChange={handleCertificationFormChange}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Issue Date</label>
+                <input
+                  type="date"
+                  name="date"
+                  value={certificationForm.date}
+                  onChange={handleCertificationFormChange}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Skills</label>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <input
+                    type="text"
+                    value={newCertificationSkill}
+                    onChange={(e) => setNewCertificationSkill(e.target.value)}
+                    placeholder="Add skill"
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      borderRadius: '6px',
+                      border: '1px solid #e2e8f0'
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCertificationSkill}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {certificationForm.skills.map((skill, index) => (
+                    <span key={index} style={{
+                      background: '#e0e7ff',
+                      color: '#2563eb',
+                      padding: '4px 8px',
+                      borderRadius: '999px',
+                      fontSize: '14px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    }}>
+                      {skill}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCertificationSkill(index)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#2563eb',
+                          cursor: 'pointer',
+                          padding: '0 4px'
+                        }}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowEditCertificationModal(false)}
+                  style={{
+                    background: '#64748b',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {editingCertification ? 'Save Changes' : 'Add Certification'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {showEvalModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            borderRadius: 12,
+            padding: '30px',
+            minWidth: 320,
+            maxWidth: 400,
+            width: '90%',
+            boxShadow: '0 8px 32px #0005',
+            fontSize: 17,
+            fontWeight: 500,
+            color: '#1e293b',
+            position: 'relative'
+          }} onClick={e => e.stopPropagation()}>
+            <h3 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>{evalEdit && evaluations.find(e => e.internId === evalEdit.internId) ? 'Edit' : 'Add'} Evaluation</h3>
+            <form onSubmit={handleEvalFormSubmit}>
+              <label style={{ fontWeight: 600 }}>Rating (1-5):</label>
+              <input name="rating" type="number" min="1" max="5" value={evalForm.rating} onChange={handleEvalFormChange} style={{ width: '100%', marginBottom: 10 }} required />
+              <label style={{ fontWeight: 600 }}>Comments:</label>
+              <textarea name="comments" value={evalForm.comments} onChange={handleEvalFormChange} style={{ width: '100%', marginBottom: 10 }} required />
+              <label style={{ fontWeight: 600 }}>Recommend to other students?</label>
+              <select name="recommend" value={evalForm.recommend} onChange={handleEvalFormChange} style={{ width: '100%', marginBottom: 10 }} required>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button className="company-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} type="submit">Save</button>
+                <button className="company-tab-btn" style={{ marginTop: 10, marginLeft: 10 }} type="button" onClick={() => setShowEvalModal(false)}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {showReportModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            borderRadius: 12,
+            padding: '30px',
+            minWidth: 320,
+            maxWidth: 500,
+            width: '90%',
+            boxShadow: '0 8px 32px #0005',
+            fontSize: 17,
+            fontWeight: 500,
+            color: '#1e293b',
+            position: 'relative'
+          }} onClick={e => e.stopPropagation()}>
+            <h3 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>{reportEdit && internshipReports.find(r => r.internshipId === reportEdit.internshipId) ? (reportForm.finalized ? 'View Finalized Report' : 'Edit Report') : 'Add Internship Report'}</h3>
+            {reportForm.finalized ? (
+              <>
+                <div style={{ marginBottom: 10 }}><b>Title:</b> {reportForm.title}</div>
+                <div style={{ marginBottom: 10 }}><b>Introduction:</b> {reportForm.intro}</div>
+                <div style={{ marginBottom: 10 }}><b>Body:</b> {reportForm.body}</div>
+                <button className="student-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowReportModal(false)}>Close</button>
+              </>
+            ) : (
+              <form onSubmit={handleReportFormSubmit}>
+                <label style={{ fontWeight: 600 }}>Title:</label>
+                <input name="title" value={reportForm.title} onChange={handleReportFormChange} style={{ width: '100%', marginBottom: 10 }} required />
+                <label style={{ fontWeight: 600 }}>Introduction:</label>
+                <textarea name="intro" value={reportForm.intro} onChange={handleReportFormChange} style={{ width: '100%', marginBottom: 10 }} required />
+                <label style={{ fontWeight: 600 }}>Body:</label>
+                <textarea name="body" value={reportForm.body} onChange={handleReportFormChange} style={{ width: '100%', marginBottom: 10 }} required />
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                  <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} type="submit">Save</button>
+                  <button className="student-tab-btn" style={{ marginTop: 10, marginLeft: 10 }} type="button" onClick={() => setShowReportModal(false)}>Cancel</button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+      {/* Incoming Call Modal - always visible when incoming call is true */}
+      {videoCall.incoming && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 2000
+        }}>
+          <div style={{
+            background: '#fff',
+            borderRadius: 16,
+            padding: '40px 30px',
+            minWidth: 320,
+            maxWidth: 400,
+            width: '90%',
+            boxShadow: '0 8px 32px #0005',
+            textAlign: 'center',
+            color: '#1e293b',
+            fontSize: 18
+          }}>
+            <div style={{ fontWeight: 700, fontSize: 22, marginBottom: 18, color: '#2563eb' }}>Incoming call from SCAD Office</div>
+            <div style={{ marginBottom: 24 }}>Would you like to accept the call?</div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 18 }}>
+              <button onClick={handleAcceptCall} style={{ background: '#16a34a', color: '#fff', padding: '10px 24px', borderRadius: 8, border: 'none', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>Accept</button>
+              <button onClick={handleRejectCall} style={{ background: '#dc2626', color: '#fff', padding: '10px 24px', borderRadius: 8, border: 'none', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>Reject</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Notification Popup (Toast) */}
+      {showNotificationPopup && activeNotificationIndex !== null && studentNotifications[activeNotificationIndex] && (
+        <div style={{
+          position: 'fixed',
+          top: 30,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          background: '#2563eb',
+          color: '#fff',
+          padding: '18px 32px',
+          borderRadius: 12,
+          boxShadow: '0 4px 16px #0003',
+          zIndex: 3000,
+          fontSize: 17,
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 16
+        }}>
+          <FaBell style={{ fontSize: 22, marginRight: 10 }} />
+          <span>{studentNotifications[activeNotificationIndex].message}</span>
+          <button onClick={handleDismissNotificationPopup} style={{ marginLeft: 18, background: 'none', border: 'none', color: '#fff', fontSize: 22, cursor: 'pointer' }}>&times;</button>
+        </div>
+      )}
+      {/* Other Caller Left Popup */}
+      {showOtherLeftPopup && (
+        <div style={{
+          position: 'fixed',
+          top: 40,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          background: '#2563eb',
+          color: '#fff',
+          padding: '18px 32px',
+          borderRadius: 12,
+          boxShadow: '0 4px 16px #0003',
+          zIndex: 4000,
+          fontSize: 17,
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 16
+        }}>
+          Ahmed Tamer has left the call 
+          <button onClick={() => setShowOtherLeftPopup(false)} style={{ marginLeft: 18, background: 'none', border: 'none', color: '#fff', fontSize: 22, cursor: 'pointer' }}>&times;</button>
+        </div>
+      )}
+      {/* Camera Popup */}
+      {showCameraPopup && (
+        <div style={{
+          position: 'fixed',
+          top: 90,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          background: '#2563eb',
+          color: '#fff',
+          padding: '18px 32px',
+          borderRadius: 12,
+          boxShadow: '0 4px 16px #0003',
+          zIndex: 4000,
+          fontSize: 17,
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 16
+        }}>
+          Abdelrahman : Please turn on your camera
+          <button onClick={() => setShowCameraPopup(false)} style={{ marginLeft: 18, background: 'none', border: 'none', color: '#fff', fontSize: 22, cursor: 'pointer' }}>&times;</button>
+        </div>
+      )}
+      {showAppealModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            borderRadius: 12,
+            padding: '30px',
+            minWidth: 320,
+            maxWidth: 400,
+            width: '90%',
+            boxShadow: '0 8px 32px #0005',
+            fontSize: 17,
+            fontWeight: 500,
+            color: '#1e293b',
+            position: 'relative'
+          }} onClick={e => e.stopPropagation()}>
+            <h3 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Appeal Decision</h3>
+            <form onSubmit={handleAppealFormSubmit}>
+              <label style={{ fontWeight: 600 }}>Your Message:</label>
+              <textarea value={appealForm.message} onChange={handleAppealFormChange} style={{ width: '100%', marginBottom: 10 }} required />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} type="submit">Submit Appeal</button>
+                <button className="student-tab-btn" style={{ marginTop: 10, marginLeft: 10 }} type="button" onClick={() => setShowAppealModal(false)}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -459,18 +459,18 @@ function CompanyDashboard() {
   };
   const handleEvalFormSubmit = (e) => {
     e.preventDefault();
-    setEvaluations(prev => {
+      setEvaluations(prev => {
       const exists = prev.find(ev => ev.applicantId === evalEdit.applicantId && ev.internship === evalEdit.internship);
-      if (exists) {
+        if (exists) {
         return prev.map(ev =>
           ev.applicantId === evalEdit.applicantId && ev.internship === evalEdit.internship
             ? { ...ev, ...evalForm }
             : ev
         );
-      } else {
+        } else {
         return [...prev, { applicantId: evalEdit.applicantId, internship: evalEdit.internship, ...evalForm }];
-      }
-    });
+        }
+      });
     setEvalEdit(null);
   };
   const handleDeleteEval = (applicantId, internship) => {
@@ -748,7 +748,7 @@ function CompanyDashboard() {
                   <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Applicants</div>
                   {/* Search and filter controls */}
                   <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
-                    <input
+      <input
                       type="text"
                       placeholder="Search by name or job title..."
                       value={applicantSearch}
@@ -769,30 +769,30 @@ function CompanyDashboard() {
                     {/* Application Process Box */}
                     <div style={{ flex: 1, minWidth: 340 }}>
                       <div style={{ fontWeight: 600, fontSize: 17, color: '#1e293b', marginBottom: 10, borderBottom: '2px solid #2563eb', paddingBottom: 6 }}>Application Process</div>
-                      <ul className="company-card-list">
-                        {filteredApplicants.length === 0 && <li className="company-card-item">No applicants found.</li>}
-                        {filteredApplicants.map(a => (
-                          <li key={a.id} className="company-card-item">
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                              <div style={{ fontWeight: 600, fontSize: 16, color: '#1e293b' }}>{a.name}</div>
-                              <div style={{ fontSize: 13, color: '#64748b' }}>{a.date}</div>
-                            </div>
-                            <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>{a.major} • {a.semester} Semester</div>
-                            <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>Applied for: {a.internship}</div>
+                  <ul className="company-card-list">
+                    {filteredApplicants.length === 0 && <li className="company-card-item">No applicants found.</li>}
+                    {filteredApplicants.map(a => (
+                      <li key={a.id} className="company-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                          <div style={{ fontWeight: 600, fontSize: 16, color: '#1e293b' }}>{a.name}</div>
+                          <div style={{ fontSize: 13, color: '#64748b' }}>{a.date}</div>
+                        </div>
+                        <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>{a.major} • {a.semester} Semester</div>
+                        <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>Applied for: {a.internship}</div>
                             <div style={{ marginBottom: 8 }}>
                               <b>Application Status:</b>
-                              <select
+                          <select
                                 value={a.applicationStatus || 'Applied'}
-                                onChange={e => {
-                                  const newStatus = e.target.value;
+                            onChange={e => {
+                              const newStatus = e.target.value;
                                   setApplicants(applicants.map(app => app.id === a.id ? { ...app, applicationStatus: newStatus } : app));
-                                }}
+                            }}
                                 style={{ marginLeft: 8, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0', fontWeight: 600 }}
-                              >
-                                <option value="Applied">Applied</option>
-                                <option value="Finalized">Finalized</option>
-                                <option value="Accepted">Accepted</option>
-                                <option value="Rejected">Rejected</option>
+                          >
+                            <option value="Applied">Applied</option>
+                            <option value="Finalized">Finalized</option>
+                            <option value="Accepted">Accepted</option>
+        <option value="Rejected">Rejected</option>
                               </select>
                             </div>
                             {(a.applicationStatus === 'Accepted' || a.applicationStatus === 'Finalized') && (
@@ -807,16 +807,16 @@ function CompanyDashboard() {
                                   style={{ marginLeft: 8, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0', fontWeight: 600 }}
                                 >
                                   <option value="Not Started">Not Started</option>
-                                  <option value="Current Intern">Current Intern</option>
-                                  <option value="Internship Complete">Internship Complete</option>
-                                </select>
+                            <option value="Current Intern">Current Intern</option>
+                            <option value="Internship Complete">Internship Complete</option>
+      </select>
                               </div>
                             )}
-                            <button className="company-tab-btn" onClick={() => setShowApplicantDetails(a)}>View Details</button>
+                          <button className="company-tab-btn" onClick={() => setShowApplicantDetails(a)}>View Details</button>
                           </li>
                         ))}
                       </ul>
-                    </div>
+                        </div>
                     {/* Internship Progress Box */}
                     <div style={{ flex: 1, minWidth: 340 }}>
                       <div style={{ fontWeight: 600, fontSize: 17, color: '#1e293b', marginBottom: 10, borderBottom: '2px solid #059669', paddingBottom: 6 }}>Internship Progress</div>
@@ -853,9 +853,9 @@ function CompanyDashboard() {
                               </select>
                             </div>
                             <button className="company-tab-btn" onClick={() => setShowApplicantDetails(a)}>View Details</button>
-                          </li>
-                        ))}
-                      </ul>
+            </li>
+          ))}
+        </ul>
                     </div>
                   </div>
                   {/* SCAD-only evaluations section */}
@@ -960,7 +960,7 @@ function CompanyDashboard() {
                 <div className="company-section">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                     <h3>Documents</h3>
-                  </div>
+      </div>
                   <DocumentUpload
                     documents={documents}
                     onUpload={handleDocumentUpload}
@@ -987,7 +987,7 @@ function CompanyDashboard() {
                       <option value=''>All Statuses</option>
                       <option value='Submitted'>Submitted</option>
                       <option value='Pending'>Pending</option>
-                    </select>
+      </select>
                   </div>
                   <ul className="company-card-list">
                     {filteredReports.map(r => (
@@ -1016,8 +1016,8 @@ function CompanyDashboard() {
                         <p><strong>Details:</strong> {showReportDetails.details}</p>
                         <button className="company-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowReportDetails(null)}>Close</button>
                       </div>
-                    </div>
-                  )}
+            </div>
+          )}
                 </>
               )}
               {/* Notifications Tab */}
@@ -1101,8 +1101,8 @@ function CompanyDashboard() {
                           {internship.isPaid && (
                             <div style={{ color: '#059669', fontWeight: 500, marginTop: 4 }}>
                               <FaMoneyBillWave style={{ marginRight: 6 }} /> {internship.salary}
-                            </div>
-                          )}
+  </div>
+)}
                           <div style={{ marginTop: 4 }}>
                             <span style={{ color: '#64748b' }}>Industry:</span> {internship.industry}
                           </div>
@@ -1128,7 +1128,7 @@ function CompanyDashboard() {
       {showAppStatus && (
         <div className="company-toast" style={{ background: appStatus === 'accepted' ? '#bbf7d0' : '#fee2e2', color: appStatus === 'accepted' ? '#059669' : '#dc2626' }}>
           {appStatus === 'accepted' ? '🎉 Your company application has been accepted!' : '❌ Your company application has been rejected.'}
-        </div>
+    </div>
       )}
     </>
   );
