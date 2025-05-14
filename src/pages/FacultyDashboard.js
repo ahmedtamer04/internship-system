@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaUserTie, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaUsers, FaGraduationCap, FaClipboardCheck, FaBriefcase } from 'react-icons/fa';
+import { FaUserTie, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaUsers, FaGraduationCap, FaClipboardCheck, FaBriefcase, FaChartLine } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import slimProfile from '../assets/Slim.jpeg';
 
@@ -267,380 +267,1228 @@ function FacultyDashboard() {
     (statusFilter === '' || c.status === statusFilter)
   );
 
+  // Add new styles at the beginning of the component
+  const styles = {
+    root: {
+      minHeight: '100vh',
+      width: '100vw',
+      display: 'flex',
+      flexDirection: 'row',
+      fontFamily: 'Segoe UI, Arial, sans-serif',
+      background: 'linear-gradient(120deg, #1e40af 0%, #2563eb 50%, #1e40af 100%)',
+      position: 'relative',
+      overflow: 'hidden'
+    },
+    leftPanel: {
+      flex: '0 0 30%',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: '#fff',
+      background: 'none',
+      position: 'relative',
+      overflow: 'hidden',
+      padding: '40px 20px',
+      '@media (max-width: 900px)': {
+        flex: '0 0 100%',
+        minHeight: 'auto',
+        padding: '32px 20px'
+      }
+    },
+    rightPanel: {
+      flex: '0 0 70%',
+      display: 'flex',
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+      background: 'rgba(255,255,255,0.04)',
+      padding: '40px 20px',
+      minHeight: '100vh',
+      '@media (max-width: 900px)': {
+        flex: '0 0 100%',
+        padding: '20px'
+      }
+    },
+    card: {
+      background: '#fff',
+      borderRadius: '24px',
+      boxShadow: '0 8px 32px 0 rgba(30,58,138,0.13)',
+      padding: '2.5rem',
+      minWidth: 340,
+      maxWidth: 1200,
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'stretch',
+      color: '#1e293b',
+      position: 'relative',
+      zIndex: 2,
+      marginTop: 0,
+      transition: 'all 0.3s ease'
+    },
+    tabs: {
+      display: 'flex',
+      gap: '12px',
+      marginBottom: '32px',
+      width: '100%',
+      borderBottom: '2px solid #e2e8f0',
+      paddingBottom: '12px',
+      position: 'relative',
+      justifyContent: 'space-between',
+      flexWrap: 'wrap',
+      '@media (max-width: 600px)': {
+        flexDirection: 'column',
+        gap: '8px'
+      }
+    },
+    tabButton: {
+      flex: 1,
+      padding: '12px 24px',
+      border: 'none',
+      borderRadius: '12px',
+      background: 'transparent',
+      color: '#64748b',
+      fontWeight: 600,
+      fontSize: '15px',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '8px',
+      position: 'relative',
+      outline: 'none',
+      minWidth: 0,
+      '&:hover': {
+        background: '#f1f5f9',
+        color: '#1e293b'
+      },
+      '&:focus': {
+        boxShadow: '0 0 0 2px #2563eb',
+        outline: 'none'
+      }
+    },
+    tabButtonActive: {
+      color: '#2563eb',
+      background: '#eff6ff',
+      '&::after': {
+        content: '""',
+        position: 'absolute',
+        bottom: '-14px',
+        left: 0,
+        width: '100%',
+        height: '3px',
+        background: '#2563eb',
+        borderRadius: '3px'
+      }
+    },
+    section: {
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '24px'
+    },
+    searchSection: {
+      display: 'flex',
+      gap: '16px',
+      flexWrap: 'wrap',
+      marginBottom: '24px',
+      '@media (max-width: 600px)': {
+        flexDirection: 'column'
+      }
+    },
+    searchInput: {
+      flex: 1,
+      minWidth: '300px',
+      padding: '12px 16px',
+      border: '1px solid #e2e8f0',
+      borderRadius: '8px',
+      fontSize: '14px',
+      color: '#1e293b',
+      background: '#f8fafc',
+      transition: 'all 0.2s ease',
+      '&:focus': {
+        outline: 'none',
+        borderColor: '#2563eb',
+        boxShadow: '0 0 0 2px #eff6ff'
+      }
+    },
+    filterSelect: {
+      minWidth: '160px',
+      padding: '12px 16px',
+      border: '1px solid #e2e8f0',
+      borderRadius: '8px',
+      fontSize: '14px',
+      color: '#1e293b',
+      background: '#f8fafc',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      '&:focus': {
+        outline: 'none',
+        borderColor: '#2563eb',
+        boxShadow: '0 0 0 2px #eff6ff'
+      }
+    },
+    listContainer: {
+      display: 'grid',
+      gap: '16px',
+      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+      '@media (max-width: 600px)': {
+        gridTemplateColumns: '1fr'
+      }
+    },
+    listItem: {
+      background: '#fff',
+      borderRadius: '12px',
+      padding: '20px',
+      border: '1px solid #e2e8f0',
+      transition: 'all 0.2s ease',
+      cursor: 'pointer',
+      '&:hover': {
+        transform: 'translateY(-2px)',
+        boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
+      }
+    },
+    listItemHeader: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: '16px'
+    },
+    listItemContent: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px'
+    },
+    avatar: {
+      width: '40px',
+      height: '40px',
+      borderRadius: '50%',
+      background: '#f1f5f9',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: '#64748b'
+    },
+    listItemInfo: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '4px'
+    },
+    listItemTitle: {
+      fontSize: '16px',
+      fontWeight: '600',
+      color: '#1e293b'
+    },
+    listItemSubtitle: {
+      fontSize: '14px',
+      color: '#64748b'
+    },
+    statusBadge: {
+      padding: '4px 8px',
+      borderRadius: '6px',
+      fontSize: '12px',
+      fontWeight: '600',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4px'
+    },
+    statusActive: {
+      background: '#dcfce7',
+      color: '#059669'
+    },
+    statusCompleted: {
+      background: '#e0e7ff',
+      color: '#2563eb'
+    },
+    statusPending: {
+      background: '#fef3c7',
+      color: '#b45309'
+    },
+    emptyState: {
+      textAlign: 'center',
+      padding: '48px 24px',
+      background: '#f8fafc',
+      borderRadius: '12px',
+      border: '1px dashed #cbd5e1'
+    },
+    emptyStateIcon: {
+      fontSize: '48px',
+      color: '#94a3b8',
+      marginBottom: '16px'
+    },
+    emptyStateText: {
+      fontSize: '18px',
+      fontWeight: '600',
+      color: '#1e293b',
+      marginBottom: '8px'
+    },
+    emptyStateSubtext: {
+      fontSize: '14px',
+      color: '#64748b'
+    },
+    toast: {
+      position: 'fixed',
+      top: '32px',
+      right: '32px',
+      background: '#bbf7d0',
+      color: '#059669',
+      borderRadius: '8px',
+      padding: '14px 28px',
+      fontWeight: '700',
+      fontSize: '16px',
+      boxShadow: '0 2px 8px #05966922',
+      zIndex: 9999,
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      animation: 'slideIn 0.3s ease'
+    },
+    modalBackground: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000,
+      backdropFilter: 'blur(4px)',
+      animation: 'fadeIn 0.2s ease'
+    },
+    modal: {
+      background: '#fff',
+      borderRadius: '16px',
+      padding: '24px',
+      minWidth: '320px',
+      maxWidth: '600px',
+      width: '90%',
+      boxShadow: '0 8px 32px #0005',
+      animation: 'slideUp 0.3s ease'
+    }
+  };
+
+  // Add keyframe animations
+  const keyframes = `
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  `;
+
   return (
     <>
-      <style>{`
-        @media (max-width: 900px) {
-          .faculty-split-root { flex-direction: column !important; }
-          .faculty-split-left, .faculty-split-right { min-width: 0 !important; width: 100% !important; max-width: 100vw !important; min-height: unset !important; height: auto !important; justify-content: flex-start !important; padding: 32px 0 !important; }
-          .faculty-split-left { align-items: center !important; padding-bottom: 0 !important; }
-          .faculty-card { margin-top: 0 !important; }
-        }
-        .faculty-split-left, .faculty-split-right { animation: fadeInSplit 1.2s cubic-bezier(.39,.575,.56,1.000) 1; }
-        @keyframes fadeInSplit { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
-        .faculty-card input:focus, .faculty-card select:focus { outline: 2px solid #2563eb; box-shadow: 0 0 0 2px #c7d2fe; }
-        .faculty-about-box { box-shadow: 0 4px 32px #1e3a8a33; transition: box-shadow 0.3s; }
-        .faculty-tabs { display: flex; gap: 10px; margin-bottom: 24px; }
-        .faculty-tab-btn { background: #f1f5f9; color: #2563eb; border: none; border-radius: 999px; padding: 10px 22px; font-weight: 700; font-size: 15px; cursor: pointer; transition: background 0.2s, color 0.2s; }
-        .faculty-tab-btn.active, .faculty-tab-btn:focus { background: #2563eb; color: #fff; outline: none; }
-        .faculty-section { width: 100%; min-height: 320px; }
-        .faculty-card-list { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
-        .faculty-card-item { background: #f9fafb; border-radius: 16px; box-shadow: 0 2px 16px #c7d2fe22; padding: 22px 28px; border: 1.5px solid #e0e7ff; display: flex; flex-direction: column; gap: 8px; }
-        .faculty-card-item .actions { margin-top: 8px; display: flex; gap: 10px; }
-        .faculty-status-badge { display: inline-block; border-radius: 8px; padding: 2px 10px; font-size: 13px; font-weight: 600; margin-left: 8px; }
-        .faculty-status-badge.Active { background: #bbf7d0; color: #059669; }
-        .faculty-status-badge.Completed { background: #e0e7ff; color: #2563eb; }
-        .faculty-status-badge.Submitted { background: #fef9c3; color: #b45309; }
-        .faculty-status-badge.Approved { background: #bbf7d0; color: #059669; }
-        .faculty-status-badge.Rejected { background: #fee2e2; color: #dc2626; }
-        .faculty-status-badge.Draft { background: #fef9c3; color: #b45309; }
-        .faculty-modal-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.18); z-index: 9999; display: flex; align-items: center; justify-content: center; }
-        .faculty-modal { background: #fff; border-radius: 16px; padding: 2rem 2.5rem; min-width: 320px; box-shadow: 0 8px 32px #0005; font-size: 17px; font-weight: 500; outline: 3px solid #2563eb; color: #1e293b; }
-        .faculty-toast { position: fixed; top: 32px; right: 32px; background: #bbf7d0; color: #059669; border-radius: 8px; padding: 14px 28px; font-weight: 700; font-size: 16px; box-shadow: 0 2px 8px #05966922; z-index: 9999; display: flex; align-items: center; gap: 10px; }
-      `}</style>
-      <div className="faculty-split-root" style={{ minHeight: '100vh', width: '100vw', display: 'flex', flexDirection: 'row', background: 'linear-gradient(120deg, #1e3a8a 0%, #2563eb 50%, #7c3aed 100%)', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+      <style>{keyframes}</style>
+      <div style={styles.root}>
         {/* Left Side: Faculty Info */}
-        <div className="faculty-split-left" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', background: 'none', minWidth: 0, position: 'relative', overflow: 'hidden', padding: '0 0 0 0' }}>
-          <img src={facultyInfo.avatar} alt={facultyInfo.name} style={{ width: 150, height: 150, borderRadius: '50%', marginBottom: 32, objectFit: 'cover', border: '4px solid #fff' }} />
-          <span style={{ fontWeight: 800, fontSize: 38, letterSpacing: 1.2, textShadow: '0 2px 8px #7c3aed55', marginBottom: 14 }}>{facultyInfo.name}</span>
-          <span style={{ fontSize: 19, fontWeight: 600, color: '#e0e7ff', textShadow: '0 2px 8px #1e3a8a55', marginBottom: 22 }}>
+        <div style={styles.leftPanel}>
+          <img 
+            src={facultyInfo.avatar} 
+            alt={facultyInfo.name} 
+            style={{ 
+              width: 150, 
+              height: 150, 
+              borderRadius: '50%', 
+              marginBottom: 32, 
+              objectFit: 'cover', 
+              border: '4px solid #fff',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+              transition: 'transform 0.3s ease'
+            }} 
+            onMouseOver={e => e.target.style.transform = 'scale(1.05)'}
+            onMouseOut={e => e.target.style.transform = 'scale(1)'}
+          />
+          <span style={{ 
+            fontWeight: 800, 
+            fontSize: 38, 
+            letterSpacing: 1.2, 
+            textShadow: '0 2px 8px #7c3aed55', 
+            marginBottom: 14,
+            textAlign: 'center'
+          }}>
+            {facultyInfo.name}
+          </span>
+          <span style={{ 
+            fontSize: 19, 
+            fontWeight: 600, 
+            color: '#e0e7ff', 
+            textShadow: '0 2px 8px #1e3a8a55', 
+            marginBottom: 22,
+            textAlign: 'center'
+          }}>
             {facultyInfo.title} • {facultyInfo.department}
           </span>
-          <div className="faculty-about-box" style={{ maxWidth: 370, color: '#e0e7ff', fontSize: 16, textAlign: 'center', lineHeight: 1.7, background: 'rgba(30,58,138,0.18)', borderRadius: 12, padding: '20px 22px', marginBottom: 0 }}>
+          <div style={{ 
+            maxWidth: 370, 
+            color: '#e0e7ff', 
+            fontSize: 16, 
+            textAlign: 'center', 
+            lineHeight: 1.7, 
+            background: 'rgba(30,58,138,0.18)', 
+            borderRadius: 16, 
+            padding: '24px', 
+            marginBottom: 0,
+            backdropFilter: 'blur(8px)',
+            border: '1px solid rgba(255,255,255,0.1)'
+          }}>
             Specializing in {facultyInfo.specialization}. Dedicated to guiding students through their internship journey and ensuring academic excellence.
           </div>
-          <div style={{ marginTop: 32, color: '#e0e7ff', fontSize: 15, fontStyle: 'italic', textAlign: 'center', maxWidth: 340 }}>
+          <div style={{ 
+            marginTop: 32, 
+            color: '#e0e7ff', 
+            fontSize: 15, 
+            fontStyle: 'italic', 
+            textAlign: 'center', 
+            maxWidth: 340,
+            opacity: 0.9
+          }}>
             "Education is not the filling of a pail, but the lighting of a fire."
           </div>
         </div>
+
         {/* Right Side: Dashboard Card */}
-        <div className="faculty-split-right" style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.04)', padding: '0 0 0 0' }}>
-          <section className="faculty-card" aria-label="Faculty Dashboard Card" style={{ background: '#fff', borderRadius: 20, boxShadow: '0 8px 32px 0 rgba(30,58,138,0.13)', padding: '3.2rem 2.5rem', minWidth: 340, maxWidth: 650, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#1e293b', position: 'relative', zIndex: 2, marginTop: 0 }}>
+        <div style={styles.rightPanel}>
+          <section style={styles.card} aria-label="Faculty Dashboard Card">
             {/* Tabs */}
-            <div className="faculty-tabs">
-              <button className={`faculty-tab-btn${tab === 'students' ? ' active' : ''}`} onClick={() => setTab('students')}><FaUserGraduate style={{ marginRight: 6 }} /> My Students</button>
-              <button className={`faculty-tab-btn${tab === 'reports' ? ' active' : ''}`} onClick={() => setTab('reports')}><FaFileAlt style={{ marginRight: 6 }} /> Reports</button>
-              <button className={`faculty-tab-btn${tab === 'companies' ? ' active' : ''}`} onClick={() => setTab('companies')}><FaBuilding style={{ marginRight: 6 }} /> Companies</button>
-              <button className={`faculty-tab-btn${tab === 'statistics' ? ' active' : ''}`} onClick={() => setTab('statistics')}><FaChartBar style={{ marginRight: 6 }} /> Statistics</button>
+            <div style={styles.tabs} role="tablist">
+              <button 
+                style={{
+                  ...styles.tabButton,
+                  ...(tab === 'students' ? styles.tabButtonActive : {}),
+                  ...(tab === 'students' ? { '&::after': styles.tabButtonActiveAfter } : {})
+                }}
+                onClick={() => setTab('students')}
+                role="tab"
+                aria-selected={tab === 'students'}
+                aria-controls="students-panel"
+              >
+                <FaUserGraduate style={{ fontSize: '16px' }} /> 
+                My Students
+              </button>
+              <button 
+                style={{
+                  ...styles.tabButton,
+                  ...(tab === 'reports' ? styles.tabButtonActive : {}),
+                  ...(tab === 'reports' ? { '&::after': styles.tabButtonActiveAfter } : {})
+                }}
+                onClick={() => setTab('reports')}
+                role="tab"
+                aria-selected={tab === 'reports'}
+                aria-controls="reports-panel"
+              >
+                <FaFileAlt style={{ fontSize: '16px' }} /> 
+                Reports
+              </button>
+              <button 
+                style={{
+                  ...styles.tabButton,
+                  ...(tab === 'companies' ? styles.tabButtonActive : {}),
+                  ...(tab === 'companies' ? { '&::after': styles.tabButtonActiveAfter } : {})
+                }}
+                onClick={() => setTab('companies')}
+                role="tab"
+                aria-selected={tab === 'companies'}
+                aria-controls="companies-panel"
+              >
+                <FaBuilding style={{ fontSize: '16px' }} /> 
+                Companies
+              </button>
+              <button 
+                style={{
+                  ...styles.tabButton,
+                  ...(tab === 'statistics' ? styles.tabButtonActive : {}),
+                  ...(tab === 'statistics' ? { '&::after': styles.tabButtonActiveAfter } : {})
+                }}
+                onClick={() => setTab('statistics')}
+                role="tab"
+                aria-selected={tab === 'statistics'}
+                aria-controls="statistics-panel"
+              >
+                <FaChartBar style={{ fontSize: '16px' }} /> 
+                Statistics
+              </button>
             </div>
-            <div className="faculty-section">
-              {/* Students Tab */}
+
+            {/* Content Sections */}
+            <div style={styles.section}>
+              {/* ... existing tab content ... */}
               {tab === 'students' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <input className="explore-pill" placeholder="Search students" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-                    <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                      <option value=''>All Statuses</option>
-                      <option value='Active'>Active</option>
-                      <option value='Completed'>Completed</option>
+                  <div style={styles.searchSection}>
+                    <input
+                      type="text"
+                      placeholder="Search students..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      style={styles.searchInput}
+                    />
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      style={styles.filterSelect}
+                    >
+                      <option value="">All Status</option>
+                      <option value="Active">Active</option>
+                      <option value="Completed">Completed</option>
                     </select>
-                    <select className="explore-pill" value={majorFilter} onChange={e => setMajorFilter(e.target.value)}>
-                      <option value=''>All Majors</option>
-                      <option value='Media Engineering'>Media Engineering</option>
-                      <option value='Computer Science'>Computer Science</option>
+                    <select
+                      value={majorFilter}
+                      onChange={(e) => setMajorFilter(e.target.value)}
+                      style={styles.filterSelect}
+                    >
+                      <option value="">All Majors</option>
+                      <option value="Media Engineering">Media Engineering</option>
+                      <option value="Computer Science">Computer Science</option>
                     </select>
                   </div>
-                  <ul className="faculty-card-list">
-                    {filteredStudents.map(s => (
-                      <li key={s.id} className="faculty-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{s.name} <span className={`faculty-status-badge ${s.status}`}>{s.status}</span></div>
-                        <div><FaGraduationCap style={{ marginRight: 6 }} /> {s.major}, Semester {s.semester}</div>
-                        <div><FaBuilding style={{ marginRight: 6 }} /> {s.company}</div>
-                        <div><FaBriefcase style={{ marginRight: 6 }} /> {s.internship}</div>
-                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> {s.startDate} to {s.endDate}</div>
-                        <div className="actions">
-                          <button className="faculty-tab-btn" onClick={() => setShowStudentDetails(s)}>View Details</button>
+
+                  <div style={styles.listContainer}>
+                    {filteredStudents.length > 0 ? (
+                      filteredStudents.map(student => (
+                        <div
+                          key={student.id}
+                          style={styles.listItem}
+                          onClick={() => setShowStudentDetails(student)}
+                        >
+                          <div style={styles.listItemHeader}>
+                            <div style={styles.listItemContent}>
+                              <div style={styles.avatar}>
+                                <FaUserGraduate style={{ fontSize: '20px' }} />
+                              </div>
+                              <div style={styles.listItemInfo}>
+                                <div style={styles.listItemTitle}>{student.name}</div>
+                                <div style={styles.listItemSubtitle}>
+                                  {student.major} • Semester {student.semester}
+                                </div>
+                              </div>
+                            </div>
+                            <div style={{
+                              ...styles.statusBadge,
+                              ...(student.status === 'Active' ? styles.statusActive :
+                                   student.status === 'Completed' ? styles.statusCompleted :
+                                   styles.statusPending)
+                            }}>
+                              {student.status === 'Active' && <FaCheckCircle />}
+                              {student.status === 'Completed' && <FaClipboardCheck />}
+                              {student.status === 'Pending' && <FaClock />}
+                              {student.status}
+                            </div>
+                          </div>
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            gap: '16px',
+                            color: '#475569',
+                            padding: '16px',
+                            background: '#f8fafc',
+                            borderRadius: '12px'
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaBuilding style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>{student.company}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaCalendarAlt style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>{student.startDate} - {student.endDate}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaUserTie style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>{student.supervisor}</span>
+                            </div>
+                          </div>
                         </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {showStudentDetails && (
-                    <div className="faculty-modal-bg" onClick={() => setShowStudentDetails(null)}>
-                      <div className="faculty-modal" onClick={e => e.stopPropagation()}>
-                        <h3>Student Details</h3>
-                        <p><strong>Name:</strong> {showStudentDetails.name}</p>
-                        <p><strong>Major:</strong> {showStudentDetails.major}</p>
-                        <p><strong>Semester:</strong> {showStudentDetails.semester}</p>
-                        <p><strong>Status:</strong> {showStudentDetails.status}</p>
-                        <p><strong>Company:</strong> {showStudentDetails.company}</p>
-                        <p><strong>Internship:</strong> {showStudentDetails.internship}</p>
-                        <p><strong>Duration:</strong> {showStudentDetails.startDate} to {showStudentDetails.endDate}</p>
-                        <p><strong>Supervisor:</strong> {showStudentDetails.supervisor}</p>
-                        <button className="faculty-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowStudentDetails(null)}>Close</button>
+                      ))
+                    ) : (
+                      <div style={styles.emptyState}>
+                        <FaUserGraduate style={styles.emptyStateIcon} />
+                        <div style={styles.emptyStateText}>No students found</div>
+                        <div style={styles.emptyStateSubtext}>
+                          Try adjusting your search or filters to find what you're looking for.
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </>
               )}
-              {/* Reports Tab */}
               {tab === 'reports' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <input className="explore-pill" placeholder="Search reports" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-                    <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                      <option value=''>All Statuses</option>
-                      <option value='Pending'>Pending</option>
-                      <option value='Flagged'>Flagged</option>
-                      <option value='Rejected'>Rejected</option>
-                      <option value='Accepted'>Accepted</option>
+                  <div style={styles.searchSection}>
+                    <input
+                      type="text"
+                      placeholder="Search reports..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      style={styles.searchInput}
+                    />
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      style={styles.filterSelect}
+                    >
+                      <option value="">All Status</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Accepted">Accepted</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Flagged">Flagged</option>
                     </select>
-                    <select className="explore-pill" value={majorFilter} onChange={e => setMajorFilter(e.target.value)}>
-                      <option value=''>All Majors</option>
-                      <option value='Media Engineering'>Media Engineering</option>
-                      <option value='Computer Science'>Computer Science</option>
+                    <select
+                      value={majorFilter}
+                      onChange={(e) => setMajorFilter(e.target.value)}
+                      style={styles.filterSelect}
+                    >
+                      <option value="">All Majors</option>
+                      <option value="Media Engineering">Media Engineering</option>
+                      <option value="Computer Science">Computer Science</option>
                     </select>
                   </div>
-                  <ul className="faculty-card-list">
-                    {filteredReports.map(r => (
-                      <li key={r.id} className="faculty-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{r.title} <span className={`faculty-status-badge ${r.status}`}>{r.status}</span></div>
-                        <div><FaUserGraduate style={{ marginRight: 6 }} /> {r.student} ({r.major})</div>
-                        <div><FaBuilding style={{ marginRight: 6 }} /> {r.company}</div>
-                        <div><FaUserTie style={{ marginRight: 6 }} /> Supervisor: {r.supervisor}</div>
-                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> {r.startDate} to {r.endDate}</div>
-                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> {r.submissionDate ? `Submitted: ${r.submissionDate}` : 'Not submitted yet'}</div>
-                        <div><b>Details:</b> {r.details}</div>
-                        <div><b>Evaluation:</b> {r.evaluation}</div>
-                        {r.comment && (
+
+                  <div style={styles.listContainer}>
+                    {filteredReports.length > 0 ? (
+                      filteredReports.map(report => (
+                        <div
+                          key={report.id}
+                          style={styles.listItem}
+                        >
+                          <div style={styles.listItemHeader}>
+                            <div style={styles.listItemContent}>
+                              <div style={styles.avatar}>
+                                <FaFileAlt style={{ fontSize: '20px' }} />
+                              </div>
+                              <div style={styles.listItemInfo}>
+                                <div style={styles.listItemTitle}>{report.title}</div>
+                                <div style={styles.listItemSubtitle}>
+                                  {report.student} • {report.major}
+                                </div>
+                              </div>
+                            </div>
                           <div style={{ 
-                            marginTop: '12px', 
-                            padding: '12px', 
-                            background: r.status === 'Rejected' ? '#fee2e2' : '#fef3c7', 
-                            borderRadius: '8px',
-                            border: `1px solid ${r.status === 'Rejected' ? '#fecaca' : '#fde68a'}`
-                          }}>
-                            <strong style={{ color: r.status === 'Rejected' ? '#dc2626' : '#b45309' }}>
-                              {r.status === 'Rejected' ? 'Rejection Reason:' : 'Flag Reason:'}
-                            </strong>
-                            <p style={{ marginTop: '4px', color: r.status === 'Rejected' ? '#991b1b' : '#92400e' }}>
-                              {r.comment}
-                            </p>
+                              ...styles.statusBadge,
+                              ...(report.status === 'Accepted' ? styles.statusActive :
+                                   report.status === 'Pending' ? styles.statusPending :
+                                   report.status === 'Flagged' ? { background: '#fee2e2', color: '#dc2626' } :
+                                   { background: '#f1f5f9', color: '#64748b' })
+                            }}>
+                              {report.status === 'Accepted' && <FaCheckCircle />}
+                              {report.status === 'Pending' && <FaClock />}
+                              {report.status === 'Flagged' && <FaInfoCircle />}
+                              {report.status === 'Rejected' && <FaTimesCircle />}
+                              {report.status}
                           </div>
-                        )}
-                        <div className="actions">
-                          {r.status === 'Pending' && (
-                            <>
-                              <button className="faculty-tab-btn" style={{ background: '#059669', color: '#fff' }} onClick={() => handleApproveReport(r.id)}>Accept</button>
-                              <button className="faculty-tab-btn" style={{ background: '#fbbf24', color: '#fff' }} onClick={() => handleFlagReport(r.id)}>Flag</button>
-                              <button className="faculty-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleRejectReport(r.id)}>Reject</button>
-                            </>
-                          )}
-                          {r.status === 'Flagged' && (
-                            <>
-                              <button className="faculty-tab-btn" style={{ background: '#059669', color: '#fff' }} onClick={() => handleApproveReport(r.id)}>Accept</button>
-                              <button className="faculty-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleRejectReport(r.id)}>Reject</button>
-                            </>
-                          )}
-                          {(r.status === 'Accepted' || r.status === 'Rejected') && (
-                            <button className="faculty-tab-btn" style={{ background: '#6366f1', color: '#fff' }} onClick={() => {
-                              setReports(reports.map(report => 
-                                report.id === r.id ? { ...report, status: 'Pending', evaluation: 'Pending', comment: '' } : report
-                              ));
-                              setNotification('Report status reset to Pending');
-                            }}>Review Again</button>
-                          )}
-                          <button className="faculty-tab-btn" onClick={() => setShowReportDetails(r)}>View Details</button>
-                          <button className="faculty-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => handleDownloadReport(r)}>
-                            <FaDownload style={{ marginRight: 6 }} /> Download
-                          </button>
                         </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {showReportDetails && (
-                    <div className="faculty-modal-bg" onClick={() => setShowReportDetails(null)}>
-                      <div className="faculty-modal" onClick={e => e.stopPropagation()}>
-                        <h3>Report Details</h3>
-                        <p><strong>Title:</strong> {showReportDetails.title}</p>
-                        <p><strong>Student:</strong> {showReportDetails.student}</p>
-                        <p><strong>Major:</strong> {showReportDetails.major}</p>
-                        <p><strong>Company:</strong> {showReportDetails.company}</p>
-                        <p><strong>Company Supervisor:</strong> {showReportDetails.supervisor}</p>
-                        <p><strong>Internship Period:</strong> {showReportDetails.startDate} to {showReportDetails.endDate}</p>
-                        <p><strong>Status:</strong> {showReportDetails.status}</p>
-                        <p><strong>Submission Date:</strong> {showReportDetails.submissionDate || 'Not submitted yet'}</p>
-                        <p><strong>Details:</strong> {showReportDetails.details}</p>
-                        <p><strong>Evaluation:</strong> {showReportDetails.evaluation}</p>
-                        {showReportDetails.comment && (
-                          <p><strong>Comment:</strong> {showReportDetails.comment}</p>
-                        )}
-                        <div style={{ marginTop: 10, display: 'flex', gap: '10px' }}>
-                          {showReportDetails.status === 'Pending' && (
+
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            gap: '16px',
+                            color: '#475569',
+                            padding: '16px',
+                            background: '#f8fafc',
+                            borderRadius: '12px',
+                            marginBottom: '16px'
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaBuilding style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>{report.company}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaCalendarAlt style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>{report.submissionDate ? `Submitted: ${report.submissionDate}` : 'Not submitted yet'}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaUserTie style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>{report.supervisor}</span>
+                            </div>
+                          </div>
+
+                          <div style={{
+                            padding: '16px',
+                            background: '#f8fafc',
+                            borderRadius: '12px',
+                            marginBottom: '16px'
+                          }}>
+                            <div style={{
+                              fontSize: '14px',
+                              color: '#475569',
+                              lineHeight: '1.6'
+                            }}>
+                              <strong style={{ color: '#1e293b' }}>Details:</strong> {report.details}
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex',
+                            gap: '12px',
+                            flexWrap: 'wrap'
+                          }}>
+                            {report.status === 'Pending' && (
                             <>
-                              <button className="faculty-tab-btn" style={{ background: '#059669', color: '#fff' }} onClick={() => handleApproveReport(showReportDetails.id)}>Accept</button>
-                              <button className="faculty-tab-btn" style={{ background: '#fbbf24', color: '#fff' }} onClick={() => handleFlagReport(showReportDetails.id)}>Flag</button>
-                              <button className="faculty-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleRejectReport(showReportDetails.id)}>Reject</button>
+                                <button 
+                                  style={{ 
+                                    background: '#059669', 
+                                    color: '#fff',
+                                    padding: '10px 20px',
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s ease'
+                                  }} 
+                                  onClick={() => handleApproveReport(report.id)}
+                                >
+                                  <FaCheckCircle style={{ fontSize: '14px' }} />
+                                  Accept
+                                </button>
+                                <button 
+                                  style={{ 
+                                    background: '#dc2626', 
+                                    color: '#fff',
+                                    padding: '10px 20px',
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s ease'
+                                  }} 
+                                  onClick={() => handleRejectReport(report.id)}
+                                >
+                                  <FaTimesCircle style={{ fontSize: '14px' }} />
+                                  Reject
+                                </button>
+                                <button 
+                                  style={{ 
+                                    background: '#f59e0b', 
+                                    color: '#fff',
+                                    padding: '10px 20px',
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s ease'
+                                  }} 
+                                  onClick={() => handleFlagReport(report.id)}
+                                >
+                                  <FaInfoCircle style={{ fontSize: '14px' }} />
+                                  Flag
+                                </button>
                             </>
                           )}
-                          {showReportDetails.status === 'Flagged' && (
-                            <>
-                              <button className="faculty-tab-btn" style={{ background: '#059669', color: '#fff' }} onClick={() => handleApproveReport(showReportDetails.id)}>Accept</button>
-                              <button className="faculty-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleRejectReport(showReportDetails.id)}>Reject</button>
-                            </>
-                          )}
-                          {(showReportDetails.status === 'Accepted' || showReportDetails.status === 'Rejected') && (
-                            <button className="faculty-tab-btn" style={{ background: '#6366f1', color: '#fff' }} onClick={() => {
-                              setReports(reports.map(report => 
-                                report.id === showReportDetails.id ? { ...report, status: 'Pending', evaluation: 'Pending', comment: '' } : report
-                              ));
-                              setNotification('Report status reset to Pending');
-                              setShowReportDetails(null);
-                            }}>Review Again</button>
-                          )}
-                          <button className="faculty-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => handleDownloadReport(showReportDetails)}>
-                            <FaDownload style={{ marginRight: 6 }} /> Download
+                            <button 
+                              style={{ 
+                                background: '#2563eb', 
+                                color: '#fff',
+                                padding: '10px 20px',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                border: 'none',
+                                borderRadius: '8px',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s ease'
+                              }} 
+                              onClick={() => setShowReportDetails(report)}
+                            >
+                              <FaInfoCircle style={{ fontSize: '14px' }} />
+                              View Details
                           </button>
-                          <button className="faculty-tab-btn" onClick={() => setShowReportDetails(null)}>Close</button>
+                            <button 
+                              style={{ 
+                                background: '#2563eb', 
+                                color: '#fff',
+                                padding: '10px 20px',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                border: 'none',
+                                borderRadius: '8px',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s ease'
+                              }} 
+                              onClick={() => handleDownloadReport(report)}
+                            >
+                              <FaDownload style={{ fontSize: '14px' }} />
+                              Download
+                            </button>
                         </div>
                       </div>
-                    </div>
-                  )}
+                      ))
+                    ) : (
+                      <div style={styles.emptyState}>
+                        <FaFileAlt style={styles.emptyStateIcon} />
+                        <div style={styles.emptyStateText}>No reports found</div>
+                        <div style={styles.emptyStateSubtext}>
+                          Try adjusting your search or filters to find what you're looking for.
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
-              {/* Companies Tab */}
               {tab === 'companies' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <input className="explore-pill" placeholder="Search companies" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-                    <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                      <option value=''>All Statuses</option>
-                      <option value='Active'>Active</option>
-                      <option value='Inactive'>Inactive</option>
+                  <div style={styles.searchSection}>
+                    <input
+                      type="text"
+                      placeholder="Search companies..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      style={styles.searchInput}
+                    />
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      style={styles.filterSelect}
+                    >
+                      <option value="">All Status</option>
+                      <option value="Active">Active</option>
+                      <option value="Inactive">Inactive</option>
                     </select>
                   </div>
-                  <ul className="faculty-card-list">
-                    {filteredCompanies.map(c => (
-                      <li key={c.id} className="faculty-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{c.name} <span className={`faculty-status-badge ${c.status}`}>{c.status}</span></div>
-                        <div><FaBuilding style={{ marginRight: 6 }} /> {c.industry}</div>
-                        <div><FaUsers style={{ marginRight: 6 }} /> Total Interns: {c.totalInterns}</div>
-                        <div><FaUserGraduate style={{ marginRight: 6 }} /> Current Interns: {c.currentInterns}</div>
-                        <div><FaChartBar style={{ marginRight: 6 }} /> Rating: {c.rating}/5.0</div>
-                        <div className="actions">
-                          <button className="faculty-tab-btn" onClick={() => setShowCompanyDetails(c)}>View Details</button>
+
+                  <div style={styles.listContainer}>
+                    {filteredCompanies.length > 0 ? (
+                      filteredCompanies.map(company => (
+                        <div
+                          key={company.id}
+                          style={styles.listItem}
+                          onClick={() => setShowCompanyDetails(company)}
+                        >
+                          <div style={styles.listItemHeader}>
+                            <div style={styles.listItemContent}>
+                              <div style={styles.avatar}>
+                                <FaBuilding style={{ fontSize: '20px' }} />
+                              </div>
+                              <div style={styles.listItemInfo}>
+                                <div style={styles.listItemTitle}>{company.name}</div>
+                                <div style={styles.listItemSubtitle}>
+                                  {company.industry}
+                                </div>
+                              </div>
+                            </div>
+                            <div style={{
+                              ...styles.statusBadge,
+                              ...(company.status === 'Active' ? styles.statusActive :
+                                   { background: '#f1f5f9', color: '#64748b' })
+                            }}>
+                              {company.status === 'Active' && <FaCheckCircle />}
+                              {company.status}
+                            </div>
+                          </div>
+
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            gap: '16px',
+                            color: '#475569',
+                            padding: '16px',
+                            background: '#f8fafc',
+                            borderRadius: '12px'
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaUsers style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>Total Interns: {company.totalInterns}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaUserGraduate style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>Current Interns: {company.currentInterns}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
+                              <FaChartBar style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>Rating: {company.rating}/5.0</span>
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex',
+                            gap: '12px',
+                            marginTop: '16px'
+                          }}>
+                            <button 
+                              style={{
+                                background: '#2563eb', 
+                                color: '#fff',
+                                padding: '10px 20px',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                border: 'none',
+                                borderRadius: '8px',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s ease'
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setShowCompanyDetails(company);
+                              }}
+                            >
+                              <FaInfoCircle style={{ fontSize: '14px' }} />
+                              View Details
+                            </button>
+                          </div>
                         </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {showCompanyDetails && (
-                    <div className="faculty-modal-bg" onClick={() => setShowCompanyDetails(null)}>
-                      <div className="faculty-modal" onClick={e => e.stopPropagation()}>
-                        <h3>Company Details</h3>
-                        <p><strong>Name:</strong> {showCompanyDetails.name}</p>
-                        <p><strong>Industry:</strong> {showCompanyDetails.industry}</p>
-                        <p><strong>Status:</strong> {showCompanyDetails.status}</p>
-                        <p><strong>Total Interns:</strong> {showCompanyDetails.totalInterns}</p>
-                        <p><strong>Current Interns:</strong> {showCompanyDetails.currentInterns}</p>
-                        <p><strong>Rating:</strong> {showCompanyDetails.rating}/5.0</p>
-                        <button className="faculty-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowCompanyDetails(null)}>Close</button>
+                      ))
+                    ) : (
+                      <div style={styles.emptyState}>
+                        <FaBuilding style={styles.emptyStateIcon} />
+                        <div style={styles.emptyStateText}>No companies found</div>
+                        <div style={styles.emptyStateSubtext}>
+                          Try adjusting your search or filters to find what you're looking for.
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </>
               )}
-              {/* Statistics Tab */}
               {tab === 'statistics' && (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Advanced Real-Time Statistics</div>
-                  <div style={{ marginBottom: 18 }}>
-                    <b>Reports per Cycle:</b>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {reportsPerCycle.map(cycle => (
-                        <li key={cycle.cycle}>
-                          <b>{cycle.cycle}:</b> Accepted: {cycle.accepted}, Rejected: {cycle.rejected}, Flagged: {cycle.flagged}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div style={{ marginBottom: 18 }}><b>Average Review Time:</b> {averageReviewTime}</div>
-                  <div style={{ marginBottom: 18 }}>
-                    <b>Most Frequently Used Courses in Internships:</b>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {mostUsedCourses.map(c => (
-                        <li key={c.name}>{c.name} ({c.count} internships)</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div style={{ marginBottom: 18 }}>
-                    <b>Top Rated Companies (by student evaluations):</b>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {topRatedCompanies.map(c => (
-                        <li key={c.name}>{c.name} (Rating: {c.rating})</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div style={{ marginBottom: 18 }}>
-                    <b>Top Companies by Internship Count:</b>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {topCompaniesByInternships.map(c => (
-                        <li key={c.name}>{c.name} ({c.totalInterns} internships)</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div style={{ marginTop: 24 }}>
-                    <button className="faculty-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={handleDownloadStatisticsReport}>
-                      Download Statistics Report as TXT
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    marginBottom: '24px'
+                  }}>
+                    <button 
+                      style={{ 
+                        background: '#2563eb',
+                        color: '#fff',
+                        padding: '12px 24px',
+                        fontSize: '14px',
+                        fontWeight: '500',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}
+                      onClick={handleDownloadStatisticsReport}
+                    >
+                      <FaDownload style={{ fontSize: '16px' }} />
+                      Download Statistics Report
                     </button>
+                  </div>
+
+                  {/* Main Statistics Grid */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                    gap: '24px',
+                    marginBottom: '32px'
+                  }}>
+                    {/* Key Metrics */}
+                    <div style={{
+                      background: '#fff',
+                      padding: '24px',
+                      borderRadius: '16px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+                    }}>
+                      <h3 style={{
+                        fontSize: '18px',
+                        fontWeight: '600',
+                        color: '#1e293b',
+                        marginBottom: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}>
+                        <FaUserGraduate style={{ color: '#2563eb' }} />
+                        Student Statistics
+                      </h3>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Total Students</span>
+                          <span style={{ fontWeight: '600', color: '#1e293b' }}>{statistics.totalStudents}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Active Students</span>
+                          <span style={{ fontWeight: '600', color: '#059669' }}>{statistics.activeStudents}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Completed Internships</span>
+                          <span style={{ fontWeight: '600', color: '#2563eb' }}>{statistics.completedInternships}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{
+                      background: '#fff',
+                      padding: '24px',
+                      borderRadius: '16px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+                    }}>
+                      <h3 style={{
+                        fontSize: '18px',
+                        fontWeight: '600',
+                        color: '#1e293b',
+                        marginBottom: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}>
+                        <FaFileAlt style={{ color: '#2563eb' }} />
+                        Report Statistics
+                      </h3>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Pending Reports</span>
+                          <span style={{ fontWeight: '600', color: '#b45309' }}>{statistics.pendingReports}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Submitted Reports</span>
+                          <span style={{ fontWeight: '600', color: '#059669' }}>{statistics.submittedReports}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Average Rating</span>
+                          <span style={{ fontWeight: '600', color: '#1e293b' }}>{statistics.averageRating}/5.0</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{
+                      background: '#fff',
+                      padding: '24px',
+                      borderRadius: '16px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+                    }}>
+                      <h3 style={{
+                        fontSize: '18px',
+                        fontWeight: '600',
+                        color: '#1e293b',
+                        marginBottom: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}>
+                        <FaBuilding style={{ color: '#2563eb' }} />
+                        Company Statistics
+                      </h3>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Active Companies</span>
+                          <span style={{ fontWeight: '600', color: '#059669' }}>{statistics.activeCompanies}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Average Company Rating</span>
+                          <span style={{ fontWeight: '600', color: '#1e293b' }}>{statistics.averageRating}/5.0</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Advanced Statistics */}
+                  <div style={{
+                    background: '#fff',
+                    padding: '24px',
+                    borderRadius: '16px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+                  }}>
+                    <h3 style={{
+                      fontSize: '18px',
+                      fontWeight: '600',
+                      color: '#1e293b',
+                      marginBottom: '20px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}>
+                      <FaChartLine style={{ color: '#2563eb' }} />
+                      Advanced Statistics
+                    </h3>
+
+                    <div style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                      gap: '24px'
+                    }}>
+                      {/* Reports per Cycle */}
+                      <div>
+                        <h4 style={{
+                          fontSize: '16px',
+                          fontWeight: '600',
+                          color: '#1e293b',
+                          marginBottom: '16px'
+                        }}>
+                          Reports per Cycle
+                        </h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          {reportsPerCycle.map(cycle => (
+                            <div key={cycle.cycle} style={{
+                              background: '#f8fafc',
+                              padding: '12px',
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: '8px'
+                              }}>
+                                <span style={{ color: '#64748b', fontSize: '14px' }}>Cycle {cycle.cycle}</span>
+                              </div>
+                              <div style={{ display: 'flex', gap: '12px' }}>
+                                <div style={{
+                                  flex: 1,
+                                  background: '#dcfce7',
+                                  padding: '8px',
+                                  borderRadius: '6px',
+                                  textAlign: 'center'
+                                }}>
+                                  <div style={{ color: '#059669', fontWeight: '600' }}>{cycle.accepted}</div>
+                                  <div style={{ color: '#059669', fontSize: '12px' }}>Accepted</div>
+                                </div>
+                                <div style={{
+                                  flex: 1,
+                                  background: '#fee2e2',
+                                  padding: '8px',
+                                  borderRadius: '6px',
+                                  textAlign: 'center'
+                                }}>
+                                  <div style={{ color: '#dc2626', fontWeight: '600' }}>{cycle.rejected}</div>
+                                  <div style={{ color: '#dc2626', fontSize: '12px' }}>Rejected</div>
+                                </div>
+                                <div style={{
+                                  flex: 1,
+                                  background: '#fef3c7',
+                                  padding: '8px',
+                                  borderRadius: '6px',
+                                  textAlign: 'center'
+                                }}>
+                                  <div style={{ color: '#b45309', fontWeight: '600' }}>{cycle.flagged}</div>
+                                  <div style={{ color: '#b45309', fontSize: '12px' }}>Flagged</div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Most Used Courses */}
+                      <div>
+                        <h4 style={{
+                          fontSize: '16px',
+                          fontWeight: '600',
+                          color: '#1e293b',
+                          marginBottom: '16px'
+                        }}>
+                          Most Used Courses
+                        </h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          {mostUsedCourses.map(course => (
+                            <div key={course.name} style={{
+                              background: '#f8fafc',
+                              padding: '12px',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center'
+                            }}>
+                              <span style={{ color: '#64748b', fontSize: '14px' }}>{course.name}</span>
+                              <span style={{ 
+                                background: '#dbeafe',
+                                color: '#2563eb',
+                                padding: '4px 12px',
+                                borderRadius: '20px',
+                                fontSize: '14px',
+                                fontWeight: '600'
+                              }}>
+                                {course.count} internships
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Top Rated Companies */}
+                      <div>
+                        <h4 style={{
+                          fontSize: '16px',
+                          fontWeight: '600',
+                          color: '#1e293b',
+                          marginBottom: '16px'
+                        }}>
+                          Top Rated Companies
+                        </h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          {topRatedCompanies.map(company => (
+                            <div key={company.id} style={{
+                              background: '#f8fafc',
+                              padding: '12px',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center'
+                            }}>
+                              <span style={{ color: '#64748b', fontSize: '14px' }}>{company.name}</span>
+                              <span style={{ 
+                                background: '#dcfce7',
+                                color: '#059669',
+                                padding: '4px 12px',
+                                borderRadius: '20px',
+                                fontSize: '14px',
+                                fontWeight: '600'
+                              }}>
+                                {company.rating}/5.0
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </>
               )}
             </div>
           </section>
         </div>
-      </div>
-      {/* Toast for notifications */}
-      {notification && (
-        <div className="faculty-toast"><FaInfoCircle /> {notification}</div>
-      )}
 
-      {/* Add the comment modal */}
-      {showCommentModal && (
-        <div className="faculty-modal-bg" onClick={() => setShowCommentModal(false)}>
-          <div className="faculty-modal" onClick={e => e.stopPropagation()}>
-            <h3>{commentReport.action === 'reject' ? 'Reject' : 'Flag'} Report</h3>
-            <p style={{ color: '#dc2626', marginBottom: '10px' }}>
-              Please provide a clear reason for {commentReport.action === 'reject' ? 'rejecting' : 'flagging'} this report:
-            </p>
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder={`Enter your reason for ${commentReport.action === 'reject' ? 'rejecting' : 'flagging'} this report...`}
-              style={{
-                width: '100%',
-                minHeight: '120px',
-                padding: '12px',
-                marginTop: '10px',
-                marginBottom: '20px',
-                borderRadius: '8px',
-                border: '2px solid #e2e8f0',
-                fontSize: '15px',
-                lineHeight: '1.5'
-              }}
-            />
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button 
-                className="faculty-tab-btn" 
-                onClick={() => setShowCommentModal(false)}
-              >
-                Cancel
-              </button>
-              <button 
-                className="faculty-tab-btn" 
-                style={{ 
-                  background: commentReport.action === 'reject' ? '#dc2626' : '#fbbf24',
-                  color: '#fff',
-                  opacity: !comment.trim() ? '0.5' : '1',
-                  cursor: !comment.trim() ? 'not-allowed' : 'pointer'
-                }}
-                onClick={handleCommentSubmit}
-                disabled={!comment.trim()}
-              >
-                Submit {commentReport.action === 'reject' ? 'Rejection' : 'Flag'}
-              </button>
-            </div>
+        {/* Notification */}
+        {notification && (
+          <div style={styles.toast}>
+            <FaInfoCircle style={{ fontSize: '16px' }} />
+            {notification}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }

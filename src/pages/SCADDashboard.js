@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaBuilding, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaIndustry, FaUsers, FaEnvelope, FaDownload, FaInfoCircle, FaMoneyBillWave } from 'react-icons/fa';
+import { FaBuilding, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaIndustry, FaUsers, FaEnvelope, FaDownload, FaInfoCircle, FaMoneyBillWave, FaSearch, FaClock } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import jsPDF from 'jspdf';
 
@@ -563,6 +563,8 @@ function SCADDashboard() {
           .scad-split-left, .scad-split-right { min-width: 0 !important; width: 100% !important; max-width: 100vw !important; min-height: unset !important; height: auto !important; justify-content: flex-start !important; padding: 32px 0 !important; }
           .scad-split-left { align-items: center !important; padding-bottom: 0 !important; }
           .scad-card { margin-top: 0 !important; }
+          .scad-tabs { flex-wrap: nowrap !important; overflow-x: auto; }
+          .scad-tab-btn { min-width: 120px; }
         }
         .scad-split-left, .scad-split-right { animation: fadeInSplit 1.2s cubic-bezier(.39,.575,.56,1.000) 1; }
         @keyframes fadeInSplit { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
@@ -576,6 +578,11 @@ function SCADDashboard() {
           justify-content: center;
           width: 100%;
           padding: 0 10px;
+          border-bottom: 2.5px solid #e0e7ff;
+          background: #f8fafc;
+          position: sticky;
+          top: 0;
+          z-index: 10;
         }
         .scad-tab-btn { 
           background: #f1f5f9; 
@@ -586,10 +593,31 @@ function SCADDashboard() {
           font-weight: 700; 
           font-size: 15px; 
           cursor: pointer; 
-          transition: background 0.2s, color 0.2s;
+          transition: background 0.2s, color 0.2s, box-shadow 0.2s;
           white-space: nowrap;
+          outline: none;
+          position: relative;
         }
-        .scad-tab-btn.active, .scad-tab-btn:focus { background: #2563eb; color: #fff; outline: none; }
+        .scad-tab-btn.active, .scad-tab-btn:focus {
+          background: #2563eb; color: #fff; outline: none;
+          box-shadow: 0 2px 8px #2563eb22;
+        }
+        .scad-tab-btn.active::after {
+          content: '';
+          display: block;
+          position: absolute;
+          left: 50%;
+          bottom: -8px;
+          transform: translateX(-50%);
+          width: 60%;
+          height: 4px;
+          background: #2563eb;
+          border-radius: 2px;
+        }
+        .scad-tab-btn:hover:not(.active) {
+          background: #e0e7ff;
+          color: #1e293b;
+        }
         .scad-section { width: 100%; min-height: 320px; }
         .scad-card-list { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
         .scad-card-item { background: #f9fafb; border-radius: 16px; box-shadow: 0 2px 16px #c7d2fe22; padding: 22px 28px; border: 1.5px solid #e0e7ff; display: flex; flex-direction: column; gap: 8px; }
@@ -602,6 +630,42 @@ function SCADDashboard() {
         .scad-modal-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.18); z-index: 9999; display: flex; align-items: center; justify-content: center; }
         .scad-modal { background: #fff; border-radius: 16px; padding: 2rem 2.5rem; min-width: 320px; box-shadow: 0 8px 32px #0005; font-size: 17px; font-weight: 500; outline: 3px solid #2563eb; color: #1e293b; }
         .scad-toast { position: fixed; top: 32px; right: 32px; background: #bbf7d0; color: #059669; border-radius: 8px; padding: 14px 28px; font-weight: 700; font-size: 16px; box-shadow: 0 2px 8px #05966922; z-index: 9999; display: flex; align-items: center; gap: 10px; }
+        .scad-toast[role="alert"] { outline: 2px solid #059669; }
+        .scad-card input, .scad-card select, .scad-card textarea {
+          font-size: 15px;
+          border-radius: 8px;
+          border: 1.5px solid #e0e8f0;
+          padding: 10px 12px;
+          margin-top: 4px;
+          margin-bottom: 4px;
+          width: 100%;
+          background: #f8fafc;
+          color: #1e293b;
+        }
+        .scad-card input:disabled, .scad-card select:disabled, .scad-card textarea:disabled {
+          background: #e5e7eb;
+          color: #64748b;
+        }
+        .scad-card label {
+          font-weight: 600;
+          color: #1e293b;
+          font-size: 15px;
+          margin-bottom: 2px;
+        }
+        .scad-card h2, .scad-card h3, .scad-card h4 {
+          font-family: inherit;
+          font-weight: 700;
+          color: #1e293b;
+          margin-top: 0;
+        }
+        .scad-card h2 { font-size: 24px; }
+        .scad-card h3 { font-size: 20px; }
+        .scad-card h4 { font-size: 16px; }
+        .scad-card p, .scad-card span, .scad-card b, .scad-card strong {
+          font-size: 15px;
+          color: #475569;
+        }
+        .scad-tab-btn:active { transform: scale(0.97); }
       `}</style>
       <div className="scad-split-root" style={{ minHeight: '100vh', width: '100vw', display: 'flex', flexDirection: 'row', background: 'linear-gradient(120deg, #1e3a8a 0%, #2563eb 50%, #7c3aed 100%)', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
         {/* Left Side: Branding & Info */}
@@ -637,38 +701,404 @@ function SCADDashboard() {
               {/* Companies Tab */}
               {tab === 'companies' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <input className="explore-pill" placeholder="Search by name" value={companySearch} onChange={e => setCompanySearch(e.target.value)} />
-                    <select className="explore-pill" value={companyIndustry} onChange={e => setCompanyIndustry(e.target.value)}>
-                      <option value=''>All Industries</option>
-                      <option value='Software'>Software</option>
-                      <option value='Telecom'>Telecom</option>
-                      <option value='Engineering'>Engineering</option>
+                  {/* Polished Unified Search & Filter Bar */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginBottom: 32,
+                      maxWidth: 500,
+                      width: '100%',
+                      background: '#fff',
+                      borderRadius: 8,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      border: '1px solid #e2e8f0',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    <div style={{ position: 'relative', flex: 1 }}>
+                      <FaSearch
+                        style={{
+                          position: 'absolute',
+                          left: 14,
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          color: '#94a3b8',
+                          fontSize: 18,
+                          pointerEvents: 'none'
+                        }}
+                      />
+                      <input
+                        aria-label="Search companies"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px 10px 38px',
+                          border: 'none',
+                          outline: 'none',
+                          fontSize: 15,
+                          background: 'transparent',
+                          borderRadius: '8px 0 0 8px',
+                          height: 44
+                        }}
+                        placeholder="Search companies..."
+                        value={companySearch}
+                        onChange={e => setCompanySearch(e.target.value)}
+                      />
+                    </div>
+                    <select
+                      aria-label="Filter by industry"
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        borderRadius: '0 8px 8px 0',
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
+                      value={companyIndustry}
+                      onChange={e => setCompanyIndustry(e.target.value)}
+                    >
+                      <option value="">All Industries</option>
+                      <option value="Software">Software</option>
+                      <option value="Telecom">Telecom</option>
+                      <option value="Engineering">Engineering</option>
                     </select>
                   </div>
-                  <ul className="scad-card-list">
+
+                  {/* Companies List */}
+                  {filteredCompanies.length > 0 ? (
+                    <div style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                      gap: 20
+                    }}>
                     {filteredCompanies.map(c => (
-                      <li key={c.id} className="scad-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 8 }}>{c.logo} {c.name} <span className={`scad-status-badge ${c.status}`}>{c.status}</span></div>
-                        <div><FaIndustry style={{ marginRight: 6 }} /> {c.industry} &nbsp; <FaUsers style={{ marginLeft: 12, marginRight: 6 }} /> {c.size}</div>
-                        <div className="actions">
-                          <button className="scad-tab-btn" style={{ background: '#059669', color: '#fff' }} onClick={() => handleCompanyDecision(c.id, 'Approved')}>Approve</button>
-                          <button className="scad-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleCompanyDecision(c.id, 'Rejected')}>Reject</button>
-                          <button className="scad-tab-btn" onClick={() => setShowCompanyDetails(c)}>View Details</button>
+                        <div 
+                          key={c.id} 
+                          className="scad-card-item"
+                          style={{
+                            background: '#fff',
+                            borderRadius: 12,
+                            padding: 20,
+                            border: '1px solid #e2e8f0',
+                            transition: 'all 0.2s ease',
+                            cursor: 'pointer',
+                            ':hover': {
+                              transform: 'translateY(-2px)',
+                              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                            }
+                          }}
+                          onClick={() => setShowCompanyDetails(c)}
+                        >
+                          <div style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            gap: 12,
+                            marginBottom: 16
+                          }}>
+                            <div style={{
+                              fontSize: 24,
+                              background: '#f1f5f9',
+                              padding: '12px',
+                              borderRadius: 8,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 48,
+                              height: 48
+                            }}>
+                              {c.logo}
                         </div>
-                      </li>
-                    ))}
-                  </ul>
+                            <div>
+                              <h3 style={{ 
+                                fontWeight: 600, 
+                                fontSize: 18, 
+                                color: '#1e293b',
+                                margin: 0,
+                                marginBottom: 4
+                              }}>
+                                {c.name}
+                              </h3>
+                              <span className={`scad-status-badge ${c.status}`} style={{
+                                fontSize: 12,
+                                padding: '4px 8px',
+                                borderRadius: 4
+                              }}>
+                                {c.status}
+                              </span>
+                            </div>
+                          </div>
+                          
+                          <div style={{ 
+                            display: 'flex', 
+                            flexDirection: 'column',
+                            gap: 8,
+                            marginBottom: 16
+                          }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center',
+                              color: '#475569',
+                              fontSize: 14
+                            }}>
+                              <FaIndustry style={{ marginRight: 8, color: '#64748b' }} />
+                              {c.industry}
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center',
+                              color: '#475569',
+                              fontSize: 14
+                            }}>
+                              <FaUsers style={{ marginRight: 8, color: '#64748b' }} />
+                              {c.size}
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex', 
+                            gap: 8,
+                            borderTop: '1px solid #e2e8f0',
+                            paddingTop: 16
+                          }}>
+                            <button 
+                              className="scad-tab-btn" 
+                              style={{ 
+                                background: '#059669', 
+                                color: '#fff',
+                                flex: 1,
+                                padding: '8px 16px',
+                                fontSize: 14,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6
+                              }} 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCompanyDecision(c.id, 'Approved');
+                              }}
+                            >
+                              <FaCheckCircle /> Approve
+                            </button>
+                            <button 
+                              className="scad-tab-btn" 
+                              style={{ 
+                                background: '#dc2626', 
+                                color: '#fff',
+                                flex: 1,
+                                padding: '8px 16px',
+                                fontSize: 14,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6
+                              }} 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCompanyDecision(c.id, 'Rejected');
+                              }}
+                            >
+                              <FaTimesCircle /> Reject
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div style={{
+                      textAlign: 'center',
+                      padding: '48px 24px',
+                      background: '#f8fafc',
+                      borderRadius: 12,
+                      border: '1px dashed #e2e8f0'
+                    }}>
+                      <FaBuilding style={{
+                        fontSize: 48,
+                        color: '#94a3b8',
+                        marginBottom: 16
+                      }} />
+                      <h3 style={{
+                        fontSize: 18,
+                        fontWeight: 600,
+                        color: '#1e293b',
+                        marginBottom: 8
+                      }}>
+                        No companies found
+                      </h3>
+                      <p style={{
+                        color: '#64748b',
+                        fontSize: 14,
+                        maxWidth: 400,
+                        margin: '0 auto'
+                      }}>
+                        Try adjusting your search or filters to find what you're looking for.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Company Details Modal */}
                   {showCompanyDetails && (
-                    <div className="scad-modal-bg" onClick={() => setShowCompanyDetails(null)}>
-                      <div className="scad-modal" onClick={e => e.stopPropagation()}>
-                        <h4>Company Details</h4>
-                        <p><strong>Name:</strong> {showCompanyDetails.name}</p>
-                        <p><strong>Industry:</strong> {showCompanyDetails.industry}</p>
-                        <p><strong>Size:</strong> {showCompanyDetails.size}</p>
-                        <p><strong>Status:</strong> {showCompanyDetails.status}</p>
-                        <p><strong>Logo:</strong> {showCompanyDetails.logo}</p>
-                        <button className="scad-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowCompanyDetails(null)}>Close</button>
+                    <div 
+                      className="scad-modal-bg" 
+                      onClick={() => setShowCompanyDetails(null)}
+                      style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        background: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 1000
+                      }}
+                    >
+                      <div 
+                        className="scad-modal" 
+                        onClick={e => e.stopPropagation()}
+                        style={{
+                          background: '#fff',
+                          borderRadius: 16,
+                          padding: 24,
+                          maxWidth: 600,
+                          width: '90%',
+                          maxHeight: '90vh',
+                          overflowY: 'auto'
+                        }}
+                      >
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 16,
+                          marginBottom: 24
+                        }}>
+                          <div style={{
+                            fontSize: 32,
+                            background: '#f1f5f9',
+                            padding: '16px',
+                            borderRadius: 12,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 64,
+                            height: 64
+                          }}>
+                            {showCompanyDetails.logo}
+                          </div>
+                          <div>
+                            <h3 style={{
+                              fontSize: 24,
+                              fontWeight: 700,
+                              color: '#1e293b',
+                              margin: 0,
+                              marginBottom: 4
+                            }}>
+                              {showCompanyDetails.name}
+                            </h3>
+                            <span className={`scad-status-badge ${showCompanyDetails.status}`} style={{
+                              fontSize: 14,
+                              padding: '4px 12px',
+                              borderRadius: 6
+                            }}>
+                              {showCompanyDetails.status}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(2, 1fr)',
+                          gap: 16,
+                          marginBottom: 24
+                        }}>
+                          <div style={{
+                            background: '#f8fafc',
+                            padding: 16,
+                            borderRadius: 8
+                          }}>
+                            <h4 style={{
+                              fontSize: 14,
+                              fontWeight: 600,
+                              color: '#64748b',
+                              margin: 0,
+                              marginBottom: 8
+                            }}>
+                              Industry
+                            </h4>
+                            <p style={{
+                              fontSize: 16,
+                              color: '#1e293b',
+                              margin: 0
+                            }}>
+                              {showCompanyDetails.industry}
+                            </p>
+                          </div>
+                          <div style={{
+                            background: '#f8fafc',
+                            padding: 16,
+                            borderRadius: 8
+                          }}>
+                            <h4 style={{
+                              fontSize: 14,
+                              fontWeight: 600,
+                              color: '#64748b',
+                              margin: 0,
+                              marginBottom: 8
+                            }}>
+                              Company Size
+                            </h4>
+                            <p style={{
+                              fontSize: 16,
+                              color: '#1e293b',
+                              margin: 0
+                            }}>
+                              {showCompanyDetails.size}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div style={{
+                          display: 'flex',
+                          gap: 12,
+                          justifyContent: 'flex-end'
+                        }}>
+                          <button 
+                            className="scad-tab-btn"
+                            style={{
+                              padding: '10px 20px',
+                              fontSize: 14,
+                              background: '#f1f5f9',
+                              color: '#1e293b'
+                            }}
+                            onClick={() => setShowCompanyDetails(null)}
+                          >
+                            Close
+                          </button>
+                          <button 
+                            className="scad-tab-btn"
+                            style={{
+                              padding: '10px 20px',
+                              fontSize: 14,
+                              background: '#059669',
+                              color: '#fff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6
+                            }}
+                            onClick={() => {
+                              handleCompanyDecision(showCompanyDetails.id, 'Approved');
+                              setShowCompanyDetails(null);
+                            }}
+                          >
+                            <FaCheckCircle /> Approve Company
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -677,32 +1107,160 @@ function SCADDashboard() {
               {/* Students Tab */}
               {tab === 'students' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <input className="explore-pill" placeholder="Search by name" value={studentSearch} onChange={e => setStudentSearch(e.target.value)} />
-                    <select className="explore-pill" value={studentMajor} onChange={e => setStudentMajor(e.target.value)}>
-                      <option value=''>All Majors</option>
-                      <option value='Media Engineering'>Media Engineering</option>
-                      <option value='Computer Science'>Computer Science</option>
+                  {/* Unified Search/Filter Bar */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginBottom: 32,
+                      maxWidth: 700,
+                      width: '100%',
+                      background: '#fff',
+                      borderRadius: 8,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      border: '1px solid #e2e8f0',
+                      overflow: 'hidden',
+                      gap: 0
+                    }}
+                  >
+                    <div style={{ position: 'relative', flex: 1 }}>
+                      <FaSearch style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: 18, pointerEvents: 'none' }} />
+                      <input
+                        aria-label="Search students"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px 10px 38px',
+                          border: 'none',
+                          outline: 'none',
+                          fontSize: 15,
+                          background: 'transparent',
+                          borderRadius: '8px 0 0 8px',
+                          height: 44
+                        }}
+                        placeholder="Search by name..."
+                        value={studentSearch}
+                        onChange={e => setStudentSearch(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') {/* trigger filter */} }}
+                      />
+                    </div>
+                    <select
+                      aria-label="Filter by major"
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        borderRadius: 0,
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
+                      value={studentMajor}
+                      onChange={e => setStudentMajor(e.target.value)}
+                    >
+                      <option value="">All Majors</option>
+                      <option value="Media Engineering">Media Engineering</option>
+                      <option value="Computer Science">Computer Science</option>
                     </select>
-                    <select className="explore-pill" value={studentStatus} onChange={e => setStudentStatus(e.target.value)}>
-                      <option value=''>All Statuses</option>
-                      <option value='Active'>Active</option>
-                      <option value='Graduated'>Graduated</option>
-                      <option value='Completed Internship'>Completed Internship</option>
+                    <select
+                      aria-label="Filter by status"
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        borderRadius: '0 8px 8px 0',
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
+                      value={studentStatus}
+                      onChange={e => setStudentStatus(e.target.value)}
+                    >
+                      <option value="">All Statuses</option>
+                      <option value="Active">Active</option>
+                      <option value="Graduated">Graduated</option>
+                      <option value="Completed Internship">Completed Internship</option>
                     </select>
                   </div>
-                  <ul className="scad-card-list">
-                    {filteredStudents.filter(s => studentStatus === '' || s.status === studentStatus).map(s => (
-                      <li key={s.id} className="scad-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{s.name} <span className="scad-status-badge" style={{ background: '#f1f5f9', color: '#2563eb' }}>{s.status}</span></div>
-                        <div><FaUserGraduate style={{ marginRight: 6 }} /> {s.major}, Semester {s.semester}</div>
-                        <div><FaEnvelope style={{ marginRight: 6 }} /> {s.email}</div>
-                        <div className="actions">
-                          <button className="scad-tab-btn" onClick={() => handleViewStudent(s)}>View Profile</button>
+
+                  {/* Student Card List (Grid) */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                    gap: 20
+                  }}>
+                    {filteredStudents.filter(s => studentStatus === '' || s.status === studentStatus).length === 0 ? (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '48px 24px',
+                        background: '#f8fafc',
+                        borderRadius: 12,
+                        border: '1px dashed #e2e8f0',
+                        gridColumn: '1/-1'
+                      }}>
+                        <FaUserGraduate style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
+                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No students found</h3>
+                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
+                          Try adjusting your search or filters to find what you're looking for.
+                        </p>
                         </div>
-                      </li>
-                    ))}
-                  </ul>
+                    ) : (
+                      filteredStudents.filter(s => studentStatus === '' || s.status === studentStatus).map(s => (
+                        <div key={s.id} style={{
+                          background: '#fff',
+                          borderRadius: 12,
+                          padding: 20,
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 2px 8px #2563eb11',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 12
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <FaUserGraduate style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
+                            <div>
+                              <h3 style={{ fontWeight: 700, fontSize: 18, color: '#1e293b', margin: 0 }}>{s.name}</h3>
+                              <span className={`scad-status-badge ${s.status}`} style={{
+                                fontSize: 12,
+                                padding: '4px 8px',
+                                borderRadius: 4,
+                                marginLeft: 8
+                              }}>{s.status}</span>
+                            </div>
+                          </div>
+                          <div style={{ color: '#475569', fontSize: 15 }}>
+                            <FaUserGraduate style={{ marginRight: 6, color: '#64748b' }} /> {s.major}, Semester {s.semester}
+                          </div>
+                          <div style={{ color: '#475569', fontSize: 15 }}>
+                            <FaEnvelope style={{ marginRight: 6, color: '#64748b' }} /> {s.email}
+                          </div>
+                          <button
+                            className="scad-tab-btn"
+                            style={{
+                              background: '#2563eb',
+                              color: '#fff',
+                              padding: '10px 20px',
+                              borderRadius: 8,
+                              fontWeight: 600,
+                              fontSize: 15,
+                              marginTop: 8,
+                              cursor: 'pointer'
+                            }}
+                            onClick={() => handleViewStudent(s)}
+                          >
+                            View Profile
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Student Profile Modal */}
                   {selectedStudent && (
                     <div className="scad-modal-bg" onClick={() => setSelectedStudent(null)}>
                       <div className="scad-modal" onClick={e => e.stopPropagation()}>
@@ -721,29 +1279,130 @@ function SCADDashboard() {
               {/* Reports Tab */}
               {tab === 'reports' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <select className="explore-pill" value={reportStatus} onChange={e => setReportStatus(e.target.value)}>
-                      <option value=''>All Statuses</option>
-                      <option value='Pending'>Pending</option>
-                      <option value='Accepted'>Accepted</option>
-                      <option value='Rejected'>Rejected</option>
-                      <option value='Flagged'>Flagged</option>
+                  {/* Unified Search/Filter Bar */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginBottom: 32,
+                      maxWidth: 700,
+                      width: '100%',
+                      background: '#fff',
+                      borderRadius: 8,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      border: '1px solid #e2e8f0',
+                      overflow: 'hidden',
+                      gap: 0
+                    }}
+                  >
+                    <select
+                      aria-label="Filter by status"
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderRadius: '8px 0 0 8px',
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
+                      value={reportStatus}
+                      onChange={e => setReportStatus(e.target.value)}
+                    >
+                      <option value="">All Statuses</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Accepted">Accepted</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Flagged">Flagged</option>
                     </select>
-                    <select className="explore-pill" value={reportMajor} onChange={e => setReportMajor(e.target.value)}>
-                      <option value=''>All Majors</option>
-                      <option value='Media Engineering'>Media Engineering</option>
-                      <option value='Computer Science'>Computer Science</option>
+                    <select
+                      aria-label="Filter by major"
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        borderRadius: '0 8px 8px 0',
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
+                      value={reportMajor}
+                      onChange={e => setReportMajor(e.target.value)}
+                    >
+                      <option value="">All Majors</option>
+                      <option value="Media Engineering">Media Engineering</option>
+                      <option value="Computer Science">Computer Science</option>
                     </select>
                   </div>
-                  <ul className="scad-card-list">
-                    {filteredReports.map(r => (
-                      <li key={r.id} className="scad-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{r.title} <span className={`scad-status-badge ${r.status}`}>{r.status}</span></div>
-                        <div><FaUserGraduate style={{ marginRight: 6 }} /> {r.student} ({r.major})</div>
-                        <div><b>Details:</b> {r.details}</div>
+
+                  {/* Reports Grid */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                    gap: 20
+                  }}>
+                    {filteredReports.length === 0 ? (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '48px 24px',
+                        background: '#f8fafc',
+                        borderRadius: 12,
+                        border: '1px dashed #e2e8f0',
+                        gridColumn: '1/-1'
+                      }}>
+                        <FaFileAlt style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
+                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No reports found</h3>
+                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
+                          Try adjusting your filters to find what you're looking for.
+                        </p>
+                      </div>
+                    ) : (
+                      filteredReports.map(r => (
+                        <div key={r.id} style={{
+                          background: '#fff',
+                          borderRadius: 12,
+                          padding: 20,
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 2px 8px #2563eb11',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 12
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <FaFileAlt style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
+                            <div>
+                              <h3 style={{ fontWeight: 700, fontSize: 18, color: '#1e293b', margin: 0 }}>{r.title}</h3>
+                              <span className={`scad-status-badge ${r.status}`} style={{
+                                fontSize: 12,
+                                padding: '4px 8px',
+                                borderRadius: 4,
+                                marginLeft: 8
+                              }}>{r.status}</span>
+                            </div>
+                          </div>
+                          <div style={{ color: '#475569', fontSize: 15 }}>
+                            <FaUserGraduate style={{ marginRight: 6, color: '#64748b' }} /> {r.student} ({r.major})
+                          </div>
+                          <div style={{ color: '#475569', fontSize: 15 }}>
+                            <FaBuilding style={{ marginRight: 6, color: '#64748b' }} /> {r.companyName}
+                          </div>
+                          <div style={{ color: '#475569', fontSize: 15 }}>
+                            <FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {r.startDate} - {r.endDate}
+                          </div>
+                          <p style={{ color: '#475569', fontSize: 14, margin: '8px 0' }}>{r.details}</p>
+                          
                         {(r.status === 'Flagged' || r.status === 'Rejected') && (
-                          <div style={{ marginTop: '10px', padding: '15px', background: '#f1f5f9', borderRadius: '8px' }}>
-                            <div style={{ marginBottom: '10px' }}>
+                            <div style={{ 
+                              background: '#f8fafc', 
+                              padding: 16, 
+                              borderRadius: 8,
+                              border: '1px solid #e2e8f0'
+                            }}>
                               <textarea
                                 value={r.clarification || ''}
                                 onChange={(e) => {
@@ -757,66 +1416,152 @@ function SCADDashboard() {
                                 style={{
                                   width: '100%',
                                   minHeight: '80px',
-                                  padding: '10px',
+                                  padding: '12px',
                                   borderRadius: '6px',
                                   border: '1px solid #e2e8f0',
                                   fontSize: '14px',
-                                  marginBottom: '10px'
+                                  marginBottom: '12px',
+                                  resize: 'vertical'
                                 }}
                               />
-                              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                                 <button 
                                   className="scad-tab-btn" 
-                                  style={{ background: '#2563eb', color: '#fff' }}
+                                style={{ 
+                                  background: '#2563eb', 
+                                  color: '#fff',
+                                  width: '100%',
+                                  padding: '10px',
+                                  fontSize: 14,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  gap: 6
+                                }}
                                   onClick={() => handleClarification(r.id)}
                                 >
-                                  Submit Clarification
+                                <FaFileAlt /> Submit Clarification
                                 </button>
                               </div>
+                          )}
+                          
+                          <button
+                            className="scad-tab-btn"
+                            style={{
+                              background: '#2563eb',
+                              color: '#fff',
+                              padding: '10px 20px',
+                              borderRadius: 8,
+                              fontWeight: 600,
+                              fontSize: 15,
+                              marginTop: 8,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: 6
+                            }}
+                            onClick={() => setSelectedReport(r)}
+                          >
+                            <FaInfoCircle /> View Details
+                          </button>
                             </div>
-                          </div>
+                      ))
                         )}
-                        <div className="actions">
-                          <button className="scad-tab-btn" onClick={() => setSelectedReport(r)}>View Details</button>
                         </div>
-                      </li>
-                    ))}
-                  </ul>
+
+                  {/* Report Details Modal */}
                   {selectedReport && (
                     <div className="scad-modal-bg" onClick={() => setSelectedReport(null)}>
                       <div className="scad-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
-                        <h3>Report Details</h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+                          <FaFileAlt style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
                           <div>
-                            <p><strong>Student:</strong> {selectedReport.student}</p>
-                            <p><strong>Major:</strong> {selectedReport.major}</p>
-                            <p><strong>Title:</strong> {selectedReport.title}</p>
-                            <p><strong>Status:</strong> {selectedReport.status}</p>
-                            <p><strong>Details:</strong> {selectedReport.details}</p>
-                            {selectedReport.companyName && (
-                              <>
-                                <p><strong>Company:</strong> {selectedReport.companyName}</p>
-                                <p><strong>Supervisor:</strong> {selectedReport.supervisor}</p>
-                                <p><strong>Start Date:</strong> {selectedReport.startDate}</p>
-                                <p><strong>End Date:</strong> {selectedReport.endDate}</p>
-                              </>
-                            )}
+                            <h3 style={{ fontSize: 24, fontWeight: 700, color: '#1e293b', margin: 0 }}>{selectedReport.title}</h3>
+                            <span className={`scad-status-badge ${selectedReport.status}`} style={{
+                              fontSize: 14,
+                              padding: '4px 12px',
+                              borderRadius: 6,
+                              marginTop: 8,
+                              display: 'inline-block'
+                            }}>{selectedReport.status}</span>
                           </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '24px' }}>
+                          <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12 }}>
+                            <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Report Information</h4>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Student</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.student}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Major</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.major}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Company</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.companyName}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Supervisor</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.supervisor}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Duration</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.startDate} to {selectedReport.endDate}</p>
+                              </div>
+                            </div>
+                          </div>
+
                           {selectedReport.evaluationDetails && (
-                            <div style={{ background: '#f8fafc', padding: '20px', borderRadius: '8px' }}>
-                              <h4 style={{ color: '#2563eb', marginBottom: '15px' }}>Evaluation Details</h4>
-                              <p><strong>Technical Skills:</strong> {selectedReport.evaluationDetails.technicalSkills}</p>
-                              <p><strong>Communication Skills:</strong> {selectedReport.evaluationDetails.communicationSkills}</p>
-                              <p><strong>Problem Solving:</strong> {selectedReport.evaluationDetails.problemSolving}</p>
-                              <p><strong>Teamwork:</strong> {selectedReport.evaluationDetails.teamwork}</p>
-                              <p><strong>Attendance:</strong> {selectedReport.evaluationDetails.attendance}</p>
-                              <p><strong>Overall Rating:</strong> {selectedReport.evaluationDetails.overallRating}</p>
-                              <p><strong>Recommendations:</strong> {selectedReport.evaluationDetails.recommendations}</p>
-                              <p><strong>Project Details:</strong> {selectedReport.evaluationDetails.projectDetails}</p>
+                            <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12 }}>
+                              <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Evaluation Details</h4>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Technical Skills</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.evaluationDetails.technicalSkills}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Communication Skills</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.evaluationDetails.communicationSkills}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Problem Solving</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.evaluationDetails.problemSolving}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Teamwork</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.evaluationDetails.teamwork}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Overall Rating</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedReport.evaluationDetails.overallRating}</p>
+                                </div>
+                              </div>
                             </div>
                           )}
                         </div>
-                        <button className="scad-tab-btn" style={{ marginTop: 10 }} onClick={() => setSelectedReport(null)}>Close</button>
+
+                        <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12, marginBottom: 24 }}>
+                          <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Report Details</h4>
+                          <p style={{ color: '#1e293b', lineHeight: 1.6 }}>{selectedReport.details}</p>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+                          <button 
+                            className="scad-tab-btn"
+                            style={{
+                              padding: '10px 20px',
+                              fontSize: 14,
+                              background: '#f1f5f9',
+                              color: '#1e293b'
+                            }}
+                            onClick={() => setSelectedReport(null)}
+                          >
+                            Close
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -825,21 +1570,57 @@ function SCADDashboard() {
               {/* Internships Tab */}
               {tab === 'internships' && (
                 <>
-                  <div style={{ marginBottom: 24 }}>
-                    <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 16 }}>Available Internships</h2>
-                    <div className="search-controls">
+                  {/* Header */}
+                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 20 }}>Available Internships</h2>
+                  {/* Unified Search/Filter Bar */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginBottom: 32,
+                      maxWidth: 700,
+                      width: '100%',
+                      background: '#fff',
+                      borderRadius: 8,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      border: '1px solid #e2e8f0',
+                      overflow: 'hidden',
+                      gap: 0,
+                      flexWrap: 'wrap'
+                    }}
+                  >
                       <input
-                        className="explore-pill"
+                      aria-label="Search internships"
                         placeholder="Search by job title, company name, or description..."
                         value={scadSearch}
                         onChange={e => setScadSearch(e.target.value)}
-                        style={{ width: '100%', padding: '12px 16px', fontSize: 16 }}
+                      style={{
+                        flex: 2,
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderRadius: '8px 0 0 8px',
+                        height: 44,
+                        minWidth: 180
+                      }}
                       />
                       <select
-                        className="explore-pill"
+                      aria-label="Filter by industry"
                         value={industryFilter}
                         onChange={e => setIndustryFilter(e.target.value)}
-                        style={{ padding: '12px 16px', fontSize: 16 }}
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
                       >
                         <option value="">All Industries</option>
                         {industries.map(industry => (
@@ -847,10 +1628,20 @@ function SCADDashboard() {
                         ))}
                       </select>
                       <select
-                        className="explore-pill"
+                      aria-label="Filter by duration"
                         value={durationFilter}
                         onChange={e => setDurationFilter(e.target.value)}
-                        style={{ padding: '12px 16px', fontSize: 16 }}
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        height: 44,
+                        minWidth: 120,
+                        cursor: 'pointer'
+                      }}
                       >
                         <option value="">All Durations</option>
                         {durations.map(duration => (
@@ -858,24 +1649,64 @@ function SCADDashboard() {
                         ))}
                       </select>
                       <select
-                        className="explore-pill"
+                      aria-label="Filter by paid/unpaid"
                         value={paidFilter}
                         onChange={e => setPaidFilter(e.target.value)}
-                        style={{ padding: '12px 16px', fontSize: 16 }}
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        borderRadius: '0 8px 8px 0',
+                        height: 44,
+                        minWidth: 120,
+                        cursor: 'pointer'
+                      }}
                       >
                         <option value="all">All Types</option>
                         <option value="paid">Paid Only</option>
                         <option value="unpaid">Unpaid Only</option>
                       </select>
                     </div>
+
+                  {/* Internship Cards Grid */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                    gap: 20
+                  }}>
+                    {filteredScadInternships.length === 0 ? (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '48px 24px',
+                        background: '#f8fafc',
+                        borderRadius: 12,
+                        border: '1px dashed #e2e8f0',
+                        gridColumn: '1/-1'
+                      }}>
+                        <FaBuilding style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
+                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No internships found</h3>
+                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
+                          Try adjusting your search or filters to find what you're looking for.
+                        </p>
                   </div>
-                  <ul className="scad-card-list">
-                    {filteredScadInternships.length === 0 && (
-                      <li className="scad-card-item">No internships found matching your criteria.</li>
-                    )}
-                    {filteredScadInternships.map(internship => (
-                      <li key={internship.id} className="scad-card-item">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    ) : (
+                      filteredScadInternships.map(internship => (
+                        <div key={internship.id} style={{
+                          background: '#fff',
+                          borderRadius: 12,
+                          padding: 20,
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 2px 8px #2563eb11',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 12,
+                          transition: 'box-shadow 0.2s',
+                          position: 'relative'
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{internship.title}</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
@@ -883,26 +1714,26 @@ function SCADDashboard() {
                               <span style={{ color: '#1e293b', fontWeight: 500 }}>{internship.companyName}</span>
                             </div>
                           </div>
-                          <span className={`scad-status-badge ${internship.isPaid ? 'Approved' : 'Pending'}`}>
+                            <span className={`scad-status-badge ${internship.isPaid ? 'Approved' : 'Pending'}`} style={{ fontSize: 13, padding: '4px 10px', borderRadius: 8 }}>
                             {internship.isPaid ? 'Paid' : 'Unpaid'}
                           </span>
                         </div>
-                        <div style={{ margin: '10px 0' }}>
-                          <div><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> Duration: {internship.duration}</div>
+                          <div style={{ margin: '6px 0' }}>
+                            <div style={{ color: '#475569', fontSize: 15, marginBottom: 2 }}><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> Duration: {internship.duration}</div>
                           {internship.isPaid && (
-                            <div style={{ color: '#059669', fontWeight: 500, marginTop: 4 }}>
+                              <div style={{ color: '#059669', fontWeight: 500, marginTop: 2, fontSize: 15 }}>
                               <FaMoneyBillWave style={{ marginRight: 6 }} /> {internship.salary}
                             </div>
                           )}
-                          <div style={{ marginTop: 4 }}>
+                            <div style={{ marginTop: 2, color: '#475569', fontSize: 15 }}>
                             <span style={{ color: '#64748b' }}>Industry:</span> {internship.industry}
                           </div>
-                          <div style={{ marginTop: 4 }}>
+                            <div style={{ marginTop: 2, color: '#475569', fontSize: 15 }}>
                             <span style={{ color: '#64748b' }}>Location:</span> {internship.location}
                           </div>
                         </div>
-                        <div style={{ margin: '12px 0' }}>
-                          <div style={{ color: '#64748b', marginBottom: 6 }}>Required Skills:</div>
+                          <div style={{ margin: '10px 0' }}>
+                            <div style={{ color: '#64748b', marginBottom: 6, fontSize: 14 }}>Required Skills:</div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                             {internship.requiredSkills.map((skill, index) => (
                               <span 
@@ -921,31 +1752,87 @@ function SCADDashboard() {
                             ))}
                           </div>
                         </div>
-                        <p style={{ margin: '10px 0', color: '#475569' }}>{internship.description}</p>
-                        <button className="scad-tab-btn" style={{ marginTop: 10 }}>View Details</button>
-                      </li>
-                    ))}
-                  </ul>
+                          <p style={{ margin: '10px 0', color: '#475569', fontSize: 14 }}>{internship.description}</p>
+                          <button
+                            className="scad-tab-btn"
+                            style={{
+                              background: '#2563eb',
+                              color: '#fff',
+                              padding: '10px 20px',
+                              borderRadius: 8,
+                              fontWeight: 600,
+                              fontSize: 15,
+                              marginTop: 8,
+                              cursor: 'pointer',
+                              alignSelf: 'flex-end',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6
+                            }}
+                            aria-label={`View details for ${internship.title} at ${internship.companyName}`}
+                          >
+                            <FaInfoCircle /> View Details
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </>
               )}
               {/* Evaluations Tab */}
               {tab === 'evaluations' && (
                 <>
-                  <div style={{ marginBottom: 24 }}>
-                    <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 16 }}>Student Evaluations</h2>
-                    <div className="search-controls">
+                  {/* Header */}
+                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 20 }}>Student Evaluations</h2>
+                  {/* Unified Search/Filter Bar */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginBottom: 32,
+                      maxWidth: 700,
+                      width: '100%',
+                      background: '#fff',
+                      borderRadius: 8,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      border: '1px solid #e2e8f0',
+                      overflow: 'hidden',
+                      gap: 0,
+                      flexWrap: 'wrap'
+                    }}
+                  >
                       <input
-                        className="explore-pill"
+                      aria-label="Search evaluations"
                         placeholder="Search by student name or company..."
                         value={evaluationSearch}
                         onChange={e => setEvaluationSearch(e.target.value)}
-                        style={{ width: '100%', padding: '12px 16px', fontSize: 16 }}
+                      style={{
+                        flex: 2,
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderRadius: '8px 0 0 8px',
+                        height: 44,
+                        minWidth: 180
+                      }}
                       />
                       <select
-                        className="explore-pill"
+                      aria-label="Filter by status"
                         value={evaluationStatus}
                         onChange={e => setEvaluationStatus(e.target.value)}
-                        style={{ padding: '12px 16px', fontSize: 16 }}
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
                       >
                         <option value="">All Statuses</option>
                         <option value="Completed">Completed</option>
@@ -953,10 +1840,21 @@ function SCADDashboard() {
                         <option value="In Progress">In Progress</option>
                       </select>
                       <select
-                        className="explore-pill"
+                      aria-label="Filter by company"
                         value={evaluationCompany}
                         onChange={e => setEvaluationCompany(e.target.value)}
-                        style={{ padding: '12px 16px', fontSize: 16 }}
+                      style={{
+                        padding: '10px 12px',
+                        border: 'none',
+                        outline: 'none',
+                        fontSize: 15,
+                        background: 'transparent',
+                        borderLeft: '1px solid #e2e8f0',
+                        borderRadius: '0 8px 8px 0',
+                        height: 44,
+                        minWidth: 140,
+                        cursor: 'pointer'
+                      }}
                       >
                         <option value="">All Companies</option>
                         {evaluationCompanies.map(company => (
@@ -964,11 +1862,43 @@ function SCADDashboard() {
                         ))}
                       </select>
                     </div>
+
+                  {/* Evaluations Cards Grid */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                    gap: 20
+                  }}>
+                    {filteredEvaluations.length === 0 ? (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '48px 24px',
+                        background: '#f8fafc',
+                        borderRadius: 12,
+                        border: '1px dashed #e2e8f0',
+                        gridColumn: '1/-1'
+                      }}>
+                        <FaChartBar style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
+                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No evaluations found</h3>
+                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
+                          Try adjusting your search or filters to find what you're looking for.
+                        </p>
                   </div>
-                  <ul className="scad-card-list">
-                    {filteredEvaluations.map(evaluation => (
-                      <li key={evaluation.id} className="scad-card-item">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    ) : (
+                      filteredEvaluations.map(evaluation => (
+                        <div key={evaluation.id} style={{
+                          background: '#fff',
+                          borderRadius: 12,
+                          padding: 20,
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 2px 8px #2563eb11',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 12,
+                          transition: 'box-shadow 0.2s',
+                          position: 'relative'
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{evaluation.student}</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
@@ -976,23 +1906,18 @@ function SCADDashboard() {
                               <span style={{ color: '#1e293b', fontWeight: 500 }}>{evaluation.companyName}</span>
                             </div>
                           </div>
-                          <span className={`scad-status-badge ${evaluation.status}`}>{evaluation.status}</span>
+                            <span className={`scad-status-badge ${evaluation.status}`} style={{ fontSize: 13, padding: '4px 10px', borderRadius: 8 }}>{evaluation.status}</span>
                         </div>
-                        <div style={{ margin: '10px 0' }}>
-                          <div><FaUserGraduate style={{ marginRight: 6, color: '#64748b' }} /> {evaluation.major}</div>
-                          <div><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {evaluation.startDate} to {evaluation.endDate}</div>
-                          <div style={{ marginTop: 4 }}>
-                            <span style={{ color: '#64748b' }}>Supervisor:</span> {evaluation.supervisor}
-                          </div>
+                          <div style={{ margin: '6px 0' }}>
+                            <div style={{ color: '#475569', fontSize: 15, marginBottom: 2 }}><FaUserGraduate style={{ marginRight: 6, color: '#64748b' }} /> {evaluation.major}</div>
+                            <div style={{ color: '#475569', fontSize: 15, marginBottom: 2 }}><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {evaluation.startDate} to {evaluation.endDate}</div>
+                            <div style={{ marginTop: 2, color: '#475569', fontSize: 15 }}><span style={{ color: '#64748b' }}>Supervisor:</span> {evaluation.supervisor}</div>
                           {evaluation.evaluationDetails && (
-                            <div style={{ marginTop: 8 }}>
-                              <span style={{ color: '#64748b' }}>Overall Rating:</span> {evaluation.evaluationDetails.overallRating}
-                            </div>
+                              <div style={{ marginTop: 8, color: '#475569', fontSize: 15 }}><span style={{ color: '#64748b' }}>Overall Rating:</span> {evaluation.evaluationDetails.overallRating}</div>
                           )}
                         </div>
                         {(evaluation.status === 'Flagged' || evaluation.status === 'Rejected') && (
-                          <div style={{ marginTop: '10px', padding: '15px', background: '#f1f5f9', borderRadius: '8px' }}>
-                            <div style={{ marginBottom: '10px' }}>
+                            <div style={{ background: '#f8fafc', padding: 16, borderRadius: 8, border: '1px solid #e2e8f0' }}>
                               <textarea
                                 value={evaluation.clarification || ''}
                                 onChange={(e) => {
@@ -1006,79 +1931,133 @@ function SCADDashboard() {
                                 style={{
                                   width: '100%',
                                   minHeight: '80px',
-                                  padding: '10px',
+                                  padding: '12px',
                                   borderRadius: '6px',
                                   border: '1px solid #e2e8f0',
                                   fontSize: '14px',
-                                  marginBottom: '10px'
+                                  marginBottom: '12px',
+                                  resize: 'vertical'
                                 }}
                               />
-                              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                                 <button 
                                   className="scad-tab-btn" 
-                                  style={{ background: '#2563eb', color: '#fff' }}
+                                style={{ 
+                                  background: '#2563eb', 
+                                  color: '#fff',
+                                  width: '100%',
+                                  padding: '10px',
+                                  fontSize: 14,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  gap: 6
+                                }}
                                   onClick={() => handleSubmitClarification(evaluation.id)}
                                 >
-                                  Submit Clarification
+                                <FaChartBar /> Submit Clarification
                                 </button>
-                              </div>
-                            </div>
                           </div>
                         )}
-                        <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                          <div style={{ display: 'flex', gap: '10px', marginTop: '10px', justifyContent: 'flex-end' }}>
                           <button 
                             className="scad-tab-btn" 
+                              style={{
+                                background: '#2563eb',
+                                color: '#fff',
+                                padding: '10px 20px',
+                                borderRadius: 8,
+                                fontWeight: 600,
+                                fontSize: 15,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6
+                              }}
+                              aria-label={`View details for evaluation of ${evaluation.student} at ${evaluation.companyName}`}
                             onClick={() => setSelectedEvaluation(evaluation)}
                           >
-                            View Details
+                              <FaInfoCircle /> View Details
                           </button>
-                          {(evaluation.status === 'Flagged' || evaluation.status === 'Rejected') && (
-                            <button 
-                              className="scad-tab-btn" 
-                              style={{ background: '#2563eb', color: '#fff' }}
-                              onClick={() => {
-                                setSelectedEvaluation(evaluation);
-                                setClarificationText('');
-                              }}
-                            >
-                              Submit Clarification
-                            </button>
+                          </div>
+                        </div>
+                      ))
                           )}
                         </div>
-                      </li>
-                    ))}
-                  </ul>
+
+                  {/* Evaluation Details Modal */}
                   {selectedEvaluation && (
                     <div className="scad-modal-bg" onClick={() => setSelectedEvaluation(null)}>
                       <div className="scad-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
-                        <h3>Evaluation Details</h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+                          <FaChartBar style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
                           <div>
-                            <p><strong>Student:</strong> {selectedEvaluation.student}</p>
-                            <p><strong>Major:</strong> {selectedEvaluation.major}</p>
-                            <p><strong>Company:</strong> {selectedEvaluation.companyName}</p>
-                            <p><strong>Supervisor:</strong> {selectedEvaluation.supervisor}</p>
-                            <p><strong>Start Date:</strong> {selectedEvaluation.startDate}</p>
-                            <p><strong>End Date:</strong> {selectedEvaluation.endDate}</p>
-                            <p><strong>Status:</strong> {selectedEvaluation.status}</p>
-                            {selectedEvaluation.clarification && (
-                              <div style={{ marginTop: '15px', padding: '15px', background: '#f8fafc', borderRadius: '8px' }}>
-                                <p style={{ color: '#64748b', marginBottom: '5px' }}><strong>Previous Clarification:</strong></p>
-                                <p>{selectedEvaluation.clarification}</p>
+                            <h3 style={{ fontSize: 24, fontWeight: 700, color: '#1e293b', margin: 0 }}>Evaluation Details</h3>
+                            <span className={`scad-status-badge ${selectedEvaluation.status}`} style={{ fontSize: 14, padding: '4px 12px', borderRadius: 6, marginTop: 8, display: 'inline-block' }}>{selectedEvaluation.status}</span>
                               </div>
-                            )}
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '24px' }}>
+                          <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12 }}>
+                            <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Evaluation Information</h4>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Student</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.student}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Major</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.major}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Company</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.companyName}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Supervisor</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.supervisor}</p>
+                              </div>
+                              <div>
+                                <label style={{ color: '#64748b', fontSize: 14 }}>Duration</label>
+                                <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.startDate} to {selectedEvaluation.endDate}</p>
+                              </div>
+                            </div>
                           </div>
                           {selectedEvaluation.evaluationDetails && (
-                            <div style={{ background: '#f8fafc', padding: '20px', borderRadius: '8px' }}>
-                              <h4 style={{ color: '#2563eb', marginBottom: '15px' }}>Evaluation Metrics</h4>
-                              <p><strong>Technical Skills:</strong> {selectedEvaluation.evaluationDetails.technicalSkills}</p>
-                              <p><strong>Communication Skills:</strong> {selectedEvaluation.evaluationDetails.communicationSkills}</p>
-                              <p><strong>Problem Solving:</strong> {selectedEvaluation.evaluationDetails.problemSolving}</p>
-                              <p><strong>Teamwork:</strong> {selectedEvaluation.evaluationDetails.teamwork}</p>
-                              <p><strong>Attendance:</strong> {selectedEvaluation.evaluationDetails.attendance}</p>
-                              <p><strong>Overall Rating:</strong> {selectedEvaluation.evaluationDetails.overallRating}</p>
-                              <p><strong>Recommendations:</strong> {selectedEvaluation.evaluationDetails.recommendations}</p>
-                              <p><strong>Project Details:</strong> {selectedEvaluation.evaluationDetails.projectDetails}</p>
+                            <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12 }}>
+                              <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Evaluation Metrics</h4>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Technical Skills</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.technicalSkills}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Communication Skills</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.communicationSkills}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Problem Solving</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.problemSolving}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Teamwork</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.teamwork}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Attendance</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.attendance}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Overall Rating</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.overallRating}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Recommendations</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.recommendations}</p>
+                                </div>
+                                <div>
+                                  <label style={{ color: '#64748b', fontSize: 14 }}>Project Details</label>
+                                  <p style={{ color: '#1e293b', margin: '4px 0 0' }}>{selectedEvaluation.evaluationDetails.projectDetails}</p>
+                                </div>
+                              </div>
                             </div>
                           )}
                         </div>
@@ -1117,7 +2096,20 @@ function SCADDashboard() {
                             </div>
                           </div>
                         )}
-                        <button className="scad-tab-btn" style={{ marginTop: 10 }} onClick={() => setSelectedEvaluation(null)}>Close</button>
+                        <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+                          <button 
+                            className="scad-tab-btn"
+                            style={{
+                              padding: '10px 20px',
+                              fontSize: 14,
+                              background: '#f1f5f9',
+                              color: '#1e293b'
+                            }}
+                            onClick={() => setSelectedEvaluation(null)}
+                          >
+                            Close
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -1126,16 +2118,71 @@ function SCADDashboard() {
               {/* Cycle Tab */}
               {tab === 'cycle' && (
                 <>
-                  <div style={{ marginBottom: 18 }}>
-                    <label style={{ fontWeight: 600, marginRight: 8 }}>Start Date:</label>
-                    <input className="explore-pill" type="date" value={cycleStart} onChange={e => setCycleStart(e.target.value)} />
-                    <label style={{ fontWeight: 600, margin: '0 8px 0 18px' }}>End Date:</label>
-                    <input className="explore-pill" type="date" value={cycleEnd} onChange={e => setCycleEnd(e.target.value)} />
-                    <button className="scad-tab-btn" style={{ marginLeft: 14 }} onClick={() => { setCycleSet(true); addNotification(`📢 Internship cycle set! Start: ${cycleStart} End: ${cycleEnd}`); }}>Set Cycle</button>
+                  {/* Header and Description */}
+                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 10 }}>Internship Cycle Management</h2>
+                  <p style={{ color: '#64748b', fontSize: 15, marginBottom: 24, maxWidth: 600 }}>
+                    Set the start and end dates for the current internship cycle. This will determine the period during which students can apply and participate in internships.
+                  </p>
+                  {/* Unified Cycle Input Card */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 18,
+                      background: '#fff',
+                      borderRadius: 12,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      border: '1px solid #e2e8f0',
+                      padding: '24px 32px',
+                      marginBottom: 24,
+                      maxWidth: 600,
+                      width: '100%',
+                      flexWrap: 'wrap'
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 160 }}>
+                      <label htmlFor="cycleStart" style={{ fontWeight: 600, color: '#1e293b', fontSize: 15, marginBottom: 2 }}>Start Date</label>
+                      <input id="cycleStart" aria-label="Cycle start date" className="explore-pill" type="date" value={cycleStart} onChange={e => setCycleStart(e.target.value)} style={{ fontSize: 15, padding: '10px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc' }} />
                   </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 160 }}>
+                      <label htmlFor="cycleEnd" style={{ fontWeight: 600, color: '#1e293b', fontSize: 15, marginBottom: 2 }}>End Date</label>
+                      <input id="cycleEnd" aria-label="Cycle end date" className="explore-pill" type="date" value={cycleEnd} onChange={e => setCycleEnd(e.target.value)} style={{ fontSize: 15, padding: '10px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc' }} />
+                    </div>
+                    <button
+                      className="scad-tab-btn"
+                      style={{
+                        background: '#2563eb',
+                        color: '#fff',
+                        fontWeight: 700,
+                        fontSize: 16,
+                        padding: '12px 28px',
+                        borderRadius: 8,
+                        marginTop: 24,
+                        minWidth: 140,
+                        alignSelf: 'flex-end',
+                        boxShadow: '0 2px 8px #2563eb11'
+                      }}
+                      aria-label="Set internship cycle"
+                      onClick={() => {
+                        if (!cycleStart || !cycleEnd) {
+                          addNotification('Please select both start and end dates.', 'error');
+                          return;
+                        }
+                        if (cycleEnd < cycleStart) {
+                          addNotification('End date cannot be before start date.', 'error');
+                          return;
+                        }
+                        setCycleSet(true);
+                        addNotification(`📢 Internship cycle set! Start: ${cycleStart} End: ${cycleEnd}`);
+                      }}
+                    >
+                      <FaCheckCircle style={{ marginRight: 8 }} /> Set Cycle
+                    </button>
+                  </div>
+                  {/* Success Message */}
                   {cycleSet && (
-                    <div style={{ color: '#059669', fontWeight: 600, marginTop: 10 }}>
-                      <FaCheckCircle style={{ marginRight: 6 }} /> Internship cycle set from <strong>{cycleStart}</strong> to <strong>{cycleEnd}</strong>
+                    <div style={{ color: '#059669', fontWeight: 600, marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, fontSize: 16 }}>
+                      <FaCheckCircle style={{ color: '#059669' }} /> Internship cycle set from <strong>{cycleStart}</strong> to <strong>{cycleEnd}</strong>
                     </div>
                   )}
                 </>
@@ -1143,26 +2190,79 @@ function SCADDashboard() {
               {/* Statistics Tab */}
               {tab === 'statistics' && (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Real-Time Statistics</div>
-                  <div style={{ marginBottom: 10 }}><FaBuilding style={{ marginRight: 6 }} /> <strong>Total Companies:</strong> {statistics.totalCompanies}</div>
-                  <div style={{ marginBottom: 10 }}><FaUserGraduate style={{ marginRight: 6 }} /> <strong>Total Students:</strong> {statistics.totalStudents}</div>
-                  <div style={{ marginBottom: 10 }}><FaFileAlt style={{ marginRight: 6 }} /> <strong>Total Reports:</strong> {statistics.totalReports}</div>
-                  <div style={{ marginBottom: 10 }}><FaCheckCircle style={{ marginRight: 6, color: '#059669' }} /> <strong>Accepted Reports:</strong> {statistics.accepted}</div>
-                  <div style={{ marginBottom: 10 }}><FaTimesCircle style={{ marginRight: 6, color: '#dc2626' }} /> <strong>Flagged Reports:</strong> {statistics.flagged}</div>
-                  <div style={{ marginBottom: 10 }}><FaTimesCircle style={{ marginRight: 6, color: '#dc2626' }} /> <strong>Rejected Reports:</strong> {statistics.rejected}</div>
-                  <div style={{ marginBottom: 10 }}><FaIndustry style={{ marginRight: 6 }} /> <strong>Top Majors:</strong> {statistics.topMajors.join(', ')}</div>
-
+                  {/* Header and Description */}
+                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 10 }}>Real-Time Statistics</h2>
+                  <p style={{ color: '#64748b', fontSize: 15, marginBottom: 28, maxWidth: 600 }}>
+                    View key statistics about companies, students, and reports. Generate and download detailed reports for further analysis.
+                  </p>
+                  {/* Statistics Grid */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: 20,
+                    marginBottom: 36
+                  }}>
+                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <FaBuilding style={{ fontSize: 28, color: '#2563eb' }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Total Companies</div>
+                        <div style={{ fontSize: 22, fontWeight: 800, color: '#2563eb' }}>{statistics.totalCompanies}</div>
+                      </div>
+                    </div>
+                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <FaUserGraduate style={{ fontSize: 28, color: '#7c3aed' }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Total Students</div>
+                        <div style={{ fontSize: 22, fontWeight: 800, color: '#7c3aed' }}>{statistics.totalStudents}</div>
+                      </div>
+                    </div>
+                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <FaFileAlt style={{ fontSize: 28, color: '#1e40af' }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Total Reports</div>
+                        <div style={{ fontSize: 22, fontWeight: 800, color: '#1e40af' }}>{statistics.totalReports}</div>
+                      </div>
+                    </div>
+                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <FaCheckCircle style={{ fontSize: 28, color: '#059669' }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Accepted Reports</div>
+                        <div style={{ fontSize: 22, fontWeight: 800, color: '#059669' }}>{statistics.accepted}</div>
+                      </div>
+                    </div>
+                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <FaTimesCircle style={{ fontSize: 28, color: '#dc2626' }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Flagged Reports</div>
+                        <div style={{ fontSize: 22, fontWeight: 800, color: '#dc2626' }}>{statistics.flagged}</div>
+                      </div>
+                    </div>
+                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <FaTimesCircle style={{ fontSize: 28, color: '#dc2626' }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Rejected Reports</div>
+                        <div style={{ fontSize: 22, fontWeight: 800, color: '#dc2626' }}>{statistics.rejected}</div>
+                      </div>
+                    </div>
+                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <FaIndustry style={{ fontSize: 28, color: '#475569' }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Top Majors</div>
+                        <div style={{ fontSize: 16, fontWeight: 600, color: '#475569' }}>{statistics.topMajors.join(', ')}</div>
+                      </div>
+                    </div>
+                  </div>
                   {/* Report Generation Section */}
-                  <div style={{ marginTop: 30, padding: 20, background: '#f8fafc', borderRadius: 12 }}>
-                    <h3 style={{ color: '#2563eb', marginBottom: 15 }}>Generate Reports</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 15 }}>
+                  <div style={{ marginTop: 10, padding: 28, background: '#f8fafc', borderRadius: 16, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0' }}>
+                    <h3 style={{ color: '#2563eb', marginBottom: 18, fontSize: 20, fontWeight: 700 }}>Generate Reports</h3>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
                       {/* Overall Statistics Report */}
-                      <div style={{ background: '#fff', padding: 15, borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                        <h4 style={{ color: '#1e293b', marginBottom: 10 }}>Overall Statistics Report</h4>
-                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 15 }}>Comprehensive overview of all statistics including companies, students, and reports.</p>
+                      <div style={{ background: '#fff', padding: 18, borderRadius: 10, boxShadow: '0 2px 4px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <h4 style={{ color: '#1e293b', marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Overall Statistics Report</h4>
+                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>Comprehensive overview of all statistics including companies, students, and reports.</p>
                         <button 
                           className="scad-tab-btn" 
-                          style={{ background: '#059669', color: '#fff', marginRight: 8 }}
+                          style={{ background: '#059669', color: '#fff', marginBottom: 8 }}
                           onClick={() => {
                             setGeneratedReport({ type: 'overall', data: statistics });
                             setEditableReport({ ...statistics });
@@ -1171,8 +2271,8 @@ function SCADDashboard() {
                           Generate Report
                         </button>
                         {generatedReport.type === 'overall' && editableReport && (
-                          <div style={{ marginTop: 18 }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc' }}>
+                          <div style={{ marginTop: 10 }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc', fontSize: 14 }}>
                               <tbody>
                                 <tr><td><b>Total Companies</b></td><td><input type="number" value={editableReport.totalCompanies} onChange={e => setEditableReport({ ...editableReport, totalCompanies: Number(e.target.value) })} /></td></tr>
                                 <tr><td><b>Total Students</b></td><td><input type="number" value={editableReport.totalStudents} onChange={e => setEditableReport({ ...editableReport, totalStudents: Number(e.target.value) })} /></td></tr>
@@ -1185,7 +2285,7 @@ function SCADDashboard() {
                             </table>
                             <button 
                               className="scad-tab-btn" 
-                              style={{ background: '#2563eb', color: '#fff', marginTop: 16 }}
+                              style={{ background: '#2563eb', color: '#fff', marginTop: 12 }}
                               onClick={() => {
                                 const report = {
                                   title: 'Overall Statistics Report',
@@ -1200,14 +2300,13 @@ function SCADDashboard() {
                           </div>
                         )}
                       </div>
-
                       {/* Student Distribution Report */}
-                      <div style={{ background: '#fff', padding: 15, borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                        <h4 style={{ color: '#1e293b', marginBottom: 10 }}>Student Distribution Report</h4>
-                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 15 }}>Breakdown of students by major, semester, and status.</p>
+                      <div style={{ background: '#fff', padding: 18, borderRadius: 10, boxShadow: '0 2px 4px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <h4 style={{ color: '#1e293b', marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Student Distribution Report</h4>
+                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>Breakdown of students by major, semester, and status.</p>
                         <button 
                           className="scad-tab-btn" 
-                          style={{ background: '#059669', color: '#fff', marginRight: 8 }}
+                          style={{ background: '#059669', color: '#fff', marginBottom: 8 }}
                           onClick={() => {
                             setGeneratedReport({ type: 'students', data: students });
                             setEditableReport(students.map(s => ({ ...s })));
@@ -1216,8 +2315,8 @@ function SCADDashboard() {
                           Generate Report
                         </button>
                         {generatedReport.type === 'students' && editableReport && (
-                          <div style={{ marginTop: 18, maxHeight: 200, overflowY: 'auto' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc' }}>
+                          <div style={{ marginTop: 10, maxHeight: 200, overflowY: 'auto' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc', fontSize: 14 }}>
                               <thead>
                                 <tr>
                                   <th>Name</th>
@@ -1239,7 +2338,7 @@ function SCADDashboard() {
                             </table>
                             <button 
                               className="scad-tab-btn" 
-                              style={{ background: '#2563eb', color: '#fff', marginTop: 16 }}
+                              style={{ background: '#2563eb', color: '#fff', marginTop: 12 }}
                               onClick={() => {
                                 const report = {
                                   title: 'Student Distribution Report',
@@ -1254,14 +2353,13 @@ function SCADDashboard() {
                           </div>
                         )}
                       </div>
-
                       {/* Report Status Analysis */}
-                      <div style={{ background: '#fff', padding: 15, borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                        <h4 style={{ color: '#1e293b', marginBottom: 10 }}>Report Status Analysis</h4>
-                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 15 }}>Detailed analysis of report statuses and clarifications.</p>
+                      <div style={{ background: '#fff', padding: 18, borderRadius: 10, boxShadow: '0 2px 4px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <h4 style={{ color: '#1e293b', marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Report Status Analysis</h4>
+                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>Detailed analysis of report statuses and clarifications.</p>
                         <button 
                           className="scad-tab-btn" 
-                          style={{ background: '#059669', color: '#fff', marginRight: 8 }}
+                          style={{ background: '#059669', color: '#fff', marginBottom: 8 }}
                           onClick={() => {
                             setGeneratedReport({ type: 'reports', data: reports });
                             setEditableReport(reports.map(r => ({ ...r })));
@@ -1270,8 +2368,8 @@ function SCADDashboard() {
                           Generate Report
                         </button>
                         {generatedReport.type === 'reports' && editableReport && (
-                          <div style={{ marginTop: 18, maxHeight: 200, overflowY: 'auto' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc' }}>
+                          <div style={{ marginTop: 10, maxHeight: 200, overflowY: 'auto' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc', fontSize: 14 }}>
                               <thead>
                                 <tr>
                                   <th>Student</th>
@@ -1293,7 +2391,7 @@ function SCADDashboard() {
                             </table>
                             <button 
                               className="scad-tab-btn" 
-                              style={{ background: '#2563eb', color: '#fff', marginTop: 16 }}
+                              style={{ background: '#2563eb', color: '#fff', marginTop: 12 }}
                               onClick={() => {
                                 const report = {
                                   title: 'Report Status Analysis',
@@ -1315,26 +2413,72 @@ function SCADDashboard() {
               {/* Appointments Tab */}
               {tab === 'appointments' && (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Appointments with PRO Students</div>
-                  <button className="scad-tab-btn" style={{ background: '#2563eb', color: '#fff', marginBottom: 18 }} onClick={() => setShowAppointmentModal(true)}>Request Appointment</button>
-                  <ul className="scad-card-list">
-                    {appointments.length === 0 && <li className="scad-card-item">No appointments yet.</li>}
-                    {appointments.map(a => (
-                      <li key={a.id} className="scad-card-item">
-                        <div><b>Student:</b> {a.student} {isStudentOnline(a.student) ? <span style={{ color: '#059669', fontWeight: 600 }}>(Online)</span> : <span style={{ color: '#64748b' }}>(Offline)</span>}</div>
-                        <div><b>Date:</b> {a.date} <b>Time:</b> {a.time}</div>
-                        <div><b>Reason:</b> {a.reason}</div>
-                        <div><b>Status:</b> <span style={{ color: a.status === 'accepted' ? '#059669' : a.status === 'rejected' ? '#dc2626' : '#fbbf24', fontWeight: 600 }}>{a.status}</span></div>
-                        <div><b>SCAD Office:</b> {userOnline ? <span style={{ color: '#059669', fontWeight: 600 }}>(Online)</span> : <span style={{ color: '#64748b' }}>(Offline)</span>}</div>
-                        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                          {a.status === 'pending' && <button className="scad-tab-btn" style={{ background: '#059669', color: '#fff' }} onClick={() => handleAcceptAppointment(a.id)}>Accept</button>}
-                          {a.status === 'pending' && <button className="scad-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleRejectAppointment(a.id)}>Reject</button>}
-                          {a.status === 'accepted' && <button className="scad-tab-btn" style={{ background: a.online ? '#059669' : '#64748b', color: '#fff' }} onClick={() => handleStartCall(a)}>Start Call</button>}
-                          {a.status === 'accepted' && <button className="scad-tab-btn" style={{ background: a.online ? '#059669' : '#64748b', color: '#fff' }} onClick={() => handleToggleOnline(a.id)}>{a.online ? 'You are Online' : 'Go Online for Call'}</button>}
+                  {/* Header and Description */}
+                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 10 }}>Appointments with PRO Students</h2>
+                  <p style={{ color: '#64748b', fontSize: 15, marginBottom: 24, maxWidth: 600 }}>
+                    Manage and schedule appointments with students. Accept, reject, or start calls directly from this dashboard.
+                  </p>
+                  {/* Request Appointment Button */}
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 18 }}>
+                    <button className="scad-tab-btn" style={{ background: '#2563eb', color: '#fff', fontSize: 16, fontWeight: 700, padding: '12px 28px', borderRadius: 8, boxShadow: '0 2px 8px #2563eb11' }} onClick={() => setShowAppointmentModal(true)}>
+                      + Request Appointment
+                    </button>
                         </div>
-                      </li>
-                    ))}
-                  </ul>
+                  {/* Appointments List Grid */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                    gap: 20
+                  }}>
+                    {appointments.length === 0 ? (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '48px 24px',
+                        background: '#f8fafc',
+                        borderRadius: 12,
+                        border: '1px dashed #e2e8f0',
+                        gridColumn: '1/-1'
+                      }}>
+                        <FaCalendarAlt style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
+                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No appointments yet</h3>
+                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
+                          Click "Request Appointment" to schedule a new meeting with a student.
+                        </p>
+                      </div>
+                    ) : (
+                      appointments.map(a => (
+                        <div key={a.id} style={{
+                          background: '#fff',
+                          borderRadius: 12,
+                          padding: 20,
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 2px 8px #2563eb11',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 12,
+                          position: 'relative'
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                            <FaUserGraduate style={{ fontSize: 24, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 4 }} />
+                            <div style={{ fontWeight: 700, fontSize: 17, color: '#1e293b' }}>{a.student}</div>
+                            {isStudentOnline(a.student) ? <span style={{ color: '#059669', fontWeight: 600, fontSize: 14 }}>(Online)</span> : <span style={{ color: '#64748b', fontSize: 14 }}>(Offline)</span>}
+                          </div>
+                          <div style={{ color: '#475569', fontSize: 15 }}><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {a.date} <b style={{ margin: '0 8px' }}>|</b> {a.time}</div>
+                          <div style={{ color: '#475569', fontSize: 15 }}><FaInfoCircle style={{ marginRight: 6, color: '#64748b' }} /> {a.reason}</div>
+                          <div style={{ color: '#475569', fontSize: 15 }}><b>Status:</b> <span style={{ color: a.status === 'accepted' ? '#059669' : a.status === 'rejected' ? '#dc2626' : '#fbbf24', fontWeight: 600 }}>{a.status}</span></div>
+                          <div style={{ color: '#475569', fontSize: 15 }}><b>SCAD Office:</b> {userOnline ? <span style={{ color: '#059669', fontWeight: 600 }}>(Online)</span> : <span style={{ color: '#64748b' }}>(Offline)</span>}</div>
+                          {/* Actions */}
+                          <div style={{ display: 'flex', gap: 10, marginTop: 12, justifyContent: 'flex-end' }}>
+                            {a.status === 'pending' && <button className="scad-tab-btn" style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleAcceptAppointment(a.id)}><FaCheckCircle style={{ marginRight: 6 }} />Accept</button>}
+                            {a.status === 'pending' && <button className="scad-tab-btn" style={{ background: '#dc2626', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleRejectAppointment(a.id)}><FaTimesCircle style={{ marginRight: 6 }} />Reject</button>}
+                            {a.status === 'accepted' && <button className="scad-tab-btn" style={{ background: a.online ? '#059669' : '#64748b', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleStartCall(a)}><FaCalendarAlt style={{ marginRight: 6 }} />Start Call</button>}
+                            {a.status === 'accepted' && <button className="scad-tab-btn" style={{ background: a.online ? '#059669' : '#64748b', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleToggleOnline(a.id)}>{a.online ? 'You are Online' : 'Go Online for Call'}</button>}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  {/* Modals and Simulate Call Button remain unchanged */}
                   {showAppointmentModal && (
                     <div className="scad-modal-bg" onClick={() => setShowAppointmentModal(false)}>
                       <div className="scad-modal" onClick={e => e.stopPropagation()}>
@@ -1616,18 +2760,75 @@ function SCADDashboard() {
               {/* Workshops Tab */}
               {tab === 'workshops' && (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Online Career Workshops</div>
-                  <ul className="scad-card-list">
-                    {workshops.filter(w => w.online).length === 0 && <li className="scad-card-item">No online workshops available at the moment.</li>}
-                    {workshops.filter(w => w.online).map(w => (
-                      <li key={w.id} className="scad-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{w.title}</div>
-                        <div><b>Date:</b> {w.date} <b>Time:</b> {w.time}</div>
-                        <div style={{ margin: '10px 0' }}>{w.description}</div>
-                        <button className="scad-tab-btn" style={{ background: '#059669', color: '#fff' }}>Join</button>
-                      </li>
-                    ))}
-                  </ul>
+                  {/* Header and Description */}
+                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 10 }}>Online Career Workshops</h2>
+                  <p style={{ color: '#64748b', fontSize: 15, marginBottom: 24, maxWidth: 600 }}>
+                    Join upcoming online workshops to enhance your career skills. All sessions are interactive and led by industry experts.
+                  </p>
+                  {/* Workshops Grid */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                    gap: 20
+                  }}>
+                    {workshops.filter(w => w.online).length === 0 ? (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '48px 24px',
+                        background: '#f8fafc',
+                        borderRadius: 12,
+                        border: '1px dashed #e2e8f0',
+                        gridColumn: '1/-1'
+                      }}>
+                        <FaCalendarAlt style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
+                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No online workshops available</h3>
+                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
+                          Please check back later for new sessions.
+                        </p>
+                      </div>
+                    ) : (
+                      workshops.filter(w => w.online).map(w => (
+                        <div key={w.id} style={{
+                          background: '#fff',
+                          borderRadius: 12,
+                          padding: 20,
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 2px 8px #2563eb11',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 12,
+                          position: 'relative'
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                            <FaChartBar style={{ fontSize: 24, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 4 }} />
+                            <div style={{ fontWeight: 700, fontSize: 17, color: '#1e293b' }}>{w.title}</div>
+                          </div>
+                          <div style={{ color: '#475569', fontSize: 15 }}><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {w.date} <b style={{ margin: '0 8px' }}>|</b> <FaClock style={{ marginRight: 6, color: '#64748b' }} /> {w.time}</div>
+                          <div style={{ margin: '10px 0', color: '#475569', fontSize: 14 }}>{w.description}</div>
+                          <button
+                            className="scad-tab-btn"
+                            style={{
+                              background: '#059669',
+                              color: '#fff',
+                              padding: '10px 20px',
+                              borderRadius: 8,
+                              fontWeight: 600,
+                              fontSize: 15,
+                              marginTop: 8,
+                              cursor: 'pointer',
+                              alignSelf: 'flex-end',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6
+                            }}
+                            aria-label={`Join ${w.title} workshop on ${w.date}`}
+                          >
+                            <FaCheckCircle /> Join
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </>
               )}
             </div>
