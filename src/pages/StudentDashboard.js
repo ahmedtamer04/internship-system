@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react'; 
-import { FaCalendarAlt, FaChartBar, FaCheckCircle, FaDownload, FaInfoCircle, FaBriefcase, FaClock, FaSearch, FaBookmark, FaFileAlt, FaBuilding, FaHistory, FaBell } from 'react-icons/fa';
+import { FaCalendarAlt, FaChartBar, FaCheckCircle, FaDownload, FaInfoCircle, FaBriefcase, FaClock, FaSearch, FaBookmark, FaFileAlt, FaBuilding, FaHistory, FaBell, FaLinkedin, FaGithub, FaUser } from 'react-icons/fa';
 import ElSayedImg from '../assets/El-Sayed.jpg';
 
 function StudentDashboard() {
   // Tabs
-  const [tab, setTab] = useState('internships');
+  const [tab, setTab] = useState('profile');
 
   // Dummy data for majors
   const availableMajors = [
@@ -34,22 +34,26 @@ function StudentDashboard() {
     internships: 'TechCorp (Frontend, 2023)',
     partTimeJobs: 'GUC Labs (Assistant, 2022)',
     activities: 'GUC Robotics Club',
+    bio: 'Passionate about technology and eager to gain real-world experience through internships.',
+    skills: ['React', 'TypeScript', 'CSS'],
+    languages: ['English', 'Arabic'],
+    linkedin: 'https://www.linkedin.com/in/el-sayed-nabil',
+    github: 'https://github.com/el-sayed-nabil'
   });
 
   const [availableInternships] = useState([
-    { id: 1, company: 'TechCorp', title: 'Frontend Developer', duration: '3 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-08-31', requirements: 'React, TypeScript, CSS', location: 'Cairo', type: 'On-site' },
-    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', duration: '2 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-07-31', requirements: 'Docker, Kubernetes, AWS', location: 'Remote', type: 'Remote' },
-    { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', duration: '4 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-09-30', requirements: 'C++, Embedded Systems, RTOS', location: 'Cairo', type: 'Hybrid' }
+    { id: 1, company: 'TechCorp', title: 'Frontend Developer', duration: '3 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-08-31', requirements: 'React, TypeScript, CSS', location: 'Cairo', type: 'On-site', industry: 'Software', paid: true },
+    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', duration: '2 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-07-31', requirements: 'Docker, Kubernetes, AWS', location: 'Remote', type: 'Remote', industry: 'Telecommunications', paid: false },
+    { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', duration: '4 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-09-30', requirements: 'C++, Embedded Systems, RTOS', location: 'Cairo', type: 'Hybrid', industry: 'Engineering', paid: true }
   ]);
 
   const [applications, setApplications] = useState([
-    { id: 1, company: 'TechCorp', title: 'Frontend Developer', status: 'Applied', appliedDate: '2024-03-15', lastUpdate: '2024-03-15' },
-    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', status: 'Interviewed', appliedDate: '2024-03-10', lastUpdate: '2024-03-20' },
+    { id: 1, company: 'TechCorp', title: 'Frontend Developer', status: 'Pending', appliedDate: '2024-03-15', lastUpdate: '2024-03-15' },
+    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', status: 'Finalized', appliedDate: '2024-03-10', lastUpdate: '2024-03-20' },
     { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', status: 'Accepted', appliedDate: '2024-02-01', lastUpdate: '2024-02-15' },
-    // Dummy completed internships
-    { id: 4, company: 'Vodafone', title: 'Backend Developer', status: 'Internship Complete', appliedDate: '2023-07-01', lastUpdate: '2023-09-30' },
-    { id: 5, company: 'Microsoft', title: 'Cloud Solutions Intern', status: 'Internship Complete', appliedDate: '2023-06-01', lastUpdate: '2023-08-31' },
-    { id: 6, company: 'Valeo', title: 'Embedded Software Intern', status: 'Internship Complete', appliedDate: '2022-12-01', lastUpdate: '2023-02-28' }
+    { id: 4, company: 'Vodafone', title: 'Backend Developer', status: 'Rejected', appliedDate: '2023-07-01', lastUpdate: '2023-09-30' },
+    { id: 5, company: 'Microsoft', title: 'Cloud Solutions Intern', status: 'Pending', appliedDate: '2023-06-01', lastUpdate: '2023-08-31' },
+    { id: 6, company: 'Valeo', title: 'Embedded Software Intern', status: 'Finalized', appliedDate: '2022-12-01', lastUpdate: '2023-02-28' }
   ]);
 
   const [reports, setReports] = useState([
@@ -80,7 +84,28 @@ function StudentDashboard() {
   const [statusFilter, setStatusFilter] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [editProfile, setEditProfile] = useState({ ...studentInfo });
+  const [editProfile, setEditProfile] = useState({
+    name: '',
+    email: '',
+    major: '',
+    semester: '',
+    bio: '',
+    jobInterests: {
+      primary: '',
+      secondary: '',
+      preferredRoles: '',
+      preferredIndustries: ''
+    },
+    skills: [],
+    languages: [],
+    linkedin: '',
+    github: '',
+    internships: [],
+    partTimeJobs: [],
+    activities: []
+  });
+  const [newSkill, setNewSkill] = useState('');
+  const [newLanguage, setNewLanguage] = useState('');
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [applyInternship, setApplyInternship] = useState(null);
   const [uploadedFiles, setUploadedFiles] = useState([]);
@@ -125,23 +150,21 @@ function StudentDashboard() {
     { id: 3, name: 'Siemens', industry: 'Engineering', logo: '🏭', reason: 'Great for engineering majors' },
   ];
 
-  // Filtered current and past internships
-  const currentInternships = applications.filter(a => ['Accepted', 'Current Intern'].includes(a.status) && (a.title.toLowerCase().includes(internshipSearch.toLowerCase()) || a.company.toLowerCase().includes(internshipSearch.toLowerCase())));
-  const pastInternships = applications.filter(a => a.status === 'Internship Complete' && (a.title.toLowerCase().includes(internshipSearch.toLowerCase()) || a.company.toLowerCase().includes(internshipSearch.toLowerCase())));
+  // Set currentInternships to 2 dummy entries
+  const currentInternships = [
+    { id: 1, company: 'TechCorp', title: 'Frontend Developer', status: 'Current Intern', startDate: '2024-03-01', endDate: '2024-06-30', mentor: 'John Smith', progress: 75 },
+    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', status: 'Current Intern', startDate: '2024-02-15', endDate: '2024-05-15', mentor: 'Sarah Johnson', progress: 60 }
+  ];
 
-  // Filtered current and past internships with filters
-  const filteredCurrentInternships = currentInternships.filter(a => {
-    const statusMatch = internshipStatusFilter === 'all' || a.status === internshipStatusFilter;
-    const startDateMatch = !internshipStartDate || new Date(a.appliedDate) >= new Date(internshipStartDate);
-    const endDateMatch = !internshipEndDate || new Date(a.appliedDate) <= new Date(internshipEndDate);
-    return statusMatch && startDateMatch && endDateMatch;
-  });
-  const filteredPastInternships = pastInternships.filter(a => {
-    const statusMatch = internshipStatusFilter === 'all' || a.status === internshipStatusFilter;
-    const startDateMatch = !internshipStartDate || new Date(a.appliedDate) >= new Date(internshipStartDate);
-    const endDateMatch = !internshipEndDate || new Date(a.appliedDate) <= new Date(internshipEndDate);
-    return statusMatch && startDateMatch && endDateMatch;
-  });
+  // Set pastInternships to 2 dummy entries
+  const pastInternships = [
+    { id: 3, company: 'Vodafone', title: 'Backend Developer', status: 'Internship Complete', startDate: '2023-07-01', endDate: '2023-09-30', mentor: 'Robert Taylor', finalGrade: 'A' },
+    { id: 4, company: 'Amazon', title: 'Data Science Intern', status: 'Internship Complete', startDate: '2023-06-01', endDate: '2023-08-31', mentor: 'Lisa Anderson', finalGrade: 'A+' }
+  ];
+
+  // Use these arrays for rendering
+  const filteredCurrentInternships = currentInternships;
+  const filteredPastInternships = pastInternships;
 
   // Add state for notifications tab
   const [studentNotifications, setStudentNotifications] = useState([
@@ -183,6 +206,71 @@ function StudentDashboard() {
   const [activeNotificationIndex, setActiveNotificationIndex] = useState(null);
   const [showNotificationPopup, setShowNotificationPopup] = useState(false);
 
+  // Add new state for managing items
+  const [newInternship, setNewInternship] = useState({ company: '', role: '', duration: '', responsibilities: '' });
+  const [newPartTimeJob, setNewPartTimeJob] = useState({ company: '', role: '', duration: '', responsibilities: '' });
+  const [newActivity, setNewActivity] = useState({ name: '', role: '', duration: '', description: '' });
+
+  // Add filter state
+  const [industryFilter, setIndustryFilter] = useState('');
+  const [durationFilter, setDurationFilter] = useState('');
+  const [paidFilter, setPaidFilter] = useState('');
+
+  // Add state for application message
+  const [applicationMessage, setApplicationMessage] = useState('');
+
+  // Add handlers for managing items
+  const handleAddInternship = () => {
+    if (newInternship.company && newInternship.role) {
+      setEditProfile(prev => ({
+        ...prev,
+        internships: [...prev.internships, { ...newInternship, id: Date.now() }]
+      }));
+      setNewInternship({ company: '', role: '', duration: '', responsibilities: '' });
+    }
+  };
+
+  const handleRemoveInternship = (id) => {
+    setEditProfile(prev => ({
+      ...prev,
+      internships: prev.internships.filter(i => i.id !== id)
+    }));
+  };
+
+  const handleAddPartTimeJob = () => {
+    if (newPartTimeJob.company && newPartTimeJob.role) {
+      setEditProfile(prev => ({
+        ...prev,
+        partTimeJobs: [...prev.partTimeJobs, { ...newPartTimeJob, id: Date.now() }]
+      }));
+      setNewPartTimeJob({ company: '', role: '', duration: '', responsibilities: '' });
+    }
+  };
+
+  const handleRemovePartTimeJob = (id) => {
+    setEditProfile(prev => ({
+      ...prev,
+      partTimeJobs: prev.partTimeJobs.filter(j => j.id !== id)
+    }));
+  };
+
+  const handleAddActivity = () => {
+    if (newActivity.name) {
+      setEditProfile(prev => ({
+        ...prev,
+        activities: [...prev.activities, { ...newActivity, id: Date.now() }]
+      }));
+      setNewActivity({ name: '', role: '', duration: '', description: '' });
+    }
+  };
+
+  const handleRemoveActivity = (id) => {
+    setEditProfile(prev => ({
+      ...prev,
+      activities: prev.activities.filter(a => a.id !== id)
+    }));
+  };
+
   useEffect(() => {
     if (studentNotifications.length === 0) return;
     const unseen = studentNotifications.filter(n => !shownNotificationIds.has(n.id));
@@ -212,19 +300,19 @@ function StudentDashboard() {
 
   // Handlers
   const handleApply = (internship) => {
-    const newApplication = {
-      id: applications.length + 1,
-      internship,
-      status: 'pending',
-      date: new Date().toLocaleString(),
-      documents: []
-    };
-    setApplications(prev => [newApplication, ...prev]);
+    setApplyInternship(internship);
     setShowApplyModal(true);
+    setApplicationMessage('');
+    setUploadedFiles([]);
   };
 
   const handleFileChange = (e) => {
-    setUploadedFiles(Array.from(e.target.files));
+    const files = Array.from(e.target.files);
+    setUploadedFiles(prev => [...prev, ...files]);
+  };
+
+  const handleRemoveFile = (index) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmitApplication = (e) => {
@@ -237,12 +325,14 @@ function StudentDashboard() {
       status: 'Applied',
       appliedDate: new Date().toISOString().split('T')[0],
       lastUpdate: new Date().toISOString().split('T')[0],
-      files: uploadedFiles.map(f => ({ name: f.name, type: f.type }))
+      files: uploadedFiles.map(f => ({ name: f.name, type: f.type })),
+      message: applicationMessage
     }]);
     setNotification(`Application submitted for ${applyInternship.title} at ${applyInternship.company}!`);
     setShowApplyModal(false);
     setApplyInternship(null);
     setUploadedFiles([]);
+    setApplicationMessage('');
   };
 
   const handleSubmitReport = (reportId) => {
@@ -252,21 +342,71 @@ function StudentDashboard() {
 
   const handleEditProfileChange = (e) => {
     const { name, value } = e.target;
-    setEditProfile(f => ({ ...f, [name]: value }));
+    if (name.includes('.')) {
+      const [parent, child] = name.split('.');
+      setEditProfile(prev => ({
+        ...prev,
+        [parent]: {
+          ...prev[parent],
+          [child]: value
+        }
+      }));
+    } else {
+      setEditProfile(prev => ({
+        ...prev,
+        [name]: value
+      }));
+    }
   };
 
   const handleEditProfileSave = (e) => {
     e.preventDefault();
-    setStudentInfo({ ...editProfile });
+    setStudentInfo(editProfile);
     setShowEditProfile(false);
-    setNotification('Profile updated!');
+  };
+
+  const handleAddSkill = () => {
+    if (newSkill && !editProfile.skills.includes(newSkill)) {
+      setEditProfile(prev => ({
+        ...prev,
+        skills: [...prev.skills, newSkill]
+      }));
+      setNewSkill('');
+    }
+  };
+
+  const handleRemoveSkill = (index) => {
+    setEditProfile(prev => ({
+      ...prev,
+      skills: prev.skills.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleAddLanguage = () => {
+    if (newLanguage && !editProfile.languages.includes(newLanguage)) {
+      setEditProfile(prev => ({
+        ...prev,
+        languages: [...prev.languages, newLanguage]
+      }));
+      setNewLanguage('');
+    }
+  };
+
+  const handleRemoveLanguage = (index) => {
+    setEditProfile(prev => ({
+      ...prev,
+      languages: prev.languages.filter((_, i) => i !== index)
+    }));
   };
 
   // Filtered data
   const filteredInternships = availableInternships.filter(i =>
     (i.title.toLowerCase().includes(searchTerm.toLowerCase()) || i.company.toLowerCase().includes(searchTerm.toLowerCase())) &&
     (statusFilter === '' || i.status === statusFilter) &&
-    (locationFilter === '' || i.location === locationFilter)
+    (locationFilter === '' || i.location === locationFilter) &&
+    (industryFilter === '' || i.industry === industryFilter) &&
+    (durationFilter === '' || i.duration === durationFilter) &&
+    (paidFilter === '' || (paidFilter === 'paid' ? i.paid : !i.paid))
   );
 
   const filteredApplications = applications.filter(a =>
@@ -422,6 +562,29 @@ function StudentDashboard() {
     setAppointments(prev => prev.map(a => a.id === id ? { ...a, online: !a.online } : a));
   };
 
+  // Add handlers for profile tab
+  const handleEditProfile = () => {
+    setEditProfile({
+      ...studentInfo,
+      internships: Array.isArray(studentInfo.internships)
+        ? studentInfo.internships
+        : (typeof studentInfo.internships === 'string' && studentInfo.internships.trim() !== ''
+            ? studentInfo.internships.split(';').map((s, idx) => ({ id: Date.now() + idx, company: s, role: '', duration: '', responsibilities: '' }))
+            : []),
+      partTimeJobs: Array.isArray(studentInfo.partTimeJobs)
+        ? studentInfo.partTimeJobs
+        : (typeof studentInfo.partTimeJobs === 'string' && studentInfo.partTimeJobs.trim() !== ''
+            ? studentInfo.partTimeJobs.split(';').map((s, idx) => ({ id: Date.now() + idx, company: s, role: '', duration: '', responsibilities: '' }))
+            : []),
+      activities: Array.isArray(studentInfo.activities)
+        ? studentInfo.activities
+        : (typeof studentInfo.activities === 'string' && studentInfo.activities.trim() !== ''
+            ? studentInfo.activities.split(';').map((s, idx) => ({ id: Date.now() + idx, name: s, role: '', duration: '', description: '' }))
+            : [])
+    });
+    setShowEditProfile(true);
+  };
+
   return (
     <>
       <style>{`
@@ -482,12 +645,13 @@ function StudentDashboard() {
           <section className="student-card" aria-label="Student Dashboard Card" style={{ background: '#fff', borderRadius: 20, boxShadow: '0 8px 32px 0 rgba(30,58,138,0.13)', padding: '3.2rem 2.5rem', minWidth: 340, maxWidth: 650, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#1e293b', position: 'relative', zIndex: 2, marginTop: 0 }}>
             {/* Tabs */}
             <div className="student-tabs">
+              <button className={`student-tab-btn${tab === 'profile' ? ' active' : ''}`} onClick={() => setTab('profile')}>Profile</button>
               <button className={`student-tab-btn${tab === 'suggested' ? ' active' : ''}`} onClick={() => setTab('suggested')}>🏢 Suggested Companies</button>
               <button className={`student-tab-btn${tab === 'internships' ? ' active' : ''}`} onClick={() => setTab('internships')}><FaSearch style={{ marginRight: 6 }} /> Find Internships</button>
               <button className={`student-tab-btn${tab === 'applications' ? ' active' : ''}`} onClick={() => setTab('applications')}><FaBookmark style={{ marginRight: 6 }} /> My Applications</button>
               <button className={`student-tab-btn${tab === 'reports' ? ' active' : ''}`} onClick={() => setTab('reports')}><FaFileAlt style={{ marginRight: 6 }} /> Reports</button>
               <button className={`student-tab-btn${tab === 'statistics' ? ' active' : ''}`} onClick={() => setTab('statistics')}><FaChartBar style={{ marginRight: 6 }} /> Statistics</button>
-              <button className={`student-tab-btn${tab === 'myinternships' ? ' active' : ''}`} onClick={() => setTab('myinternships')}>🗂️ My Internships</button>
+              <button className={`student-tab-btn${tab === 'my-internships' ? ' active' : ''}`} onClick={() => setTab('my-internships')}>🗂️ My Internships</button>
               <button className={`student-tab-btn${tab === 'courses' ? ' active' : ''}`} onClick={() => setTab('courses')}>📚 Courses</button>
               <button className={`student-tab-btn${tab === 'videos' ? ' active' : ''}`} onClick={() => setTab('videos')}>🎥 Videos</button>
               <button className={`student-tab-btn${tab === 'notifications' ? ' active' : ''}`} onClick={() => setTab('notifications')}>
@@ -497,9 +661,32 @@ function StudentDashboard() {
               {isPROStudent && (
                 <button className={`student-tab-btn${tab === 'appointments' ? ' active' : ''}`} onClick={() => setTab('appointments')}>📅 Appointments</button>
               )}
-              <button className={`student-tab-btn${tab === 'completed' ? ' active' : ''}`} onClick={() => setTab('completed')}>✅ Completed Internships</button>
+              <button className={`student-tab-btn${tab === 'completed' ? ' active' : ''}`} onClick={() => setTab('completed')}>📝 Evaluation and Reporting</button>
             </div>
             <div className="student-section">
+              {/* Profile Tab */}
+              {tab === 'profile' && (
+                <>
+                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Profile</div>
+                  <div style={{ marginBottom: 10 }}><b>Name:</b> {studentInfo.name}</div>
+                  <div style={{ marginBottom: 10 }}><b>Email:</b> {studentInfo.email}</div>
+                  <div style={{ marginBottom: 10 }}><b>Major:</b> {studentInfo.major}</div>
+                  <div style={{ marginBottom: 10 }}><b>Semester:</b> {studentInfo.semester}</div>
+                  <div style={{ marginBottom: 10 }}><b>GPA:</b> {studentInfo.gpa}</div>
+                  <div style={{ marginBottom: 10 }}><b>Status:</b> {studentInfo.status}</div>
+                  <div style={{ marginBottom: 10 }}><b>Graduation Year:</b> {studentInfo.graduationYear}</div>
+                  <div style={{ marginBottom: 10 }}><b>Job Interests:</b> {studentInfo.jobInterests}</div>
+                  <div style={{ marginBottom: 10 }}><b>Internships:</b> {studentInfo.internships}</div>
+                  <div style={{ marginBottom: 10 }}><b>Part-time Jobs:</b> {studentInfo.partTimeJobs}</div>
+                  <div style={{ marginBottom: 10 }}><b>Activities:</b> {studentInfo.activities}</div>
+                  <div style={{ marginBottom: 10 }}><b>Bio:</b> {studentInfo.bio}</div>
+                  <div style={{ marginBottom: 10 }}><b>Skills:</b> {studentInfo.skills.join(', ')}</div>
+                  <div style={{ marginBottom: 10 }}><b>Languages:</b> {studentInfo.languages.join(', ')}</div>
+                  <div style={{ marginBottom: 10 }}><b>LinkedIn:</b> <a href={studentInfo.linkedin} target="_blank" rel="noopener noreferrer">{studentInfo.linkedin}</a></div>
+                  <div style={{ marginBottom: 10 }}><b>GitHub:</b> <a href={studentInfo.github} target="_blank" rel="noopener noreferrer">{studentInfo.github}</a></div>
+                  <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} onClick={handleEditProfile}>Edit Profile</button>
+                </>
+              )}
               {/* Suggested Companies Tab */}
               {tab === 'suggested' && (
                 <>
@@ -518,7 +705,7 @@ function StudentDashboard() {
               {/* Internships Tab */}
               {tab === 'internships' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
+                  <div style={{ marginBottom: 18, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                     <input className="explore-pill" placeholder="Search internships" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
                     <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
                       <option value=''>All Statuses</option>
@@ -529,6 +716,23 @@ function StudentDashboard() {
                       <option value='Cairo'>Cairo</option>
                       <option value='Remote'>Remote</option>
                       <option value='Hybrid'>Hybrid</option>
+                    </select>
+                    <select className="explore-pill" value={industryFilter} onChange={e => setIndustryFilter(e.target.value)}>
+                      <option value=''>All Industries</option>
+                      <option value='Software'>Software</option>
+                      <option value='Telecommunications'>Telecommunications</option>
+                      <option value='Engineering'>Engineering</option>
+                    </select>
+                    <select className="explore-pill" value={durationFilter} onChange={e => setDurationFilter(e.target.value)}>
+                      <option value=''>All Durations</option>
+                      <option value='2 months'>2 months</option>
+                      <option value='3 months'>3 months</option>
+                      <option value='4 months'>4 months</option>
+                    </select>
+                    <select className="explore-pill" value={paidFilter} onChange={e => setPaidFilter(e.target.value)}>
+                      <option value=''>Paid or Unpaid</option>
+                      <option value='paid'>Paid</option>
+                      <option value='unpaid'>Unpaid</option>
                     </select>
                   </div>
                   <ul className="student-card-list">
@@ -546,6 +750,47 @@ function StudentDashboard() {
     </li>
   ))}
 </ul>
+                  {/* Application Modal */}
+                  {showApplyModal && applyInternship && (
+                    <div className="student-modal-bg" style={{ zIndex: 2000 }}>
+                      <div className="student-modal" style={{ maxWidth: 500, width: '90%' }}>
+                        <h2 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Apply for {applyInternship.title} at {applyInternship.company}</h2>
+                        <form onSubmit={handleSubmitApplication}>
+                          <div style={{ marginBottom: 18 }}>
+                            <label style={{ color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>Cover Letter / Message</label>
+                            <textarea
+                              value={applicationMessage}
+                              onChange={e => setApplicationMessage(e.target.value)}
+                              placeholder="Write a message or cover letter..."
+                              style={{ width: '100%', minHeight: 80, borderRadius: 8, border: '1px solid #e2e8f0', padding: 10 }}
+                              required
+                            />
+                          </div>
+                          <div style={{ marginBottom: 18 }}>
+                            <label style={{ color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>Upload Documents (CV, certificates, etc.)</label>
+                            <input
+                              type="file"
+                              multiple
+                              onChange={handleFileChange}
+                              style={{ marginBottom: 10 }}
+                            />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                              {uploadedFiles.map((file, idx) => (
+                                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <span style={{ color: '#2563eb', fontSize: 15 }}>{file.name}</span>
+                                  <button type="button" onClick={() => handleRemoveFile(idx)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 16 }}>×</button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                            <button type="button" onClick={() => { setShowApplyModal(false); setApplyInternship(null); setApplicationMessage(''); setUploadedFiles([]); }} style={{ background: '#64748b', color: '#fff', padding: '8px 16px', borderRadius: 6, border: 'none', cursor: 'pointer' }}>Cancel</button>
+                            <button type="submit" style={{ background: '#2563eb', color: '#fff', padding: '8px 16px', borderRadius: 6, border: 'none', cursor: 'pointer' }}>Submit Application</button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  )}
                   {showInternshipDetails && (
                     <div className="student-modal-bg" onClick={() => setShowInternshipDetails(null)}>
                       <div className="student-modal" onClick={e => e.stopPropagation()}>
@@ -581,7 +826,23 @@ function StudentDashboard() {
                   <ul className="student-card-list">
                     {filteredApplications.map(a => (
                       <li key={a.id} className="student-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} <span className={`student-status-badge ${a.status}`}>{a.status}</span></div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} 
+                          <span style={{
+                            background: a.status === 'Accepted' ? '#dcfce7' : 
+                                       a.status === 'Rejected' ? '#fee2e2' :
+                                       a.status === 'Finalized' ? '#e0e7ff' : '#fef3c7',
+                            color: a.status === 'Accepted' ? '#16a34a' :
+                                   a.status === 'Rejected' ? '#dc2626' :
+                                   a.status === 'Finalized' ? '#2563eb' : '#d97706',
+                            padding: '4px 12px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500,
+                            marginLeft: 8
+                          }}>
+                            {a.status}
+                          </span>
+                        </div>
                         <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
                         <div><FaCalendarAlt style={{ marginRight: 6 }} /> Applied: {a.appliedDate}</div>
                         <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
@@ -682,132 +943,88 @@ function StudentDashboard() {
                 </>
               )}
               {/* My Internships Tab */}
-              {tab === 'myinternships' && (
+              {tab === 'my-internships' && (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>My Internships</div>
-                  <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
-                    <select value={internshipStatusFilter} onChange={e => setInternshipStatusFilter(e.target.value)} style={{ padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }}>
-                      <option value="all">All Statuses</option>
-                      <option value="Current Intern">Current Intern</option>
-                      <option value="Internship Complete">Internship Complete</option>
-                      <option value="Accepted">Accepted</option>
+                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
+                    <input className="explore-pill" placeholder="Search internships" value={internshipSearch} onChange={e => setInternshipSearch(e.target.value)} />
+                    <select className="explore-pill" value={internshipStatusFilter} onChange={e => setInternshipStatusFilter(e.target.value)}>
+                      <option value='all'>All Statuses</option>
+                      <option value='Current Intern'>Current Internships</option>
+                      <option value='Internship Complete'>Completed Internships</option>
                     </select>
-                    <input type="date" value={internshipStartDate} onChange={e => setInternshipStartDate(e.target.value)} style={{ padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }} placeholder="Start Date" />
-                    <input type="date" value={internshipEndDate} onChange={e => setInternshipEndDate(e.target.value)} style={{ padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }} placeholder="End Date" />
+                    <input type="date" className="explore-pill" value={internshipStartDate} onChange={e => setInternshipStartDate(e.target.value)} />
+                    <input type="date" className="explore-pill" value={internshipEndDate} onChange={e => setInternshipEndDate(e.target.value)} />
                   </div>
-      <input
-        type="text"
-                    placeholder="Search by job title or company name..."
-                    value={internshipSearch}
-                    onChange={e => setInternshipSearch(e.target.value)}
-                    style={{ marginBottom: 18, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0', width: '100%' }}
-                  />
+
+                  {/* Current Internships */}
                   <div style={{ fontWeight: 600, color: '#059669', marginBottom: 8 }}>Current Internships</div>
                   <ul className="student-card-list">
                     {filteredCurrentInternships.length === 0 && <li className="student-card-item">No current internships found.</li>}
-                    {filteredCurrentInternships.map(a => {
-                      const reportObj = internshipReports.find(r => r.internshipId === a.id);
-                      const appealObj = reportAppeals.find(ap => ap.internshipId === a.id);
-                      return (
+                    {filteredCurrentInternships.map(a => (
                         <li key={a.id} className="student-card-item">
-                          <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} <span className={`student-status-badge ${a.status}`}>{a.status}</span></div>
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} 
+                          <span style={{
+                            background: '#dcfce7',
+                            color: '#16a34a',
+                            padding: '4px 12px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500,
+                            marginLeft: 8
+                          }}>
+                            {a.status}
+                          </span>
+                        </div>
                           <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
-                          <div><FaCalendarAlt style={{ marginRight: 6 }} /> Start: {a.appliedDate}</div>
-                          <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
-                          <div className="actions">
-                            <button className="student-tab-btn" onClick={() => setShowApplicationDetails(a)}>View Details</button>
+                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> Start: {a.startDate}</div>
+                        <div><FaClock style={{ marginRight: 6 }} /> End: {a.endDate}</div>
+                        <div><FaUser style={{ marginRight: 6 }} /> Mentor: {a.mentor}</div>
+                        {a.progress && (
+                          <div style={{ marginTop: 8 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                              <span style={{ fontSize: 14, color: '#64748b' }}>Progress</span>
+                              <span style={{ fontSize: 14, color: '#64748b' }}>{a.progress}%</span>
                           </div>
-                          {reportObj && (['flagged', 'rejected'].includes((reportObj.status || '').toLowerCase())) && (
-                            <>
-                              <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 8 }} onClick={() => handleOpenAppealModal(a)}>Appeal Decision</button>
-                              {appealObj && <div style={{ marginTop: 8, fontSize: 15, color: '#2563eb' }}><b>Your Appeal:</b> {appealObj.message}</div>}
-                            </>
-                          )}
-                          {selectedCourses.length > 0 && (
-                            <div style={{ marginTop: 8, fontSize: 15 }}><b>Courses that helped:</b>
-                              <ul style={{ margin: 0, paddingLeft: 18 }}>
-                                {selectedCourses.map(id => {
-                                  const course = courses.find(c => c.id === id);
-                                  return <li key={id}>{course ? course.name : ''}</li>;
-                                })}
-                              </ul>
+                            <div style={{ height: 8, background: '#e2e8f0', borderRadius: 4, overflow: 'hidden' }}>
+                              <div style={{ width: `${a.progress}%`, height: '100%', background: '#2563eb', borderRadius: 4 }} />
+                            </div>
                             </div>
                           )}
                         </li>
-                      );
-                    })}
+                    ))}
                   </ul>
+
+                  {/* Past Internships */}
                   <div style={{ fontWeight: 600, color: '#2563eb', margin: '24px 0 8px 0' }}>Past Internships</div>
                   <ul className="student-card-list">
                     {filteredPastInternships.length === 0 && <li className="student-card-item">No past internships found.</li>}
                     {filteredPastInternships.map(a => (
-                      <li key={a.id} className="student-card-item" style={{ cursor: 'pointer', background: selectedCompletedInternshipId === a.id ? '#e0e7ff' : undefined }} onClick={() => setSelectedCompletedInternshipId(a.id)}>
-                          <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} <span className={`student-status-badge ${a.status}`}>{a.status}</span></div>
+                        <li key={a.id} className="student-card-item">
+                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{a.title} 
+                          <span style={{
+                            background: '#e0e7ff',
+                            color: '#2563eb',
+                            padding: '4px 12px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500,
+                            marginLeft: 8
+                          }}>
+                            {a.status}
+                          </span>
+                        </div>
                           <div><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
-                          <div><FaCalendarAlt style={{ marginRight: 6 }} /> Start: {a.appliedDate}</div>
-                          <div><FaClock style={{ marginRight: 6 }} /> Last Update: {a.lastUpdate}</div>
-                      </li>
+                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> Start: {a.startDate}</div>
+                        <div><FaClock style={{ marginRight: 6 }} /> End: {a.endDate}</div>
+                        <div><FaUser style={{ marginRight: 6 }} /> Mentor: {a.mentor}</div>
+                        {a.finalGrade && (
+                          <div style={{ marginTop: 8, fontSize: 14, color: '#64748b' }}>
+                            Final Grade: <span style={{ color: '#16a34a', fontWeight: 600 }}>{a.finalGrade}</span>
+                            </div>
+                          )}
+                        </li>
                     ))}
                   </ul>
-                  {selectedCompletedInternshipId ? (() => {
-                    const a = filteredPastInternships.find(i => i.id === selectedCompletedInternshipId);
-                    const reportObj = internshipReports.find(r => r.internshipId === a.id);
-                    const evalObj = evaluations.find(e => e.internId === a.id);
-                    return (
-                      <div style={{ marginTop: 24, background: '#fff', borderRadius: 12, padding: 24, boxShadow: '0 2px 12px #2563eb22' }}>
-                        {/* Evaluation Section */}
-                        <div style={{ marginTop: 12, marginBottom: 12 }}>
-                          <b>Company Evaluation:</b>
-                          {evalObj ? (
-                            <div>
-                              <div>Rating: {evalObj.rating} ★</div>
-                              <div>Comments: {evalObj.comments}</div>
-                              <div>Recommend: {evalObj.recommend === 'yes' ? 'Yes' : 'No'}</div>
-                              <button className="student-tab-btn" onClick={() => { setEvalEdit(a); setShowEvalModal(true); }}>Edit</button>
-                              <button className="student-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => setEvaluations(prev => prev.filter(e => e.internId !== a.id))}>Delete</button>
-                          </div>
-                          ) : (
-                            <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => { setEvalEdit(a); setShowEvalModal(true); }}>Add Evaluation</button>
-                          )}
-                          <div style={{ fontSize: 13, color: '#64748b' }}>This can only be done once.</div>
-                              </div>
-                        {/* Report Section */}
-                        <div style={{ marginTop: 12, marginBottom: 12 }}>
-                          <b>Internship Report:</b>
-                          {reportObj && reportObj.finalized ? (
-                            <div>
-                              <div><b>Title:</b> {reportObj.title}</div>
-                              <div><b>Introduction:</b> {reportObj.intro}</div>
-                              <div><b>Body:</b> {reportObj.body}</div>
-                              <div style={{ color: '#059669', fontWeight: 600 }}>Finalized</div>
-                              </div>
-                          ) : (
-                            <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => { setReportEdit(a); setShowReportModal(true); }}>Add/Edit Report</button>
-                              )}
-                          {reportObj && !reportObj.finalized && (
-                            <button className="student-tab-btn" style={{ background: '#059669', color: '#fff', marginLeft: 10 }} onClick={() => setInternshipReports(prev => prev.map(r => r.internshipId === a.id ? { ...r, finalized: true } : r))}>Finalize Report</button>
-                          )}
-                        </div>
-                        {/* Courses Section */}
-                        <div style={{ marginTop: 12, marginBottom: 12 }}>
-                          <b>Courses that helped during internship:</b>
-                              <ul style={{ margin: 0, paddingLeft: 18 }}>
-                            {courses.map(course => (
-                              <li key={course.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <input
-                                  type="checkbox"
-                                  checked={selectedCourses.includes(course.id)}
-                                  onChange={() => setSelectedCourses(prev => prev.includes(course.id) ? prev.filter(id => id !== course.id) : [...prev, course.id])}
-                                  disabled={reportObj && reportObj.finalized}
-                                />
-                                <span>{course.name}</span>
-                        </li>
-                            ))}
-                  </ul>
-                      </div>
-                    </div>
-                    );
-                  })() : <div style={{ marginTop: 24, color: '#64748b', fontWeight: 500 }}>Select a completed internship to view and submit your evaluation, report, and courses.</div>}
                 </>
               )}
               {/* Courses Tab */}
@@ -878,8 +1095,8 @@ function StudentDashboard() {
               )}
               {/* Completed Internships Tab */}
               {tab === 'completed' && (
-                <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Completed Internships</div>
+                <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', color: '#1e293b' }}>
+                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Evaluation and Reporting</div>
                   <ul className="student-card-list">
                     {filteredPastInternships.length === 0 && <li className="student-card-item">No completed internships found.</li>}
                     {filteredPastInternships.map(a => (
@@ -907,12 +1124,12 @@ function StudentDashboard() {
                               <div>Recommend: {evalObj.recommend === 'yes' ? 'Yes' : 'No'}</div>
                               <button className="student-tab-btn" onClick={() => { setEvalEdit(a); setShowEvalModal(true); }}>Edit</button>
                               <button className="student-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => setEvaluations(prev => prev.filter(e => e.internId !== a.id))}>Delete</button>
-                            </div>
+                          </div>
                           ) : (
                             <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => { setEvalEdit(a); setShowEvalModal(true); }}>Add Evaluation</button>
                           )}
                           <div style={{ fontSize: 13, color: '#64748b' }}>This can only be done once.</div>
-                        </div>
+                              </div>
                         {/* Report Section */}
                         <div style={{ marginTop: 12, marginBottom: 12 }}>
                           <b>Internship Report:</b>
@@ -922,10 +1139,10 @@ function StudentDashboard() {
                               <div><b>Introduction:</b> {reportObj.intro}</div>
                               <div><b>Body:</b> {reportObj.body}</div>
                               <div style={{ color: '#059669', fontWeight: 600 }}>Finalized</div>
-                            </div>
+                              </div>
                           ) : (
                             <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => { setReportEdit(a); setShowReportModal(true); }}>Add/Edit Report</button>
-                          )}
+                              )}
                           {reportObj && !reportObj.finalized && (
                             <button className="student-tab-btn" style={{ background: '#059669', color: '#fff', marginLeft: 10 }} onClick={() => setInternshipReports(prev => prev.map(r => r.internshipId === a.id ? { ...r, finalized: true } : r))}>Finalize Report</button>
                           )}
@@ -933,7 +1150,7 @@ function StudentDashboard() {
                         {/* Courses Section */}
                         <div style={{ marginTop: 12, marginBottom: 12 }}>
                           <b>Courses that helped during internship:</b>
-                          <ul style={{ margin: 0, paddingLeft: 18 }}>
+                              <ul style={{ margin: 0, paddingLeft: 18 }}>
                             {courses.map(course => (
                               <li key={course.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <input
@@ -943,14 +1160,14 @@ function StudentDashboard() {
                                   disabled={reportObj && reportObj.finalized}
                                 />
                                 <span>{course.name}</span>
-                              </li>
+                        </li>
                             ))}
-                          </ul>
-                        </div>
+                  </ul>
                       </div>
+                    </div>
                     );
                   })() : <div style={{ marginTop: 24, color: '#64748b', fontWeight: 500 }}>Select a completed internship to view and submit your evaluation, report, and courses.</div>}
-                </>
+                </div>
               )}
               {/* Appointments Tab */}
               {tab === 'appointments' && isPROStudent && (
@@ -1000,40 +1217,622 @@ function StudentDashboard() {
         <div className="student-toast"><FaInfoCircle /> {notification}</div>
       )}
       {showEditProfile && (
-        <div className="student-modal-bg" onClick={() => setShowEditProfile(false)}>
-          <div className="student-modal" onClick={e => e.stopPropagation()}>
-            <h3>Edit Profile</h3>
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: '30px',
+            borderRadius: 12,
+            width: '90%',
+            maxWidth: '800px',
+            maxHeight: '90vh',
+            overflow: 'auto'
+          }}>
+            <h2 style={{ color: '#1e293b', fontSize: 24, marginBottom: 24 }}>Edit Profile</h2>
             <form onSubmit={handleEditProfileSave}>
-              <input name="name" value={editProfile.name} onChange={handleEditProfileChange} placeholder="Name" style={{ width: '100%', marginBottom: 10 }} />
-              <input name="email" value={editProfile.email} onChange={handleEditProfileChange} placeholder="Email" style={{ width: '100%', marginBottom: 10 }} />
-              <select 
-                name="major" 
-                value={editProfile.major} 
-                onChange={handleEditProfileChange} 
-                style={{ width: '100%', marginBottom: 10, padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
-              >
-                <option value="">Select Major</option>
-                {availableMajors.map((major) => (
-                  <option key={major} value={major}>{major}</option>
+              {/* Basic Information */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Basic Information</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Name</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={editProfile.name}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Email</label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={editProfile.email}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Major</label>
+                    <select
+                      name="major"
+                      value={editProfile.major}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    >
+                      <option value="">Select Major</option>
+                      {availableMajors.map((major) => (
+                        <option key={major} value={major}>{major}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Semester</label>
+                    <select
+                      name="semester"
+                      value={editProfile.semester}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    >
+                      <option value="">Select Semester</option>
+                      {[...Array(10)].map((_, i) => (
+                        <option key={i + 1} value={i + 1}>Semester {i + 1}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Job Interests */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Job Interests</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Primary Interest</label>
+                    <input
+                      type="text"
+                      name="jobInterests.primary"
+                      value={editProfile.jobInterests.primary}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Secondary Interest</label>
+                    <input
+                      type="text"
+                      name="jobInterests.secondary"
+                      value={editProfile.jobInterests.secondary}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Preferred Roles</label>
+                    <input
+                      type="text"
+                      name="jobInterests.preferredRoles"
+                      value={editProfile.jobInterests.preferredRoles}
+                      onChange={handleEditProfileChange}
+                      placeholder="Comma-separated roles"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Preferred Industries</label>
+                    <input
+                      type="text"
+                      name="jobInterests.preferredIndustries"
+                      value={editProfile.jobInterests.preferredIndustries}
+                      onChange={handleEditProfileChange}
+                      placeholder="Comma-separated industries"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Bio */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Bio</h3>
+                <textarea
+                  name="bio"
+                  value={editProfile.bio}
+                  onChange={handleEditProfileChange}
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: 6,
+                    border: '1px solid #e2e8f0',
+                    minHeight: '100px'
+                  }}
+                />
+              </div>
+
+              {/* Skills and Languages */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Skills & Languages</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Skills</label>
+                    <input
+                      type="text"
+                      name="skills"
+                      value={editProfile.skills.join(', ')}
+                      onChange={handleEditProfileChange}
+                      placeholder="Comma-separated skills"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Languages</label>
+                    <input
+                      type="text"
+                      name="languages"
+                      value={editProfile.languages.join(', ')}
+                      onChange={handleEditProfileChange}
+                      placeholder="Comma-separated languages"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Links */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Social Links</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>LinkedIn</label>
+                    <input
+                      type="url"
+                      name="linkedin"
+                      value={editProfile.linkedin}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>GitHub</label>
+                    <input
+                      type="url"
+                      name="github"
+                      value={editProfile.github}
+                      onChange={handleEditProfileChange}
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Internships Section */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Previous Internships</h3>
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 12 }}>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Company</label>
+                      <input
+                        type="text"
+                        value={newInternship.company}
+                        onChange={e => setNewInternship(prev => ({ ...prev, company: e.target.value }))}
+                        placeholder="Company name"
+                        style={{
+                          width: '100%',
+                          padding: '8px',
+                          borderRadius: 6,
+                          border: '1px solid #e2e8f0'
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Role</label>
+                      <input
+                        type="text"
+                        value={newInternship.role}
+                        onChange={e => setNewInternship(prev => ({ ...prev, role: e.target.value }))}
+                        placeholder="Your role"
+                        style={{
+                          width: '100%',
+                          padding: '8px',
+                          borderRadius: 6,
+                          border: '1px solid #e2e8f0'
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Duration</label>
+                    <input
+                      type="text"
+                      value={newInternship.duration}
+                      onChange={e => setNewInternship(prev => ({ ...prev, duration: e.target.value }))}
+                      placeholder="e.g., Summer 2023, 3 months"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Responsibilities</label>
+                    <textarea
+                      value={newInternship.responsibilities}
+                      onChange={e => setNewInternship(prev => ({ ...prev, responsibilities: e.target.value }))}
+                      placeholder="Describe your responsibilities and achievements"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0',
+                        minHeight: '80px'
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddInternship}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add Internship
+                  </button>
+                </div>
+                {Array.isArray(editProfile.internships) && editProfile.internships.map(internship => (
+                  <div key={internship.id} style={{ background: '#f8fafc', padding: 12, borderRadius: 6, marginBottom: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{internship.role} at {internship.company}</div>
+                        <div style={{ color: '#64748b', fontSize: 14 }}>{internship.duration}</div>
+                        <div style={{ marginTop: 4, fontSize: 14 }}>{internship.responsibilities}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveInternship(internship.id)}
+                        style={{
+                          background: '#ef4444',
+                          color: '#fff',
+                          padding: '4px 8px',
+                          borderRadius: 4,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: 12
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
                 ))}
-              </select>
-              <select 
-                name="semester" 
-                value={editProfile.semester} 
-                onChange={handleEditProfileChange} 
-                style={{ width: '100%', marginBottom: 10, padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}
-              >
-                <option value="">Select Semester</option>
-                {[...Array(10)].map((_, i) => (
-                  <option key={i + 1} value={i + 1}>Semester {i + 1}</option>
+              </div>
+
+              {/* Part-time Jobs Section */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>Part-time Jobs</h3>
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 12 }}>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Company</label>
+                      <input
+                        type="text"
+                        value={newPartTimeJob.company}
+                        onChange={e => setNewPartTimeJob(prev => ({ ...prev, company: e.target.value }))}
+                        placeholder="Company name"
+                        style={{
+                          width: '100%',
+                          padding: '8px',
+                          borderRadius: 6,
+                          border: '1px solid #e2e8f0'
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Role</label>
+                      <input
+                        type="text"
+                        value={newPartTimeJob.role}
+                        onChange={e => setNewPartTimeJob(prev => ({ ...prev, role: e.target.value }))}
+                        placeholder="Your role"
+                        style={{
+                          width: '100%',
+                          padding: '8px',
+                          borderRadius: 6,
+                          border: '1px solid #e2e8f0'
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Duration</label>
+                    <input
+                      type="text"
+                      value={newPartTimeJob.duration}
+                      onChange={e => setNewPartTimeJob(prev => ({ ...prev, duration: e.target.value }))}
+                      placeholder="e.g., 2022-2023, 1 year"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Responsibilities</label>
+                    <textarea
+                      value={newPartTimeJob.responsibilities}
+                      onChange={e => setNewPartTimeJob(prev => ({ ...prev, responsibilities: e.target.value }))}
+                      placeholder="Describe your responsibilities and achievements"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0',
+                        minHeight: '80px'
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddPartTimeJob}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add Part-time Job
+                  </button>
+                </div>
+                {Array.isArray(editProfile.partTimeJobs) && editProfile.partTimeJobs.map(job => (
+                  <div key={job.id} style={{ background: '#f8fafc', padding: 12, borderRadius: 6, marginBottom: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{job.role} at {job.company}</div>
+                        <div style={{ color: '#64748b', fontSize: 14 }}>{job.duration}</div>
+                        <div style={{ marginTop: 4, fontSize: 14 }}>{job.responsibilities}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePartTimeJob(job.id)}
+                        style={{
+                          background: '#ef4444',
+                          color: '#fff',
+                          padding: '4px 8px',
+                          borderRadius: 4,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: 12
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
                 ))}
-              </select>
-              <input name="jobInterests" value={editProfile.jobInterests} onChange={handleEditProfileChange} placeholder="Job Interests" style={{ width: '100%', marginBottom: 10 }} />
-              <input name="internships" value={editProfile.internships} onChange={handleEditProfileChange} placeholder="Internships" style={{ width: '100%', marginBottom: 10 }} />
-              <input name="partTimeJobs" value={editProfile.partTimeJobs} onChange={handleEditProfileChange} placeholder="Part-time Jobs" style={{ width: '100%', marginBottom: 10 }} />
-              <input name="activities" value={editProfile.activities} onChange={handleEditProfileChange} placeholder="Activities" style={{ width: '100%', marginBottom: 10 }} />
-              <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} type="submit">Save</button>
-              <button className="student-tab-btn" style={{ marginTop: 10, marginLeft: 10 }} type="button" onClick={() => setShowEditProfile(false)}>Cancel</button>
+              </div>
+
+              {/* Activities Section */}
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ color: '#475569', fontSize: 18, marginBottom: 16 }}>College Activities</h3>
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Activity Name</label>
+                    <input
+                      type="text"
+                      value={newActivity.name}
+                      onChange={e => setNewActivity(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="e.g., Robotics Club, Student Council"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Your Role</label>
+                    <input
+                      type="text"
+                      value={newActivity.role}
+                      onChange={e => setNewActivity(prev => ({ ...prev, role: e.target.value }))}
+                      placeholder="e.g., Team Lead, Member"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Duration</label>
+                    <input
+                      type="text"
+                      value={newActivity.duration}
+                      onChange={e => setNewActivity(prev => ({ ...prev, duration: e.target.value }))}
+                      placeholder="e.g., 2022-2023, 2 semesters"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0'
+                      }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Description</label>
+                    <textarea
+                      value={newActivity.description}
+                      onChange={e => setNewActivity(prev => ({ ...prev, description: e.target.value }))}
+                      placeholder="Describe your involvement and achievements"
+                      style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 6,
+                        border: '1px solid #e2e8f0',
+                        minHeight: '80px'
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddActivity}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Add Activity
+                  </button>
+                </div>
+                {Array.isArray(editProfile.activities) && editProfile.activities.map(activity => (
+                  <div key={activity.id} style={{ background: '#f8fafc', padding: 12, borderRadius: 6, marginBottom: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{activity.name}</div>
+                        <div style={{ color: '#64748b', fontSize: 14 }}>Role: {activity.role}</div>
+                        <div style={{ color: '#64748b', fontSize: 14 }}>Duration: {activity.duration}</div>
+                        <div style={{ marginTop: 4, fontSize: 14 }}>{activity.description}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveActivity(activity.id)}
+                        style={{
+                          background: '#ef4444',
+                          color: '#fff',
+                          padding: '4px 8px',
+                          borderRadius: 4,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: 12
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Form Actions */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                <button
+                  type="button"
+                  onClick={() => setShowEditProfile(false)}
+                  style={{
+                    background: '#64748b',
+                    color: '#fff',
+                    padding: '8px 16px',
+                    borderRadius: 6,
+                    border: 'none',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    background: '#2563eb',
+                    color: '#fff',
+                    padding: '8px 16px',
+                    borderRadius: 6,
+                    border: 'none',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Save Changes
+                </button>
+              </div>
             </form>
           </div>
         </div>
@@ -1174,6 +1973,21 @@ function StudentDashboard() {
           <span>{studentNotifications[activeNotificationIndex].message}</span>
           <button onClick={handleDismissNotificationPopup} style={{ marginLeft: 18, background: 'none', border: 'none', color: '#fff', fontSize: 22, cursor: 'pointer' }}>&times;</button>
     </div>
+      )}
+      {/* Add a new tab for viewing a short video about internships */}
+      {tab === 'internshipVideo' && (
+        <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+          <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Internship Video</h2>
+          <p style={{ marginBottom: 16, color: '#475569' }}>Watch this short video to learn about the kinds of internships that count towards your internship requirement based on your major.</p>
+          <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', maxWidth: '100%', marginBottom: 16 }}>
+            <iframe
+              src="https://www.youtube.com/embed/your-video-id"
+              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
+              allowFullScreen
+              title="Internship Video"
+            />
+          </div>
+        </div>
       )}
     </>
   );

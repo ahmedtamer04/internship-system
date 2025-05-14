@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaUserGraduate, FaCalendarAlt, FaChartBar, FaCheckCircle, FaEnvelope, FaDownload, FaInfoCircle, FaBriefcase, FaUserPlus, FaClipboardList, FaPlus, FaClock, FaSearch, FaFilter, FaBuilding, FaMoneyBillWave } from 'react-icons/fa';
+import { FaUserGraduate, FaCalendarAlt, FaChartBar, FaCheckCircle, FaEnvelope, FaDownload, FaInfoCircle, FaBriefcase, FaUserPlus, FaClipboardList, FaPlus, FaClock, FaSearch, FaFilter, FaBuilding, FaMoneyBillWave, FaFileUpload, FaTimes, FaMapMarkerAlt } from 'react-icons/fa';
 import siemensLogo from '../assets/Siemens.jpg';
 import InternshipPostForm from '../components/InternshipPostForm';
 import DocumentUpload from '../components/DocumentUpload';
@@ -74,7 +74,7 @@ function CompanyDashboard() {
       name: 'Ahmed Hassan', 
       major: 'Computer Engineering', 
       semester: 8, 
-      applicationStatus: 'Applied',
+      applicationStatus: ' ',
       internshipStatus: 'Not Started',
       email: 'ahmed.h@guc.edu.eg', 
       internship: 'Software Development Intern', 
@@ -87,7 +87,7 @@ function CompanyDashboard() {
       name: 'Sara Mahmoud', 
       major: 'Mechatronics Engineering', 
       semester: 7, 
-      applicationStatus: 'Applied',
+      applicationStatus: ' ',
       internshipStatus: 'Not Started',
       email: 'sara.m@guc.edu.eg', 
       internship: 'Automation Engineering Intern', 
@@ -687,31 +687,294 @@ function CompanyDashboard() {
               {/* Internships Tab */}
               {tab === 'internships' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <input className="explore-pill" placeholder="Search internships" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-                    <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                  {/* Header Section with Stats */}
+                  <div className="dashboard-header" style={{ 
+                    background: '#f8fafc', 
+                    padding: '20px', 
+                    borderRadius: '12px',
+                    marginBottom: '24px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h2 style={{ color: '#1e293b', margin: 0 }}>Internship Positions</h2>
+                      <button 
+                        className="company-tab-btn scad-btn" 
+                        style={{ 
+                          background: '#2563eb', 
+                          color: '#fff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          padding: '10px 16px',
+                          transition: 'all 0.2s ease'
+                        }} 
+                        onClick={handleNewInternship}
+                      >
+                        <FaPlus /> New Position
+                      </button>
+                    </div>
+                    <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Active Positions</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {internships.filter(i => i.status === 'Active').length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Total Applicants</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {internships.reduce((sum, i) => sum + i.applicants, 0)}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Completed</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {internships.filter(i => i.status === 'Completed').length}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Search and Filter Section */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '24px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '16px', 
+                      flexWrap: 'wrap',
+                      alignItems: 'center'
+                    }}>
+                      <div style={{ 
+                        flex: '1', 
+                        minWidth: '300px', 
+                        position: 'relative',
+                        background: '#f8fafc',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0'
+                      }}>
+                        <FaSearch style={{ 
+                          position: 'absolute', 
+                          left: '12px', 
+                          top: '50%', 
+                          transform: 'translateY(-50%)',
+                          color: '#64748b'
+                        }} />
+                        <input 
+                          className="explore-pill" 
+                          placeholder="Search internships..." 
+                          value={searchTerm} 
+                          onChange={e => setSearchTerm(e.target.value)}
+                          style={{ 
+                            width: '100%',
+                            padding: '12px 12px 12px 40px',
+                            border: 'none',
+                            background: 'transparent',
+                            fontSize: '14px',
+                            color: '#1e293b'
+                          }}
+                        />
+                      </div>
+                      <div style={{ 
+                        display: 'flex',
+                        gap: '12px',
+                        flexWrap: 'wrap'
+                      }}>
+                        <select 
+                          className="explore-pill" 
+                          value={statusFilter} 
+                          onChange={e => setStatusFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#f8fafc',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer'
+                          }}
+                        >
                       <option value=''>All Statuses</option>
                       <option value='Active'>Active</option>
                       <option value='Draft'>Draft</option>
                       <option value='Completed'>Completed</option>
                     </select>
-                    <button className="company-tab-btn scad-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={handleNewInternship}><FaPlus style={{ marginRight: 6 }} /> New Position</button>
+                        <button 
+                          className="company-tab-btn" 
+                          style={{ 
+                            background: '#2563eb',
+                            color: '#fff',
+                            padding: '12px 24px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                          onClick={handleNewInternship}
+                        >
+                          <FaPlus /> New Position
+                        </button>
                   </div>
-                  <ul className="company-card-list">
+                    </div>
+                  </div>
+
+                  {/* Internships List */}
+                  {filteredInternships.length === 0 ? (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      padding: '48px 24px',
+                      background: '#f8fafc',
+                      borderRadius: '12px',
+                      border: '1px dashed #cbd5e1'
+                    }}>
+                      <FaBriefcase style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                      <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Internships Found</h3>
+                      <p style={{ color: '#64748b', marginBottom: '24px' }}>
+                        {searchTerm || statusFilter ? 
+                          'Try adjusting your search or filters' : 
+                          'Create your first internship position to get started'}
+                      </p>
+                      {!searchTerm && !statusFilter && (
+                        <button 
+                          className="company-tab-btn scad-btn" 
+                          style={{ background: '#2563eb', color: '#fff' }} 
+                          onClick={handleNewInternship}
+                        >
+                          <FaPlus style={{ marginRight: '8px' }} /> Create New Position
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <ul className="company-card-list" style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
                     {filteredInternships.map(i => (
-                      <li key={i.id} className="company-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{i.title} <span className={`company-status-badge ${i.status}`}>{i.status}</span></div>
-                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> {i.duration} • {i.startDate} to {i.endDate}</div>
-                        <div><FaUserGraduate style={{ marginRight: 6 }} /> {i.applicants} Applicants</div>
-                        <div><b>Requirements:</b> {i.requirements}</div>
-                        <div className="actions">
-                          <button className="company-tab-btn" onClick={() => setShowInternshipDetails(i)}>View Details</button>
-                          <button className="company-tab-btn" style={{ background: '#fbbf24', color: '#fff' }} onClick={() => handleEditInternship(i)}>Edit</button>
-                          <button className="company-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleDeleteInternship(i.id)}>Delete</button>
+                        <li key={i.id} className="company-card-item" style={{ 
+                          background: '#fff',
+                          borderRadius: '12px',
+                          padding: '20px',
+                          border: '1px solid #e2e8f0',
+                          transition: 'all 0.2s ease',
+                          position: 'relative',
+                          ':hover': {
+                            transform: 'translateY(-2px)',
+                            boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
+                          }
+                        }}>
+                          <div style={{ 
+                            position: 'absolute', 
+                            top: '12px', 
+                            right: '12px',
+                            padding: '4px 8px',
+                            borderRadius: '6px',
+                            fontSize: '12px',
+                            fontWeight: '600',
+                            background: i.status === 'Active' ? '#dcfce7' : 
+                                       i.status === 'Draft' ? '#fef3c7' : '#fee2e2',
+                            color: i.status === 'Active' ? '#166534' : 
+                                   i.status === 'Draft' ? '#92400e' : '#991b1b'
+                          }}>
+                            {i.status}
+                          </div>
+                          
+                          <h3 style={{ 
+                            color: '#1e293b', 
+                            fontSize: '18px', 
+                            fontWeight: '600',
+                            marginBottom: '12px',
+                            paddingRight: '80px'
+                          }}>
+                            {i.title}
+                          </h3>
+                          
+                          <div style={{ 
+                            display: 'flex', 
+                            flexDirection: 'column', 
+                            gap: '8px',
+                            marginBottom: '16px'
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#475569' }}>
+                              <FaCalendarAlt /> {i.duration}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#475569' }}>
+                              <FaUserGraduate /> {i.applicants} Applicants
+                            </div>
+                            <div style={{ color: '#475569', fontSize: '14px' }}>
+                              <strong>Requirements:</strong> {i.requirements}
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex', 
+                            gap: '8px',
+                            marginTop: '16px',
+                            borderTop: '1px solid #e2e8f0',
+                            paddingTop: '16px'
+                          }}>
+                            <button 
+                              className="company-tab-btn" 
+                              onClick={() => setShowInternshipDetails(i)}
+                              style={{ flex: 1 }}
+                            >
+                              View Details
+                            </button>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                background: '#fbbf24', 
+                                color: '#fff',
+                                flex: 1
+                              }} 
+                              onClick={() => handleEditInternship(i)}
+                            >
+                              Edit
+                            </button>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                background: '#dc2626', 
+                                color: '#fff',
+                                flex: 1
+                              }} 
+                              onClick={() => {
+                                if (window.confirm('Are you sure you want to delete this internship position?')) {
+                                  handleDeleteInternship(i.id);
+                                }
+                              }}
+                            >
+                              Delete
+                            </button>
                         </div>
                       </li>
                     ))}
                   </ul>
+                  )}
+
+                  {/* Modals remain unchanged */}
                   {showInternshipDetails && (
                     <div className="company-modal-bg" onClick={() => setShowInternshipDetails(null)}>
                       <div className="company-modal" onClick={e => e.stopPropagation()}>
@@ -745,279 +1008,1139 @@ function CompanyDashboard() {
               {/* Applicants Tab */}
               {tab === 'applicants' && (
                 <>
-                  <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>Applicants</div>
-                  {/* Search and filter controls */}
-                  <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
+                  {/* Header Section with Stats */}
+                  <div className="dashboard-header" style={{ 
+                    background: '#f8fafc', 
+                    padding: '20px', 
+                    borderRadius: '12px',
+                    marginBottom: '24px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h2 style={{ color: '#1e293b', margin: 0 }}>Applicant Management</h2>
+                    </div>
+                    <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Total Applicants</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {applicants.length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Current Interns</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {applicants.filter(a => a.internshipStatus === 'Current Intern').length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Completed</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {applicants.filter(a => a.internshipStatus === 'Internship Complete').length}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Search and Filter Section - Applicants Tab */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '24px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '16px', 
+                      flexWrap: 'wrap',
+                      alignItems: 'center'
+                    }}>
+                      <div style={{ 
+                        flex: '1', 
+                        minWidth: '300px', 
+                        position: 'relative',
+                        background: '#f8fafc',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0'
+                      }}>
+                        <FaSearch style={{ 
+                          position: 'absolute', 
+                          left: '12px', 
+                          top: '50%', 
+                          transform: 'translateY(-50%)',
+                          color: '#64748b'
+                        }} />
       <input
-                      type="text"
-                      placeholder="Search by name or job title..."
+                          className="explore-pill" 
+                          placeholder="Search by name or internship..." 
                       value={applicantSearch}
                       onChange={e => setApplicantSearch(e.target.value)}
-                      style={{ flex: 1, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }}
+                          style={{ 
+                            width: '100%',
+                            padding: '12px 12px 12px 40px',
+                            border: 'none',
+                            background: 'transparent',
+                            fontSize: '14px',
+                            color: '#1e293b'
+                          }}
                     />
+                      </div>
+                      <div style={{ 
+                        display: 'flex',
+                        gap: '12px',
+                        flexWrap: 'wrap'
+                      }}>
                     <select
+                          className="explore-pill" 
                       value={internStatusFilter}
                       onChange={e => setInternStatusFilter(e.target.value)}
-                      style={{ padding: 8, borderRadius: 6, border: '1px solid #e2e8f0' }}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#f8fafc',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer'
+                          }}
                     >
                       <option value="all">All Statuses</option>
                       <option value="Current Intern">Current Intern</option>
                       <option value="Internship Complete">Internship Complete</option>
                     </select>
+                        <button 
+                          className="company-tab-btn" 
+                          style={{ 
+                            background: '#2563eb',
+                            color: '#fff',
+                            padding: '12px 24px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <FaDownload /> Export Data
+                        </button>
                   </div>
-                  <div style={{ display: 'flex', gap: 40, flexWrap: 'wrap' }}>
-                    {/* Application Process Box */}
-                    <div style={{ flex: 1, minWidth: 340 }}>
-                      <div style={{ fontWeight: 600, fontSize: 17, color: '#1e293b', marginBottom: 10, borderBottom: '2px solid #2563eb', paddingBottom: 6 }}>Application Process</div>
-                  <ul className="company-card-list">
-                    {filteredApplicants.length === 0 && <li className="company-card-item">No applicants found.</li>}
-                    {filteredApplicants.map(a => (
-                      <li key={a.id} className="company-card-item">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                          <div style={{ fontWeight: 600, fontSize: 16, color: '#1e293b' }}>{a.name}</div>
-                          <div style={{ fontSize: 13, color: '#64748b' }}>{a.date}</div>
+                    </div>
+                  </div>
+
+                  {/* Main Content Area */}
+                  <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                    {/* Application Process Section */}
+                    <div style={{ flex: '1', minWidth: '340px' }}>
+                      <div style={{ 
+                        fontWeight: '600', 
+                        fontSize: '17px', 
+                        color: '#1e293b', 
+                        marginBottom: '16px',
+                        paddingBottom: '8px',
+                        borderBottom: '2px solid #2563eb'
+                      }}>
+                        Application Process
+                      </div>
+                      
+                      {filteredApplicants.length === 0 ? (
+                        <div style={{ 
+                          textAlign: 'center', 
+                          padding: '32px 24px',
+                          background: '#f8fafc',
+                          borderRadius: '12px',
+                          border: '1px dashed #cbd5e1'
+                        }}>
+                          <FaUserGraduate style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                          <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Applicants Found</h3>
+                          <p style={{ color: '#64748b' }}>
+                            {applicantSearch || internStatusFilter !== 'all' ? 
+                              'Try adjusting your search or filters' : 
+                              'No applicants have applied yet'}
+                          </p>
                         </div>
-                        <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>{a.major} • {a.semester} Semester</div>
-                        <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>Applied for: {a.internship}</div>
-                            <div style={{ marginBottom: 8 }}>
-                              <b>Application Status:</b>
+                      ) : (
+                  <ul className="company-card-list">
+                    {filteredApplicants.map(a => (
+                            <li key={a.id} className="company-card-item" style={{ 
+                              background: '#fff',
+                              borderRadius: '12px',
+                              padding: '20px',
+                              border: '1px solid #e2e8f0',
+                              transition: 'all 0.2s ease',
+                              position: 'relative'
+                            }}>
+                              <div style={{ 
+                                display: 'flex', 
+                                justifyContent: 'space-between', 
+                                alignItems: 'flex-start',
+                                marginBottom: '12px'
+                              }}>
+                                <div>
+                                  <h3 style={{ 
+                                    color: '#1e293b', 
+                                    fontSize: '18px', 
+                                    fontWeight: '600',
+                                    marginBottom: '4px'
+                                  }}>
+                                    {a.name}
+                                  </h3>
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', 
+                                    gap: '8px',
+                                    color: '#475569',
+                                    fontSize: '14px'
+                                  }}>
+                                    <FaUserGraduate /> {a.major} • Semester {a.semester}
+                        </div>
+                                </div>
+                                <div style={{ 
+                                  padding: '4px 8px',
+                                  borderRadius: '6px',
+                                  fontSize: '12px',
+                                  fontWeight: '600',
+                                  background: a.applicationStatus === 'Accepted' ? '#dcfce7' : 
+                                             a.applicationStatus === 'Rejected' ? '#fee2e2' : '#fef3c7',
+                                  color: a.applicationStatus === 'Accepted' ? '#166534' : 
+                                         a.applicationStatus === 'Rejected' ? '#991b1b' : '#92400e'
+                                }}>
+                                  {a.applicationStatus || 'Pending'}
+                                </div>
+                              </div>
+
+                              <div style={{ 
+                                display: 'flex', 
+                                flexDirection: 'column', 
+                                gap: '8px',
+                                marginBottom: '16px'
+                              }}>
+                                <div style={{ color: '#475569', fontSize: '14px' }}>
+                                  <strong>Applied for:</strong> {a.internship}
+                                </div>
+                                <div style={{ color: '#475569', fontSize: '14px' }}>
+                                  <strong>Applied on:</strong> {a.appliedDate}
+                                </div>
+                                <div style={{ color: '#475569', fontSize: '14px' }}>
+                                  <strong>GPA:</strong> {a.gpa}
+                                </div>
+                                <div style={{ color: '#475569', fontSize: '14px' }}>
+                                  <strong>Skills:</strong> {a.skills}
+                                </div>
+                              </div>
+
+                              <div style={{ 
+                                display: 'flex', 
+                                gap: '8px',
+                                marginTop: '16px',
+                                borderTop: '1px solid #e2e8f0',
+                                paddingTop: '16px'
+                              }}>
                           <select
-                                value={a.applicationStatus || 'Applied'}
+                                value={a.applicationStatus || ''}
                             onChange={e => {
                               const newStatus = e.target.value;
-                                  setApplicants(applicants.map(app => app.id === a.id ? { ...app, applicationStatus: newStatus } : app));
+                                    setApplicants(applicants.map(app => 
+                                      app.id === a.id ? { ...app, applicationStatus: newStatus } : app
+                                    ));
                             }}
-                                style={{ marginLeft: 8, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0', fontWeight: 600 }}
-                          >
-                            <option value="Applied">Applied</option>
-                            <option value="Finalized">Finalized</option>
-                            <option value="Accepted">Accepted</option>
-        <option value="Rejected">Rejected</option>
-                              </select>
-                            </div>
-                            {(a.applicationStatus === 'Accepted' || a.applicationStatus === 'Finalized') && (
-                              <div style={{ marginBottom: 8 }}>
-                                <b>Internship Status:</b>
-                                <select
-                                  value={a.internshipStatus || 'Not Started'}
-                                  onChange={e => {
-                                    const newStatus = e.target.value;
-                                    setApplicants(applicants.map(app => app.id === a.id ? { ...app, internshipStatus: newStatus } : app));
+                                  style={{ 
+                                    flex: 1,
+                                    padding: '8px 12px',
+                                    borderRadius: '6px',
+                                    border: '1px solid #e2e8f0',
+                                    background: '#fff',
+                                    color: '#1e293b',
+                                    fontSize: '14px'
                                   }}
-                                  style={{ marginLeft: 8, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0', fontWeight: 600 }}
-                                >
-                                  <option value="Not Started">Not Started</option>
-                            <option value="Current Intern">Current Intern</option>
-                            <option value="Internship Complete">Internship Complete</option>
+                          >
+                                  <option value="">Update Status</option>
+                                  <option value="Finalized">Finalize</option>
+                                  <option value="Accepted">Accept</option>
+                                  <option value="Rejected">Reject</option>
       </select>
+                                <button 
+                                  className="company-tab-btn" 
+                                  onClick={() => setShowApplicantDetails(a)}
+                                  style={{ flex: 1 }}
+                                >
+                                  View Details
+                                </button>
                               </div>
-                            )}
-                          <button className="company-tab-btn" onClick={() => setShowApplicantDetails(a)}>View Details</button>
                           </li>
                         ))}
                       </ul>
+                      )}
                         </div>
-                    {/* Internship Progress Box */}
-                    <div style={{ flex: 1, minWidth: 340 }}>
-                      <div style={{ fontWeight: 600, fontSize: 17, color: '#1e293b', marginBottom: 10, borderBottom: '2px solid #059669', paddingBottom: 6 }}>Internship Progress</div>
+
+                    {/* Internship Progress Section */}
+                    <div style={{ flex: '1', minWidth: '340px' }}>
+                      <div style={{ 
+                        fontWeight: '600', 
+                        fontSize: '17px', 
+                        color: '#1e293b', 
+                        marginBottom: '16px',
+                        paddingBottom: '8px',
+                        borderBottom: '2px solid #059669'
+                      }}>
+                        Internship Progress
+                      </div>
+
+                      {filteredApplicants.filter(a => 
+                        ['Current Intern', 'Internship Complete'].includes(a.internshipStatus)
+                      ).length === 0 ? (
+                        <div style={{ 
+                          textAlign: 'center', 
+                          padding: '32px 24px',
+                          background: '#f8fafc',
+                          borderRadius: '12px',
+                          border: '1px dashed #cbd5e1'
+                        }}>
+                          <FaBriefcase style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                          <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Active Interns</h3>
+                          <p style={{ color: '#64748b' }}>
+                            {applicantSearch || internStatusFilter !== 'all' ? 
+                              'Try adjusting your search or filters' : 
+                              'No interns are currently active'}
+                          </p>
+                        </div>
+                      ) : (
                       <ul className="company-card-list">
-                        {filteredApplicants.filter(a => [
-                          'Current Intern', 'Internship Complete'
-                        ].includes(a.internshipStatus)).length === 0 && <li className="company-card-item">No interns found.</li>}
-                        {filteredApplicants.filter(a => [
-                          'Current Intern', 'Internship Complete'
-                        ].includes(a.internshipStatus)).map(a => (
-                          <li key={a.id} className="company-card-item">
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                              <div style={{ fontWeight: 600, fontSize: 16, color: '#1e293b' }}>{a.name}</div>
-                              <div style={{ fontSize: 13, color: '#64748b' }}>{a.date}</div>
+                          {filteredApplicants
+                            .filter(a => ['Current Intern', 'Internship Complete'].includes(a.internshipStatus))
+                            .map(a => (
+                              <li key={a.id} className="company-card-item" style={{ 
+                                background: '#fff',
+                                borderRadius: '12px',
+                                padding: '20px',
+                                border: '1px solid #e2e8f0',
+                                transition: 'all 0.2s ease'
+                              }}>
+                                <div style={{ 
+                                  display: 'flex', 
+                                  justifyContent: 'space-between', 
+                                  alignItems: 'flex-start',
+                                  marginBottom: '12px'
+                                }}>
+                                  <div>
+                                    <h3 style={{ 
+                                      color: '#1e293b', 
+                                      fontSize: '18px', 
+                                      fontWeight: '600',
+                                      marginBottom: '4px'
+                                    }}>
+                                      {a.name}
+                                    </h3>
+                                    <div style={{ 
+                                      display: 'flex', 
+                                      alignItems: 'center', 
+                                      gap: '8px',
+                                      color: '#475569',
+                                      fontSize: '14px'
+                                    }}>
+                                      <FaUserGraduate /> {a.major} • Semester {a.semester}
                             </div>
-                            <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>{a.major} • {a.semester} Semester</div>
-                            <div style={{ fontSize: 14, color: '#475569', marginBottom: 10 }}>Internship: {a.internship}</div>
-                            <div style={{ marginBottom: 8 }}>
-                              <b>Application Status:</b> {a.applicationStatus}
                             </div>
-                            <div style={{ marginBottom: 8 }}>
-                              <b>Internship Status:</b>
+                                  <div style={{ 
+                                    padding: '4px 8px',
+                                    borderRadius: '6px',
+                                    fontSize: '12px',
+                                    fontWeight: '600',
+                                    background: a.internshipStatus === 'Current Intern' ? '#dcfce7' : '#e0e7ff',
+                                    color: a.internshipStatus === 'Current Intern' ? '#166534' : '#2563eb'
+                                  }}>
+                                    {a.internshipStatus}
+                                  </div>
+                                </div>
+
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column', 
+                                  gap: '8px',
+                                  marginBottom: '16px'
+                                }}>
+                                  <div style={{ color: '#475569', fontSize: '14px' }}>
+                                    <strong>Internship:</strong> {a.internship}
+                                  </div>
+                                  <div style={{ color: '#475569', fontSize: '14px' }}>
+                                    <strong>Email:</strong> {a.email}
+                                  </div>
+                                  <div style={{ color: '#475569', fontSize: '14px' }}>
+                                    <strong>Skills:</strong> {a.skills}
+                                  </div>
+                                </div>
+
+                                <div style={{ 
+                                  display: 'flex', 
+                                  gap: '8px',
+                                  marginTop: '16px',
+                                  borderTop: '1px solid #e2e8f0',
+                                  paddingTop: '16px'
+                                }}>
                               <select
                                 value={a.internshipStatus || 'Not Started'}
                                 onChange={e => {
                                   const newStatus = e.target.value;
-                                  setApplicants(applicants.map(app => app.id === a.id ? { ...app, internshipStatus: newStatus } : app));
+                                      setApplicants(applicants.map(app => 
+                                        app.id === a.id ? { ...app, internshipStatus: newStatus } : app
+                                      ));
                                 }}
-                                style={{ marginLeft: 8, padding: 8, borderRadius: 6, border: '1px solid #e2e8f0', fontWeight: 600 }}
+                                    style={{ 
+                                      flex: 1,
+                                      padding: '8px 12px',
+                                      borderRadius: '6px',
+                                      border: '1px solid #e2e8f0',
+                                      background: '#fff',
+                                      color: '#1e293b',
+                                      fontSize: '14px'
+                                    }}
                               >
                                 <option value="Not Started">Not Started</option>
                                 <option value="Current Intern">Current Intern</option>
-                                <option value="Internship Complete">Internship Complete</option>
+                                    <option value="Internship Complete">Complete</option>
                               </select>
+                                  <button 
+                                    className="company-tab-btn" 
+                                    onClick={() => setShowApplicantDetails(a)}
+                                    style={{ flex: 1 }}
+                                  >
+                                    View Details
+                                  </button>
                             </div>
-                            <button className="company-tab-btn" onClick={() => setShowApplicantDetails(a)}>View Details</button>
             </li>
           ))}
         </ul>
-                    </div>
-                  </div>
-                  {/* SCAD-only evaluations section */}
-                  {isSCADOffice && (
-                    <div style={{ marginTop: 40, padding: 24, background: '#f1f5f9', borderRadius: 16, boxShadow: '0 2px 12px #2563eb22' }}>
-                      <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 18 }}>SCAD Office: Internship Completion Evaluations</div>
-                      <ul className="company-card-list">
-                        {applicants.filter(a => a.internshipStatus === 'Internship Complete').length === 0 && <li className="company-card-item">No completed interns found.</li>}
-                        {applicants.filter(a => a.internshipStatus === 'Internship Complete').map(a => {
-                          const evalObj = evaluations.find(e => e.applicantId === a.id && e.internship === a.internship);
-                          return (
-                            <li key={a.id} className="company-card-item">
-                              <div style={{ fontWeight: 600, fontSize: 16, color: '#1e293b', marginBottom: 8 }}>{a.name} ({a.internship})</div>
-                              {evalObj ? (
-                                <>
-                                  <div><b>Rating:</b> {evalObj.rating}</div>
-                                  <div><b>Comments:</b> {evalObj.comments}</div>
-                                  <div><b>Recommendation:</b> {evalObj.recommendation === 'yes' ? 'Yes' : 'No'}</div>
-                                  <div style={{ marginTop: 10, display: 'flex', gap: 10 }}>
-                                    <button className="company-tab-btn" style={{ background: '#6366f1', color: '#fff' }} onClick={() => handleOpenEval(a)}>Edit</button>
-                                    <button className="company-tab-btn" style={{ background: '#dc2626', color: '#fff' }} onClick={() => handleDeleteEval(a.id, a.internship)}>Delete</button>
-                                  </div>
-                                </>
-                              ) : (
-                                <button className="company-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => handleOpenEval(a)}>Add Evaluation</button>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      {/* Evaluation modal/form */}
-                      {evalEdit && (
-                        <div className="company-modal-bg" onClick={handleCancelEval}>
-                          <div className="company-modal" onClick={e => e.stopPropagation()}>
-                            <h3>{evaluations.find(e => e.applicantId === evalEdit.applicantId && e.internship === evalEdit.internship) ? 'Edit' : 'Add'} Evaluation</h3>
-                            <form onSubmit={handleEvalFormSubmit}>
-                              <div style={{ marginBottom: 12 }}>
-                                <label><b>Rating:</b></label>
-                                <input
-                                  type="number"
-                                  name="rating"
-                                  min="1"
-                                  max="5"
-                                  value={evalForm.rating}
-                                  onChange={handleEvalFormChange}
-                                  required
-                                  style={{ marginLeft: 8, width: 60, padding: 6, borderRadius: 6, border: '1px solid #e2e8f0' }}
-                                />
-                              </div>
-                              <div style={{ marginBottom: 12 }}>
-                                <label><b>Comments:</b></label>
-                                <textarea
-                                  name="comments"
-                                  value={evalForm.comments}
-                                  onChange={handleEvalFormChange}
-                                  required
-                                  style={{ marginLeft: 8, width: '90%', minHeight: 60, padding: 6, borderRadius: 6, border: '1px solid #e2e8f0' }}
-                                />
-                              </div>
-                              <div style={{ marginBottom: 12 }}>
-                                <label><b>Recommendation:</b></label>
-                                <select
-                                  name="recommendation"
-                                  value={evalForm.recommendation}
-                                  onChange={handleEvalFormChange}
-                                  style={{ marginLeft: 8, padding: 6, borderRadius: 6, border: '1px solid #e2e8f0' }}
-                                >
-                                  <option value="yes">Yes</option>
-                                  <option value="no">No</option>
-                                </select>
-                              </div>
-                              <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
-                                <button className="company-tab-btn" style={{ background: '#2563eb', color: '#fff' }} type="submit">Save</button>
-                                <button className="company-tab-btn" style={{ background: '#64748b', color: '#fff' }} type="button" onClick={handleCancelEval}>Cancel</button>
-                              </div>
-                            </form>
-                          </div>
-                        </div>
                       )}
                     </div>
-                  )}
-                  {showApplicantDetails && (
-                    <div className="company-modal-bg" onClick={() => setShowApplicantDetails(null)}>
-                      <div className="company-modal" onClick={e => e.stopPropagation()}>
-                        <h3>Applicant Profile</h3>
-                        <p><strong>Name:</strong> {showApplicantDetails.name}</p>
-                        <p><strong>Email:</strong> {showApplicantDetails.email}</p>
-                        <p><strong>Major:</strong> {showApplicantDetails.major}</p>
-                        <p><strong>Semester:</strong> {showApplicantDetails.semester}</p>
-                        <p><strong>Application Status:</strong> {showApplicantDetails.applicationStatus}</p>
-                        <p><strong>Internship Status:</strong> {showApplicantDetails.internshipStatus}</p>
-                        <p><strong>Applied For:</strong> {showApplicantDetails.internship}</p>
-                        <p><strong>Applied Date:</strong> {showApplicantDetails.appliedDate}</p>
-                        <button className="company-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowApplicantDetails(null)}>Close</button>
-                      </div>
-                    </div>
-                  )}
-                </>
+                                  </div>
+                                </>
               )}
               {/* Documents Tab */}
               {tab === 'documents' && (
-                <div className="company-section">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                    <h3>Documents</h3>
+                <>
+                  {/* Header Section with Stats */}
+                  <div className="dashboard-header" style={{ 
+                    background: '#f8fafc', 
+                    padding: '20px', 
+                    borderRadius: '12px',
+                    marginBottom: '24px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h2 style={{ color: '#1e293b', margin: 0 }}>Document Management</h2>
+                    </div>
+                    <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Total Documents</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {documents.length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Pending Verification</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {documents.filter(d => d.status === 'Pending').length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Verified</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {documents.filter(d => d.status === 'Verified').length}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Search and Filter Section */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '24px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '16px', 
+                      flexWrap: 'wrap',
+                      alignItems: 'center'
+                    }}>
+                      <div style={{ 
+                        flex: '1', 
+                        minWidth: '300px', 
+                        position: 'relative',
+                        background: '#f8fafc',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0'
+                      }}>
+                        <FaSearch style={{ 
+                          position: 'absolute', 
+                          left: '12px', 
+                          top: '50%', 
+                          transform: 'translateY(-50%)',
+                          color: '#64748b'
+                        }} />
+                                <input
+                          className="explore-pill" 
+                          placeholder="Search documents..." 
+                          value={searchTerm}
+                          onChange={e => setSearchTerm(e.target.value)}
+                          style={{ 
+                            width: '100%',
+                            padding: '12px 12px 12px 40px',
+                            border: 'none',
+                            background: 'transparent',
+                            fontSize: '14px',
+                            color: '#1e293b'
+                          }}
+                                />
+                              </div>
+                      <div style={{ 
+                        display: 'flex',
+                        gap: '12px',
+                        flexWrap: 'wrap'
+                      }}>
+                                <select
+                          className="explore-pill" 
+                          value={statusFilter}
+                          onChange={e => setStatusFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#f8fafc',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer'
+                          }}
+                                >
+                          <option value="">All Statuses</option>
+                          <option value="Pending">Pending</option>
+                          <option value="Verified">Verified</option>
+                          <option value="Rejected">Rejected</option>
+                                </select>
+                        <button 
+                          className="company-tab-btn" 
+                          style={{ 
+                            background: '#2563eb',
+                            color: '#fff',
+                            padding: '12px 24px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <FaDownload /> Export List
+                        </button>
+                              </div>
+                              </div>
+                          </div>
+
+                  {/* Document Upload Section */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '24px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '24px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    <h3 style={{ 
+                      color: '#1e293b', 
+                      fontSize: '18px', 
+                      fontWeight: '600',
+                      marginBottom: '16px'
+                    }}>
+                      Upload New Document
+                    </h3>
+                    <DocumentUpload
+                      documents={documents}
+                      onUpload={handleDocumentUpload}
+                      onVerification={handleDocumentVerification}
+                    />
+                        </div>
+
+                  {/* Documents List */}
+                  {documents.length === 0 ? (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      padding: '48px 24px',
+                      background: '#f8fafc',
+                      borderRadius: '12px',
+                      border: '1px dashed #cbd5e1'
+                    }}>
+                      <FaFileUpload style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                      <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Documents Found</h3>
+                      <p style={{ color: '#64748b', marginBottom: '24px' }}>
+                        {searchTerm || statusFilter ? 
+                          'Try adjusting your search or filters' : 
+                          'Upload your first document to get started'}
+                      </p>
+                      {!searchTerm && !statusFilter && (
+                        <button 
+                          className="company-tab-btn" 
+                          style={{ 
+                            background: '#2563eb', 
+                            color: '#fff',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <FaFileUpload /> Upload Document
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div style={{ 
+                      display: 'grid', 
+                      gap: '16px', 
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))'
+                    }}>
+                      {documents.map(doc => (
+                        <div key={doc.id} style={{ 
+                          background: '#fff',
+                          borderRadius: '12px',
+                          padding: '20px',
+                          border: '1px solid #e2e8f0',
+                          transition: 'all 0.2s ease'
+                        }}>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'flex-start',
+                            marginBottom: '16px'
+                          }}>
+                            <div>
+                              <h3 style={{ 
+                                color: '#1e293b', 
+                                fontSize: '16px', 
+                                fontWeight: '600',
+                                marginBottom: '4px'
+                              }}>
+                                {doc.name}
+                              </h3>
+                              <div style={{ 
+                                fontSize: '14px', 
+                                color: '#64748b'
+                              }}>
+                                Uploaded on {doc.uploadDate}
+                      </div>
+                    </div>
+                            <div style={{ 
+                              padding: '4px 8px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              background: doc.status === 'Verified' ? '#dcfce7' : 
+                                         doc.status === 'Rejected' ? '#fee2e2' : '#fef3c7',
+                              color: doc.status === 'Verified' ? '#166534' : 
+                                     doc.status === 'Rejected' ? '#991b1b' : '#92400e'
+                            }}>
+                              {doc.status}
+                            </div>
+                          </div>
+
+                          {doc.verificationNotes && (
+                            <div style={{ 
+                              background: '#f8fafc',
+                              padding: '12px',
+                              borderRadius: '6px',
+                              marginBottom: '16px',
+                              fontSize: '14px',
+                              color: '#475569'
+                            }}>
+                              <strong>Notes:</strong> {doc.verificationNotes}
+                    </div>
+                  )}
+
+                          <div style={{ 
+                            display: 'flex', 
+                            gap: '8px',
+                            marginTop: '16px',
+                            borderTop: '1px solid #e2e8f0',
+                            paddingTop: '16px'
+                          }}>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ flex: 1 }}
+                              onClick={() => handleDownloadDocumentPDF(doc)}
+                            >
+                              <FaDownload style={{ marginRight: '8px' }} /> Download
+                            </button>
+                            {doc.status === 'Pending' && (
+                              <>
+                                <button 
+                                  className="company-tab-btn" 
+                                  style={{ 
+                                    flex: 1,
+                                    background: '#059669',
+                                    color: '#fff'
+                                  }}
+                                  onClick={() => handleDocumentVerification(doc.id, 'Verified')}
+                                >
+                                  <FaCheckCircle style={{ marginRight: '8px' }} /> Verify
+                                </button>
+                                <button 
+                                  className="company-tab-btn" 
+                                  style={{ 
+                                    flex: 1,
+                                    background: '#dc2626',
+                                    color: '#fff'
+                                  }}
+                                  onClick={() => handleDocumentVerification(doc.id, 'Rejected')}
+                                >
+                                  <FaTimes style={{ marginRight: '8px' }} /> Reject
+                                </button>
+                </>
+              )}
       </div>
-                  <DocumentUpload
-                    documents={documents}
-                    onUpload={handleDocumentUpload}
-                    onVerification={handleDocumentVerification}
-                  />
-                  <ul className="company-card-list">
-                    {documents.map(doc => (
-                      <li key={doc.id} className="company-card-item">
-                        <div style={{ fontWeight: 600, fontSize: 16, color: '#1e293b', marginBottom: 8 }}>{doc.name}</div>
-                        <div><b>Status:</b> {doc.status}</div>
-                        <div><b>Notes:</b> {doc.verificationNotes || 'N/A'}</div>
-                        <button className="company-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => handleDownloadDocumentPDF(doc)}>Download as PDF</button>
-                      </li>
-                    ))}
-                  </ul>
+                        </div>
+                      ))}
                 </div>
+                  )}
+                </>
               )}
               {/* Reports Tab */}
               {tab === 'reports' && (
                 <>
-                  <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                    <input className="explore-pill" placeholder="Search reports" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-                    <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                      <option value=''>All Statuses</option>
-                      <option value='Submitted'>Submitted</option>
-                      <option value='Pending'>Pending</option>
-      </select>
-                  </div>
-                  <ul className="company-card-list">
-                    {filteredReports.map(r => (
-                      <li key={r.id} className="company-card-item">
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{r.title} <span className={`company-status-badge ${r.status}`}>{r.status}</span></div>
-                        <div><FaUserGraduate style={{ marginRight: 6 }} /> {r.student}</div>
-                        <div><FaBriefcase style={{ marginRight: 6 }} /> {r.internship}</div>
-                        <div><FaCalendarAlt style={{ marginRight: 6 }} /> Submitted: {r.submissionDate}</div>
-                        <div><b>Details:</b> {r.details}</div>
-                        <div className="actions">
-                          <button className="company-tab-btn" onClick={() => setShowReportDetails(r)}>View Details</button>
-                          <button className="company-tab-btn" style={{ background: '#2563eb', color: '#fff' }} onClick={() => handleDownloadReportPDF(r)}>Download as PDF</button>
+                  {/* Header Section with Stats */}
+                  <div className="dashboard-header" style={{ 
+                    background: '#f8fafc', 
+                    padding: '20px', 
+                    borderRadius: '12px',
+                    marginBottom: '24px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h2 style={{ color: '#1e293b', margin: 0 }}>Internship Reports</h2>
+                    </div>
+                    <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Total Reports</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {reports.length}
                         </div>
-                      </li>
-                    ))}
-                  </ul>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Submitted</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {reports.filter(r => r.status === 'Submitted').length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Pending Review</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {reports.filter(r => r.status === 'Pending').length}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Search and Filter Section */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '24px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '16px', 
+                      flexWrap: 'wrap',
+                      alignItems: 'center'
+                    }}>
+                      <div style={{ 
+                        flex: '1', 
+                        minWidth: '300px', 
+                        position: 'relative',
+                        background: '#f8fafc',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0'
+                      }}>
+                        <FaSearch style={{ 
+                          position: 'absolute', 
+                          left: '12px', 
+                          top: '50%', 
+                          transform: 'translateY(-50%)',
+                          color: '#64748b'
+                        }} />
+                        <input 
+                          className="explore-pill" 
+                          placeholder="Search reports..." 
+                          value={searchTerm}
+                          onChange={e => setSearchTerm(e.target.value)}
+                          style={{ 
+                            width: '100%',
+                            padding: '12px 12px 12px 40px',
+                            border: 'none',
+                            background: 'transparent',
+                            fontSize: '14px',
+                            color: '#1e293b'
+                          }}
+                        />
+                      </div>
+                      <div style={{ 
+                        display: 'flex',
+                        gap: '12px',
+                        flexWrap: 'wrap'
+                      }}>
+                        <select 
+                          className="explore-pill" 
+                          value={statusFilter}
+                          onChange={e => setStatusFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#f8fafc',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <option value="">All Statuses</option>
+                          <option value="Submitted">Submitted</option>
+                          <option value="Pending">Pending</option>
+                        </select>
+                        <button 
+                          className="company-tab-btn" 
+                          style={{ 
+                            background: '#2563eb',
+                            color: '#fff',
+                            padding: '12px 24px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px'
+                          }}
+                        >
+                          <FaDownload /> Export Reports
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Reports List */}
+                  {filteredReports.length === 0 ? (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      padding: '48px 24px',
+                      background: '#f8fafc',
+                      borderRadius: '12px',
+                      border: '1px dashed #cbd5e1'
+                    }}>
+                      <FaClipboardList style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                      <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Reports Found</h3>
+                      <p style={{ color: '#64748b', marginBottom: '24px' }}>
+                        {searchTerm || statusFilter ? 
+                          'Try adjusting your search or filters' : 
+                          'No internship reports have been submitted yet'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div style={{ 
+                      display: 'grid', 
+                      gap: '16px', 
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))'
+                    }}>
+                      {filteredReports.map(r => (
+                        <div key={r.id} style={{ 
+                          background: '#fff',
+                          borderRadius: '12px',
+                          padding: '20px',
+                          border: '1px solid #e2e8f0',
+                          transition: 'all 0.2s ease'
+                        }}>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'flex-start',
+                            marginBottom: '16px'
+                          }}>
+                            <div>
+                              <h3 style={{ 
+                                color: '#1e293b', 
+                                fontSize: '18px', 
+                                fontWeight: '600',
+                                marginBottom: '4px'
+                              }}>
+                                {r.title}
+                              </h3>
+                              <div style={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: '8px',
+                                color: '#64748b',
+                                fontSize: '14px'
+                              }}>
+                                <FaUserGraduate /> {r.student}
+                              </div>
+                            </div>
+                            <div style={{ 
+                              padding: '4px 8px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              background: r.status === 'Submitted' ? '#dcfce7' : '#fef3c7',
+                              color: r.status === 'Submitted' ? '#166534' : '#92400e'
+                            }}>
+                              {r.status}
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex', 
+                            flexDirection: 'column', 
+                            gap: '8px',
+                            marginBottom: '16px'
+                          }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaBriefcase /> {r.internship}
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaCalendarAlt /> Submitted: {r.submissionDate}
+                            </div>
+                            <div style={{ 
+                              background: '#f8fafc',
+                              padding: '12px',
+                              borderRadius: '6px',
+                              fontSize: '14px',
+                              color: '#475569'
+                            }}>
+                              <strong>Details:</strong> {r.details}
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex', 
+                            gap: '8px',
+                            marginTop: '16px',
+                            borderTop: '1px solid #e2e8f0',
+                            paddingTop: '16px'
+                          }}>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ flex: 1 }}
+                              onClick={() => setShowReportDetails(r)}
+                            >
+                              <FaInfoCircle style={{ marginRight: '8px' }} /> View Details
+                            </button>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                flex: 1,
+                                background: '#2563eb',
+                                color: '#fff'
+                              }}
+                              onClick={() => handleDownloadReportPDF(r)}
+                            >
+                              <FaDownload style={{ marginRight: '8px' }} /> Download
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Report Details Modal */}
                   {showReportDetails && (
                     <div className="company-modal-bg" onClick={() => setShowReportDetails(null)}>
-                      <div className="company-modal" onClick={e => e.stopPropagation()}>
-                        <h3>Report Details</h3>
-                        <p><strong>Student:</strong> {showReportDetails.student}</p>
-                        <p><strong>Internship:</strong> {showReportDetails.internship}</p>
-                        <p><strong>Title:</strong> {showReportDetails.title}</p>
-                        <p><strong>Status:</strong> {showReportDetails.status}</p>
-                        <p><strong>Submission Date:</strong> {showReportDetails.submissionDate}</p>
-                        <p><strong>Details:</strong> {showReportDetails.details}</p>
-                        <button className="company-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowReportDetails(null)}>Close</button>
+                      <div className="company-modal" onClick={e => e.stopPropagation()} style={{ 
+                        maxWidth: '600px',
+                        width: '90%',
+                        padding: '24px'
+                      }}>
+                        <div style={{ 
+                          display: 'flex', 
+                          justifyContent: 'space-between', 
+                          alignItems: 'center',
+                          marginBottom: '20px'
+                        }}>
+                          <h3 style={{ 
+                            color: '#1e293b', 
+                            fontSize: '20px', 
+                            fontWeight: '600',
+                            margin: 0
+                          }}>
+                            Report Details
+                          </h3>
+                          <button 
+                            className="company-tab-btn" 
+                            style={{ 
+                              background: '#f1f5f9',
+                              color: '#64748b',
+                              padding: '8px 16px'
+                            }}
+                            onClick={() => setShowReportDetails(null)}
+                          >
+                            Close
+                          </button>
+                        </div>
+
+                        <div style={{ 
+                          display: 'flex', 
+                          flexDirection: 'column', 
+                          gap: '16px'
+                        }}>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: '12px',
+                            background: '#f8fafc',
+                            borderRadius: '8px'
+                          }}>
+                            <div style={{ color: '#64748b', fontSize: '14px' }}>Status</div>
+                            <div style={{ 
+                              padding: '4px 8px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              background: showReportDetails.status === 'Submitted' ? '#dcfce7' : '#fef3c7',
+                              color: showReportDetails.status === 'Submitted' ? '#166534' : '#92400e'
+                            }}>
+                              {showReportDetails.status}
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'grid', 
+                            gridTemplateColumns: 'repeat(2, 1fr)',
+                            gap: '16px'
+                          }}>
+                            <div>
+                              <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Student</div>
+                              <div style={{ color: '#1e293b', fontSize: '16px' }}>{showReportDetails.student}</div>
+                            </div>
+                            <div>
+                              <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Internship</div>
+                              <div style={{ color: '#1e293b', fontSize: '16px' }}>{showReportDetails.internship}</div>
+                            </div>
+                            <div>
+                              <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Title</div>
+                              <div style={{ color: '#1e293b', fontSize: '16px' }}>{showReportDetails.title}</div>
+                            </div>
+                            <div>
+                              <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Submission Date</div>
+                              <div style={{ color: '#1e293b', fontSize: '16px' }}>{showReportDetails.submissionDate}</div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '8px' }}>Details</div>
+                            <div style={{ 
+                              background: '#f8fafc',
+                              padding: '16px',
+                              borderRadius: '8px',
+                              color: '#475569',
+                              fontSize: '14px',
+                              lineHeight: '1.6'
+                            }}>
+                              {showReportDetails.details}
+                            </div>
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex', 
+                            gap: '12px',
+                            marginTop: '8px'
+                          }}>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                flex: 1,
+                                background: '#2563eb',
+                                color: '#fff',
+                                padding: '12px'
+                              }}
+                              onClick={() => handleDownloadReportPDF(showReportDetails)}
+                            >
+                              <FaDownload style={{ marginRight: '8px' }} /> Download PDF
+                            </button>
+                          </div>
+                        </div>
                       </div>
-            </div>
-          )}
+                    </div>
+                  )}
                 </>
               )}
               {/* Notifications Tab */}
@@ -1033,88 +2156,344 @@ function CompanyDashboard() {
               {/* Explorer Tab */}
               {tab === 'explorer' && (
                 <>
-                  <div style={{ marginBottom: 18 }}>
-                    <div style={{ display: 'flex', gap: 10, marginBottom: 15 }}>
-                      <input
-                        className="explore-pill"
-                        placeholder="Search by job title or company..."
-                        value={scadSearch}
-                        onChange={e => setScadSearch(e.target.value)}
-                        style={{ flex: 1 }}
-                      />
-                      <button className="company-tab-btn" style={{ background: '#2563eb', color: '#fff' }}>
-                        <FaSearch style={{ marginRight: 6 }} /> Search
-                      </button>
+                  {/* Header Section with Stats */}
+                  <div className="dashboard-header" style={{ 
+                    background: '#f8fafc', 
+                    padding: '20px', 
+                    borderRadius: '12px',
+                    marginBottom: '24px',
+                    border: '1px solid #e2e8f0'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h2 style={{ color: '#1e293b', margin: 0 }}>Internship Explorer</h2>
                     </div>
-                    <div style={{ display: 'flex', gap: 10, marginBottom: 15 }}>
-                      <select
-                        className="explore-pill"
-                        value={industryFilter}
-                        onChange={e => setIndustryFilter(e.target.value)}
-                      >
-                        <option value="">All Industries</option>
-                        {industries.map(industry => (
-                          <option key={industry} value={industry}>{industry}</option>
-                        ))}
-                      </select>
-                      <select
-                        className="explore-pill"
-                        value={durationFilter}
-                        onChange={e => setDurationFilter(e.target.value)}
-                      >
-                        <option value="">All Durations</option>
-                        {durations.map(duration => (
-                          <option key={duration} value={duration}>{duration}</option>
-                        ))}
-                      </select>
-                      <select
-                        className="explore-pill"
-                        value={paidFilter}
-                        onChange={e => setPaidFilter(e.target.value)}
-                      >
-                        <option value="all">All Types</option>
-                        <option value="paid">Paid Only</option>
-                        <option value="unpaid">Unpaid Only</option>
-                      </select>
+                    <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Total Opportunities</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {scadInternships.length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Paid Positions</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {scadInternships.filter(i => i.isPaid).length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Available Industries</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {industries.length}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <ul className="company-card-list">
-                    {filteredScadInternships.length === 0 && (
-                      <li className="company-card-item">No internships found matching your criteria.</li>
-                    )}
-                    {filteredScadInternships.map(internship => (
-                      <li key={internship.id} className="company-card-item">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{internship.title}</div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                              <FaBuilding style={{ color: '#64748b' }} />
-                              <span style={{ color: '#1e293b', fontWeight: 500 }}>{internship.companyName}</span>
+
+                  {/* Search and Filter Section */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '24px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '16px', 
+                      flexWrap: 'wrap',
+                      alignItems: 'center'
+                    }}>
+                      <div style={{ 
+                        flex: '1', 
+                        minWidth: '300px', 
+                        position: 'relative',
+                        background: '#f8fafc',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0'
+                      }}>
+                        <FaSearch style={{ 
+                          position: 'absolute', 
+                          left: '12px', 
+                          top: '50%', 
+                          transform: 'translateY(-50%)',
+                          color: '#64748b'
+                        }} />
+                        <input 
+                          className="explore-pill" 
+                          placeholder="Search by job title or company..." 
+                          value={scadSearch}
+                          onChange={e => setScadSearch(e.target.value)}
+                          style={{ 
+                            width: '100%',
+                            padding: '12px 12px 12px 40px',
+                            border: 'none',
+                            background: 'transparent',
+                            fontSize: '14px',
+                            color: '#1e293b'
+                          }}
+                        />
+                      </div>
+                      <div style={{ 
+                        display: 'flex',
+                        gap: '12px',
+                        flexWrap: 'wrap'
+                      }}>
+                        <select 
+                          className="explore-pill" 
+                          value={industryFilter}
+                          onChange={e => setIndustryFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#f8fafc',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <option value="">All Industries</option>
+                          {industries.map(industry => (
+                            <option key={industry} value={industry}>{industry}</option>
+                          ))}
+                        </select>
+                        <select 
+                          className="explore-pill" 
+                          value={durationFilter}
+                          onChange={e => setDurationFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#f8fafc',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <option value="">All Durations</option>
+                          {durations.map(duration => (
+                            <option key={duration} value={duration}>{duration}</option>
+                          ))}
+                        </select>
+                        <select 
+                          className="explore-pill" 
+                          value={paidFilter}
+                          onChange={e => setPaidFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#f8fafc',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <option value="all">All Types</option>
+                          <option value="paid">Paid Only</option>
+                          <option value="unpaid">Unpaid Only</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Internships List */}
+                  {filteredScadInternships.length === 0 ? (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      padding: '48px 24px',
+                      background: '#f8fafc',
+                      borderRadius: '12px',
+                      border: '1px dashed #cbd5e1'
+                    }}>
+                      <FaSearch style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                      <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Internships Found</h3>
+                      <p style={{ color: '#64748b', marginBottom: '24px' }}>
+                        {scadSearch || industryFilter || durationFilter || paidFilter !== 'all' ? 
+                          'Try adjusting your search or filters' : 
+                          'No internship opportunities are currently available'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div style={{ 
+                      display: 'grid', 
+                      gap: '16px', 
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))'
+                    }}>
+                      {filteredScadInternships.map(internship => (
+                        <div key={internship.id} style={{ 
+                          background: '#fff',
+                          borderRadius: '12px',
+                          padding: '20px',
+                          border: '1px solid #e2e8f0',
+                          transition: 'all 0.2s ease',
+                          ':hover': {
+                            transform: 'translateY(-2px)',
+                            boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
+                          }
+                        }}>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'flex-start',
+                            marginBottom: '16px'
+                          }}>
+                            <div>
+                              <h3 style={{ 
+                                color: '#1e293b', 
+                                fontSize: '18px', 
+                                fontWeight: '600',
+                                marginBottom: '4px'
+                              }}>
+                                {internship.title}
+                              </h3>
+                              <div style={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: '8px',
+                                color: '#64748b',
+                                fontSize: '14px'
+                              }}>
+                                <FaBuilding /> {internship.companyName}
+                              </div>
+                            </div>
+                            <div style={{ 
+                              padding: '4px 8px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              background: internship.isPaid ? '#dcfce7' : '#fef3c7',
+                              color: internship.isPaid ? '#166534' : '#92400e'
+                            }}>
+                              {internship.isPaid ? 'Paid' : 'Unpaid'}
                             </div>
                           </div>
-                          <span className={`company-status-badge ${internship.isPaid ? 'Active' : 'Draft'}`}>
-                            {internship.isPaid ? 'Paid' : 'Unpaid'}
-                          </span>
-                        </div>
-                        <div style={{ margin: '10px 0' }}>
-                          <div><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> Duration: {internship.duration}</div>
-                          {internship.isPaid && (
-                            <div style={{ color: '#059669', fontWeight: 500, marginTop: 4 }}>
-                              <FaMoneyBillWave style={{ marginRight: 6 }} /> {internship.salary}
-  </div>
-)}
-                          <div style={{ marginTop: 4 }}>
-                            <span style={{ color: '#64748b' }}>Industry:</span> {internship.industry}
+
+                          <div style={{ 
+                            display: 'flex', 
+                            flexDirection: 'column', 
+                            gap: '8px',
+                            marginBottom: '16px'
+                          }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaCalendarAlt /> Duration: {internship.duration}
+                            </div>
+                            {internship.isPaid && (
+                              <div style={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: '8px',
+                                color: '#059669',
+                                fontSize: '14px',
+                                fontWeight: '500'
+                              }}>
+                                <FaMoneyBillWave /> {internship.salary}
+                              </div>
+                            )}
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaBuilding /> Industry: {internship.industry}
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaMapMarkerAlt /> Location: {internship.location}
+                            </div>
                           </div>
-                          <div style={{ marginTop: 4 }}>
-                            <span style={{ color: '#64748b' }}>Location:</span> {internship.location}
+
+                          <div style={{ 
+                            background: '#f8fafc',
+                            padding: '12px',
+                            borderRadius: '6px',
+                            marginBottom: '16px',
+                            fontSize: '14px',
+                            color: '#475569',
+                            lineHeight: '1.6'
+                          }}>
+                            {internship.description}
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex', 
+                            gap: '8px',
+                            marginTop: '16px',
+                            borderTop: '1px solid #e2e8f0',
+                            paddingTop: '16px'
+                          }}>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                flex: 1,
+                                background: '#2563eb',
+                                color: '#fff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px'
+                              }}
+                            >
+                              <FaInfoCircle /> View Details
+                            </button>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                flex: 1,
+                                background: '#059669',
+                                color: '#fff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px'
+                              }}
+                            >
+                              <FaCheckCircle /> Apply Now
+                            </button>
                           </div>
                         </div>
-                        <p style={{ margin: '10px 0', color: '#475569' }}>{internship.description}</p>
-                        <button className="company-tab-btn" style={{ marginTop: 10 }}>View Details</button>
-                      </li>
-                    ))}
-                  </ul>
+                      ))}
+                    </div>
+                  )}
                 </>
               )}
             </div>
