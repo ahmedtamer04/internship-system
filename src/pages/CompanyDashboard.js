@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+    import React, { useState } from 'react';
 import { FaUserGraduate, FaCalendarAlt, FaChartBar, FaCheckCircle, FaEnvelope, FaDownload, FaInfoCircle, FaBriefcase, FaUserPlus, FaClipboardList, FaPlus, FaClock, FaSearch, FaFilter, FaBuilding, FaMoneyBillWave, FaFileUpload, FaTimes, FaMapMarkerAlt } from 'react-icons/fa';
 import siemensLogo from '../assets/Siemens.jpg';
-import InternshipPostForm from '../components/InternshipPostForm';
+    import InternshipPostForm from '../components/InternshipPostForm';
 import DocumentUpload from '../components/DocumentUpload';
 import EmailNotifications from '../components/EmailNotifications';
 import '../styles/InternshipForm.css';
