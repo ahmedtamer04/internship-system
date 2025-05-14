@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers, FaChevronLeft, FaChevronRight, FaShare, FaEdit, FaSyncAlt, FaBell, FaMicrophone, FaVideoSlash, FaPhoneSlash, FaUser } from 'react-icons/fa';
+import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers, FaChevronLeft, FaChevronRight, FaShare, FaEdit, FaSyncAlt, FaBell, FaMicrophone, FaVideoSlash, FaPhoneSlash, FaUser, FaEye } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import NooreldeenImg from '../assets/Nooreldeen.png';
 import VideoImg from '../assets/Video.png';
@@ -10,6 +10,48 @@ function ProStudentDashboard() {
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
+
+  // Add modal styles
+  const modalStyles = {
+    modalBackground: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000,
+      backdropFilter: 'blur(4px)',
+      animation: 'fadeIn 0.2s ease'
+    },
+    modal: {
+      background: '#fff',
+      borderRadius: '16px',
+      padding: '24px',
+      minWidth: '320px',
+      maxWidth: '500px',
+      width: '90%',
+      boxShadow: '0 8px 32px #0005',
+      animation: 'slideUp 0.3s ease',
+      position: 'relative'
+    }
+  };
+
+  // Add keyframe animations
+  const keyframes = `
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  `;
 
   // Dummy data for majors
   const availableMajors = [
@@ -998,7 +1040,7 @@ function ProStudentDashboard() {
     if (!isDragging) return;
     e.preventDefault();
     const x = e.pageX - e.currentTarget.offsetLeft;
-    const walk = (x - startX) * 2; // Scroll speed multiplier
+    const walk = x - startX; // Remove the multiplier for 1:1 movement
     e.currentTarget.scrollLeft = scrollLeft - walk;
   };
 
@@ -1631,7 +1673,7 @@ function ProStudentDashboard() {
         <div style={{
           position: 'fixed',
           top: 20,
-          left: '420px', // Account for left sidebar (400px) + padding (20px)
+          left: '445px', // Account for left sidebar (400px) + padding (20px)
           right: '20px',
           zIndex: 1000,
           background: '#fff',
@@ -1724,13 +1766,14 @@ function ProStudentDashboard() {
               { icon: FaSyncAlt, label: 'My Internships', id: 'myinternships' },
               { icon: FaFileAlt, label: 'Reports', id: 'reports' },
               { icon: FaGraduationCap, label: 'Courses', id: 'courses' },
+              { icon: FaChartBar, label: 'Evaluation and Reporting', id: 'completed' },
+              { icon: FaBell, label: 'Notifications', id: 'notifications', badge: unreadCount },
+              { icon: FaVideo, label: 'Internship Video', id: 'internshipVideo' },
               { icon: FaCalendarAlt, label: 'Appointments', id: 'appointments' },
               { icon: FaVideo, label: 'Video Call', id: 'video-call' },
               { icon: FaClipboardCheck, label: 'Assessments', id: 'assessments' },
               { icon: FaUsers, label: 'Workshops', id: 'workshops' },
-              { icon: FaCheckCircle, label: 'Evaluation and Reporting', id: 'completed' },
-              { icon: FaBell, label: 'Notifications', id: 'notifications', badge: unreadCount },
-              { icon: FaVideo, label: 'Internship Video', id: 'internshipVideo' },
+              { icon: FaEye, label: 'Company Views', id: 'company-views' },
             ].map(({ icon: Icon, label, id, badge }) => (
               <button
                 key={id}
@@ -3027,8 +3070,25 @@ function ProStudentDashboard() {
               marginBottom: 32
             }}>
               <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                <input className="explore-pill" placeholder="Search reports" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-                <select className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                <input style={{
+                    flex: -1,
+                    minWidth: '200px',
+                    padding: '10px 16px',
+                    borderRadius: 8,
+                    border: '1px solid #e2e8f0',
+                    fontSize: 14,
+                    color: '#1e293b',
+                    background: '#f8fafc'
+                  }} className="explore-pill" placeholder="Search reports" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+                <select style={{
+                    padding: '10px 16px',
+                    borderRadius: 8,
+                    border: '1px solid #e2e8f0',
+                    fontSize: 14,
+                    color: '#1e293b',
+                    background: '#f8fafc',
+                    minWidth: '150px'
+                  }}className="explore-pill" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
                   <option value=''>All Statuses</option>
                   <option value='Submitted'>Submitted</option>
                   <option value='Draft'>Draft</option>
@@ -3076,6 +3136,29 @@ function ProStudentDashboard() {
                           Submit Report
                         </button>
                       )}
+                      {['rejected', 'flagged'].includes((r.status || '').toLowerCase()) && (
+                      <button
+                        className="student-tab-btn"
+                        style={{
+                          background: '#2563eb',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          fontWeight: 600,
+                          fontSize: 15,
+                          cursor: 'pointer',
+                          boxShadow: '0 1px 4px #22c55e22',
+                          transition: 'background 0.2s',
+                          outline: 'none',
+                        }}
+                        onMouseOver={e => e.currentTarget.style.background = '#1d4ed8'}
+                        onMouseOut={e => e.currentTarget.style.background = '#2563eb'}
+                        onClick={() => handleOpenAppealModal(r)}
+                      >
+                        Appeal
+                      </button>
+                    )}
                       <button
                         className="student-tab-btn"
                         style={{
@@ -3098,46 +3181,132 @@ function ProStudentDashboard() {
                         View Details
                       </button>
                     </div>
-                    {['rejected', 'flagged'].includes((r.status || '').toLowerCase()) && (
-                      <button
-                        className="student-tab-btn"
-                        style={{
-                          background: '#2563eb',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: 8,
-                          padding: '8px 18px',
-                          fontWeight: 600,
-                          fontSize: 15,
-                          cursor: 'pointer',
-                          boxShadow: '0 1px 4px #2563eb22',
-                          marginTop: 8,
-                          transition: 'background 0.2s',
-                          outline: 'none',
-                        }}
-                        onMouseOver={e => e.currentTarget.style.background = '#1d4ed8'}
-                        onMouseOut={e => e.currentTarget.style.background = '#2563eb'}
-                        onClick={() => handleOpenAppealModal(r)}
-                      >
-                        Appeal
-                      </button>
-                    )}
                   </li>
                 ))}
               </ul>
               {showReportDetails && (
-                <div className="student-modal-bg" onClick={() => setShowReportDetails(null)}>
-                  <div className="student-modal" onClick={e => e.stopPropagation()}>
-                    <h3>Report Details</h3>
-                    <p><strong>Title:</strong> {showReportDetails.title}</p>
-                    <p><strong>Company:</strong> {showReportDetails.company}</p>
-                    <p><strong>Status:</strong> {showReportDetails.status}</p>
-                    <p><strong>Submission Date:</strong> {showReportDetails.submissionDate || 'Not submitted yet'}</p>
-                    <p><strong>Details:</strong> {showReportDetails.details}</p>
+                <div style={modalStyles.modalBackground} onClick={() => setShowReportDetails(null)}>
+                  <div style={modalStyles.modal} onClick={e => e.stopPropagation()}>
+                    <div style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: 16, 
+                      marginBottom: 24 
+                    }}>
+                      <FaFileAlt style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
+                      <div>
+                        <h3 style={{ 
+                          fontSize: 24, 
+                          fontWeight: 700, 
+                          color: '#1e293b', 
+                          margin: 0 
+                        }}>
+                          {showReportDetails.title}
+                        </h3>
+                        <span style={{
+                          fontSize: 14,
+                          padding: '4px 12px',
+                          borderRadius: 6,
+                          marginTop: 8,
+                          display: 'inline-block',
+                          background: showReportDetails.status === 'Submitted' ? '#dcfce7' : '#fef3c7',
+                          color: showReportDetails.status === 'Submitted' ? '#166534' : '#92400e'
+                        }}>
+                          {showReportDetails.status}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ 
+                      display: 'flex', 
+                      flexDirection: 'column', 
+                      gap: 16 
+                    }}>
+                      <div style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '12px',
+                        background: '#f8fafc',
+                        borderRadius: '8px'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px' }}>Company</div>
+                        <div style={{ color: '#1e293b', fontWeight: 500 }}>{showReportDetails.company}</div>
+                      </div>
+
+                      <div style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '12px',
+                        background: '#f8fafc',
+                        borderRadius: '8px'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px' }}>Submission Date</div>
+                        <div style={{ color: '#1e293b', fontWeight: 500 }}>
+                          {showReportDetails.submissionDate || 'Not submitted yet'}
+                        </div>
+                      </div>
+
+                      <div style={{ 
+                        background: '#f8fafc', 
+                        padding: 20, 
+                        borderRadius: 12 
+                      }}>
+                        <h4 style={{ 
+                          color: '#2563eb', 
+                          marginBottom: 16, 
+                          fontSize: 16 
+                        }}>
+                          Report Details
+                        </h4>
+                        <p style={{ 
+                          color: '#1e293b', 
+                          lineHeight: 1.6 
+                        }}>
+                          {showReportDetails.details}
+                        </p>
+                      </div>
+
+                      <div style={{ 
+                        display: 'flex', 
+                        gap: 12, 
+                        justifyContent: 'flex-end' 
+                      }}>
                     {showReportDetails.status === 'Draft' && (
-                      <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} onClick={() => handleSubmitReport(showReportDetails.id)}>Submit Report</button>
-                    )}
-                    <button className="student-tab-btn" style={{ marginTop: 10 }} onClick={() => setShowReportDetails(null)}>Close</button>
+                          <button 
+                            className="student-tab-btn"
+                            style={{
+                              padding: '10px 20px',
+                              fontSize: 14,
+                              background: '#2563eb',
+                              color: '#fff'
+                            }}
+                            onClick={() => handleSubmitReport(showReportDetails.id)}
+                          >
+                            Submit Report
+                          </button>
+                        )}
+                        <button 
+                          className="student-tab-btn"
+                          style={{ 
+                            background: '#2563eb',
+                            color: '#fff',
+                            padding: '10px 20px',
+                            borderRadius: 8,
+                            border: 'none',
+                            cursor: 'pointer',
+                            fontSize: 14,
+                            fontWeight: 500,
+                            marginTop: 16,
+                            width: '100%'
+                          }} 
+                          onClick={() => setShowReportDetails(null)}
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -3590,7 +3759,15 @@ function ProStudentDashboard() {
             <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
               <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Internships</h2>
               <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                <select className="explore-pill" value={internshipTypeFilter} onChange={e => setInternshipTypeFilter(e.target.value)}>
+                <select style={{
+                    padding: '10px 16px',
+                    borderRadius: 8,
+                    border: '1px solid #e2e8f0',
+                    fontSize: 14,
+                    color: '#1e293b',
+                    background: '#f8fafc',
+                    minWidth: '150px'
+                  }}className="explore-pill" value={internshipTypeFilter} onChange={e => setInternshipTypeFilter(e.target.value)}>
                   <option value="all">All</option>
                   <option value="current">Current Internships</option>
                   <option value="past">Past Internships</option>
@@ -3640,47 +3817,319 @@ function ProStudentDashboard() {
           )}
 
           {tab === 'completed' && (
-            <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Evaluation and Reporting</h2>
-              <div style={{ marginBottom: 24 }}>
-                <h3 style={{ marginBottom: 12, color: '#1e293b', fontSize: 18 }}>Reports</h3>
-                <ul style={{ listStyle: 'none', padding: 0 }}>
+            <div style={{ 
+              background: '#fff', 
+              borderRadius: 20, 
+              padding: '30px', 
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+              color: '#1e293b'
+            }}>
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 16, 
+                marginBottom: 24 
+              }}>
+                <FaChartBar style={{ 
+                  fontSize: 32, 
+                  color: '#2563eb', 
+                  background: '#e0e7ff', 
+                  borderRadius: 8, 
+                  padding: 6 
+                }} />
+                <div>
+                  <h2 style={{ 
+                    fontSize: 24, 
+                    fontWeight: 700, 
+                    color: '#1e293b', 
+                    margin: 0 
+                  }}>
+                    Evaluation and Reporting
+                  </h2>
+                  <p style={{ 
+                    color: '#64748b', 
+                    marginTop: 8, 
+                    fontSize: 14 
+                  }}>
+                    View and manage your internship reports and evaluations
+                  </p>
+              </div>
+                </div>
+
+              {/* Company Evaluations Section */}
+              <div style={{ 
+                background: '#f8fafc', 
+                borderRadius: 12, 
+                padding: 24, 
+                marginBottom: 24 
+              }}>
+                <h3 style={{ 
+                  fontSize: 18, 
+                  fontWeight: 600, 
+                  color: '#1e293b', 
+                  marginBottom: 16 
+                }}>
+                  Company Evaluations
+                </h3>
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
+                  gap: 16 
+                }}>
+                  {pastInternships.map(internship => {
+                    const evaluation = evaluations.find(e => e.internId === internship.id);
+                    return (
+                      <div key={internship.id} style={{ 
+                        background: '#fff',
+                        borderRadius: 12,
+                        padding: 20,
+                        border: '1px solid #e2e8f0',
+                        boxShadow: '0 2px 8px #2563eb11',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 12
+                      }}>
+                        <div style={{ 
+                          display: 'flex', 
+                          justifyContent: 'space-between', 
+                          alignItems: 'flex-start' 
+                        }}>
+                          <div>
+                            <h4 style={{ 
+                              fontSize: 16, 
+                              fontWeight: 600, 
+                              color: '#1e293b', 
+                              margin: 0 
+                            }}>
+                              {internship.company}
+                            </h4>
+                            <p style={{ 
+                              color: '#64748b', 
+                              fontSize: 14, 
+                              margin: '4px 0 0 0' 
+                            }}>
+                              {internship.title}
+                            </p>
+                          </div>
+                          {evaluation && (
+                            <span style={{
+                              fontSize: 13,
+                              padding: '4px 10px',
+                              borderRadius: 6,
+                              background: evaluation.recommend === 'yes' ? '#dcfce7' : '#fee2e2',
+                              color: evaluation.recommend === 'yes' ? '#166534' : '#991b1b'
+                            }}>
+                              {evaluation.recommend === 'yes' ? 'Recommended' : 'Not Recommended'}
+                            </span>
+                          )}
+              </div>
+                        
+                        {evaluation ? (
+                          <div style={{ marginTop: 8 }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: 4, 
+                              marginBottom: 8 
+                            }}>
+                              <span style={{ color: '#2563eb', fontWeight: 600 }}>Rating:</span>
+                              <span style={{ color: '#1e293b' }}>{evaluation.rating} ★</span>
+                </div>
+                            <p style={{ 
+                              color: '#475569', 
+                              fontSize: 14, 
+                              margin: 0,
+                              lineHeight: 1.5 
+                            }}>
+                              {evaluation.comments}
+                            </p>
+                            <div style={{ 
+                              display: 'flex', 
+                              gap: 8, 
+                              marginTop: 12 
+                            }}>
+                              <button 
+                                onClick={() => {
+                                  setEvalEdit({ internId: internship.id, internship });
+                                  setEvalForm({ 
+                                    rating: evaluation.rating, 
+                                    comments: evaluation.comments, 
+                                    recommend: evaluation.recommend 
+                                  });
+                                  setShowEvalModal(true);
+                                }}
+                                style={{ 
+                                  padding: '8px 16px',
+                                  background: '#f1f5f9',
+                                  color: '#2563eb',
+                                  border: 'none',
+                                  borderRadius: 6,
+                                  fontSize: 14,
+                                  fontWeight: 500,
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 6
+                                }}
+                              >
+                                <FaEdit /> Edit
+                              </button>
+                              <button 
+                                onClick={() => handleDeleteEvaluation(internship.id)}
+                                style={{ 
+                                  padding: '8px 16px',
+                                  background: '#fee2e2',
+                                  color: '#dc2626',
+                                  border: 'none',
+                                  borderRadius: 6,
+                                  fontSize: 14,
+                                  fontWeight: 500,
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 6
+                                }}
+                              >
+                                <FaTimesCircle /> Delete
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button 
+                            onClick={() => {
+                              setEvalEdit({ internId: internship.id, internship });
+                              setEvalForm({ rating: '', comments: '', recommend: 'yes' });
+                              setShowEvalModal(true);
+                            }}
+                            style={{ 
+                              padding: '8px 16px',
+                              background: '#2563eb',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: 6,
+                              fontSize: 14,
+                              fontWeight: 500,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              marginTop: 'auto'
+                            }}
+                          >
+                            <FaPlus /> Add Evaluation
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Reports Section */}
+              <div style={{ 
+                background: '#f8fafc', 
+                borderRadius: 12, 
+                padding: 24, 
+                marginBottom: 24 
+              }}>
+                <h3 style={{ 
+                  fontSize: 18, 
+                  fontWeight: 600, 
+                  color: '#1e293b', 
+                  marginBottom: 16 
+                }}>
+                  Reports
+                </h3>
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
+                  gap: 16 
+                }}>
                   {reports.map(r => (
-                    <li key={r.id} style={{ marginBottom: 8, padding: 8, background: '#f8fafc', borderRadius: 4, border: '1px solid #e2e8f0' }}>
-                      <b>{r.title}</b>
-                      <button onClick={() => setSelectedReport(r)} style={{ marginLeft: 8, padding: 4, background: '#2563eb', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>View</button>
-                      <button onClick={() => handleDeleteReport(r.id)} style={{ marginLeft: 8, padding: 4, background: '#dc2626', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>Delete</button>
-                    </li>
+                    <div key={r.id} style={{ 
+                      background: '#fff',
+                      borderRadius: 12,
+                      padding: 20,
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 2px 8px #2563eb11',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 12
+                    }}>
+                      <div style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between', 
+                        alignItems: 'flex-start' 
+                      }}>
+                        <div>
+                          <h4 style={{ 
+                            fontSize: 16, 
+                            fontWeight: 600, 
+                            color: '#1e293b', 
+                            margin: 0 
+                          }}>
+                            {r.title}
+                          </h4>
+                          <span style={{
+                            fontSize: 13,
+                            padding: '4px 10px',
+                            borderRadius: 6,
+                            background: r.status === 'Submitted' ? '#dcfce7' : '#fef3c7',
+                            color: r.status === 'Submitted' ? '#166534' : '#92400e'
+                          }}>
+                            {r.status}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', gap: 10, marginTop: 'auto' }}>
+                          <button 
+                            onClick={() => setSelectedReport(r)} 
+                            style={{ 
+                              padding: '8px 16px',
+                              background: '#2563eb',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: 6,
+                              fontSize: 14,
+                              fontWeight: 500,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6
+                            }}
+                          >
+                            <FaInfoCircle /> View Details
+                          </button>
+                          <button 
+                            onClick={() => handleDeleteReport(r.id)} 
+                            style={{ 
+                              padding: '8px 16px',
+                              background: '#f1f5f9',
+                              color: '#dc2626',
+                              border: 'none',
+                              borderRadius: 6,
+                              fontSize: 14,
+                              fontWeight: 500,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6
+                            }}
+                          >
+                            <FaTimesCircle /> Delete
+                          </button>
+                        </div>
+                      </div>
+                      <p style={{ 
+                        color: '#64748b', 
+                        fontSize: 14, 
+                        margin: 0 
+                      }}>
+                        {r.content}
+                      </p>
+                    </div>
                   ))}
-                </ul>
-              </div>
-              {selectedReport && (
-                <div style={{ marginTop: 16, padding: 16, background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                  <h4 style={{ marginBottom: 8, color: '#2563eb' }}>{selectedReport.title}</h4>
-                  <p style={{ marginBottom: 8, color: '#475569' }}>{selectedReport.content}</p>
-                  <button onClick={() => setSelectedReport(null)} style={{ padding: 4, background: '#64748b', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>Close</button>
                 </div>
-              )}
-              <div style={{ marginTop: 24 }}>
-                <h3 style={{ marginBottom: 12, color: '#1e293b', fontSize: 18 }}>Evaluations</h3>
-                <ul style={{ listStyle: 'none', padding: 0 }}>
-                  {evaluations.map(e => (
-                    <li key={e.id} style={{ marginBottom: 8, padding: 8, background: '#f8fafc', borderRadius: 4, border: '1px solid #e2e8f0' }}>
-                      <b>{e.company}</b> (Rating: {e.rating})
-                      <button onClick={() => setSelectedEvaluation(e)} style={{ marginLeft: 8, padding: 4, background: '#2563eb', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>View</button>
-                      <button onClick={() => handleDeleteEvaluation(e.id)} style={{ marginLeft: 8, padding: 4, background: '#dc2626', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>Delete</button>
-                    </li>
-                  ))}
-                </ul>
               </div>
-              {selectedEvaluation && (
-                <div style={{ marginTop: 16, padding: 16, background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                  <h4 style={{ marginBottom: 8, color: '#2563eb' }}>{selectedEvaluation.company}</h4>
-                  <p style={{ marginBottom: 8, color: '#475569' }}>Rating: {selectedEvaluation.rating}</p>
-                  <p style={{ marginBottom: 8, color: '#475569' }}>Comments: {selectedEvaluation.comments}</p>
-                  <button onClick={() => setSelectedEvaluation(null)} style={{ padding: 4, background: '#64748b', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>Close</button>
-                </div>
-              )}
             </div>
           )}
         </div>
@@ -5367,38 +5816,107 @@ function ProStudentDashboard() {
         </div>
       )}
       {showAppealModal && (
+        <div style={modalStyles.modalBackground} onClick={() => setShowAppealModal(false)}>
+          <div style={modalStyles.modal} onClick={e => e.stopPropagation()}>
         <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0,0,0,0.5)',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            background: '#fff',
-            borderRadius: 12,
-            padding: '30px',
-            minWidth: 320,
-            maxWidth: 400,
-            width: '90%',
-            boxShadow: '0 8px 32px #0005',
-            fontSize: 17,
-            fontWeight: 500,
-            color: '#1e293b',
-            position: 'relative'
-          }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Appeal Decision</h3>
+              gap: 16, 
+              marginBottom: 24 
+            }}>
+              <FaFileAlt style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
+              <div>
+                <h3 style={{ 
+                  fontSize: 24, 
+                  fontWeight: 700, 
+                  color: '#1e293b', 
+                  margin: 0 
+                }}>
+                  Appeal Decision
+                </h3>
+                <p style={{ 
+                  color: '#64748b', 
+                  marginTop: 8, 
+                  fontSize: 14 
+                }}>
+                  Please provide a detailed explanation for your appeal
+                </p>
+              </div>
+            </div>
+
             <form onSubmit={handleAppealFormSubmit}>
-              <label style={{ fontWeight: 600 }}>Your Message:</label>
-              <textarea value={appealForm.message} onChange={handleAppealFormChange} style={{ width: '100%', marginBottom: 10 }} required />
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button className="student-tab-btn" style={{ background: '#2563eb', color: '#fff', marginTop: 10 }} type="submit">Submit Appeal</button>
-                <button className="student-tab-btn" style={{ marginTop: 10, marginLeft: 10 }} type="button" onClick={() => setShowAppealModal(false)}>Cancel</button>
+          <div style={{
+                background: '#f8fafc', 
+                padding: 20, 
+            borderRadius: 12,
+                marginBottom: 24
+              }}>
+                <label style={{ 
+                  display: 'block',
+            color: '#1e293b',
+                  fontWeight: 600,
+                  marginBottom: 12,
+                  fontSize: 15
+                }}>
+                  Your Message
+                </label>
+                <textarea 
+                  value={appealForm.message} 
+                  onChange={handleAppealFormChange} 
+                  style={{ 
+                    width: '100%',
+                    minHeight: '120px',
+                    padding: '12px',
+                    borderRadius: 8,
+                    border: '1px solid #e2e8f0',
+                    fontSize: 14,
+                    color: '#1e293b',
+                    background: '#fff',
+                    resize: 'vertical'
+                  }} 
+                  placeholder="Explain why you believe this decision should be reconsidered..."
+                  required 
+                />
+              </div>
+
+              <div style={{ 
+                display: 'flex', 
+                gap: 12, 
+                justifyContent: 'flex-end' 
+              }}>
+                <button 
+                  className="student-tab-btn"
+                  style={{
+                    padding: '10px 20px',
+                    fontSize: 14,
+                    background: '#f1f5f9',
+                    color: '#1e293b',
+                    border: 'none',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    transition: 'background 0.2s'
+                  }}
+                  type="button" 
+                  onClick={() => setShowAppealModal(false)}
+                >
+                  Cancel
+                </button>
+                <button 
+                  className="student-tab-btn"
+                  style={{
+                    padding: '10px 20px',
+                    fontSize: 14,
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    transition: 'background 0.2s'
+                  }}
+                  type="submit"
+                >
+                  Submit Appeal
+                </button>
               </div>
             </form>
           </div>
@@ -5464,6 +5982,40 @@ function ProStudentDashboard() {
           </div>
         </div>
       )}
+      {/* Application Details Modal */}
+      {showApplicationDetails && (
+        <div style={modalStyles.modalBackground} onClick={() => setShowApplicationDetails(null)}>
+          <div style={modalStyles.modal} onClick={e => e.stopPropagation()}>
+            <h3 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Application Details</h3>
+            <div style={{ marginBottom: 16 }}>
+              <p style={{ marginBottom: 12 }}><strong>Position:</strong> {showApplicationDetails.title}</p>
+              <p style={{ marginBottom: 12 }}><strong>Company:</strong> {showApplicationDetails.company}</p>
+              <p style={{ marginBottom: 12 }}><strong>Status:</strong> {showApplicationDetails.status}</p>
+              <p style={{ marginBottom: 12 }}><strong>Applied Date:</strong> {showApplicationDetails.appliedDate}</p>
+              <p style={{ marginBottom: 12 }}><strong>Last Update:</strong> {showApplicationDetails.lastUpdate}</p>
+            </div>
+            <button 
+              className="student-tab-btn" 
+              style={{ 
+                background: '#2563eb',
+                color: '#fff',
+                padding: '10px 20px',
+                borderRadius: 8,
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: 14,
+                fontWeight: 500,
+                marginTop: 16,
+                width: '100%'
+              }} 
+              onClick={() => setShowApplicationDetails(null)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+      <style>{keyframes}</style>
     </div>
   );
 }
