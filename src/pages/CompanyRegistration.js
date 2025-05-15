@@ -99,7 +99,7 @@ function CompanyRegistration() {
             {!success ? <>
               <h2 style={{ color: '#1e293b', fontWeight: 800, fontSize: 26, margin: 0, letterSpacing: 1.2, marginBottom: 18 }}>Register Your Company</h2>
               <form onSubmit={handleSubmit} style={{ width: '100%' }}>
-                <button type="button" onClick={() => navigate('/login')} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', color: '#2563eb', fontWeight: 700, fontSize: 16, marginBottom: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}><FaArrowLeft /> Back to Login</button>
+                <button type="button" onClick={() => navigate('/')} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', color: '#2563eb', fontWeight: 700, fontSize: 16, marginBottom: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}><FaArrowLeft /> Back to Login</button>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, marginBottom: 6 }}><FaBuilding /> Company Name</label>
                 <input type="text" name="name" placeholder="Company Name" value={form.name} onChange={handleChange} required style={{ width: '100%', boxSizing: 'border-box', padding: '13px', margin: '0 0 16px 0', border: '1.5px solid #c7d2fe', borderRadius: 8, fontSize: 16, outline: 'none', background: '#f1f5f9', color: '#1e293b', transition: 'box-shadow 0.2s' }} />
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, marginBottom: 6 }}><FaIndustry /> Industry</label>

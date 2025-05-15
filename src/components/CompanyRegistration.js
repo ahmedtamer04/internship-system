@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { FaBuilding, FaIndustry, FaUsers, FaEnvelope, FaImage, FaUpload, FaFileAlt, FaCheck, FaTimes } from 'react-icons/fa';
+import { FaBuilding, FaIndustry, FaUsers, FaEnvelope, FaImage, FaUpload, FaFileAlt, FaCheck, FaTimes, FaClock, FaExclamationTriangle, FaArrowLeft } from 'react-icons/fa';
 import '../styles/CompanyRegistration.css';
+import { useNavigate } from 'react-router-dom';
 
 function CompanyRegistration({ onSubmit }) {
   const [formData, setFormData] = useState({
@@ -18,12 +19,15 @@ function CompanyRegistration({ onSubmit }) {
 
   const [logoPreview, setLogoPreview] = useState(null);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [logoStatus, setLogoStatus] = useState({ verified: false, message: '' });
   const [documentStatus, setDocumentStatus] = useState({
     taxDocument: { verified: false, message: '' },
     businessLicense: { verified: false, message: '' },
     commercialRegistry: { verified: false, message: '' }
   });
+
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -111,88 +115,119 @@ function CompanyRegistration({ onSubmit }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Basic validation
-    if (!formData.companyName.trim()) {
-      setError('Company name is required');
-      return;
-    }
-    if (!formData.industry.trim()) {
-      setError('Industry is required');
-      return;
-    }
-    if (!formData.companySize.trim()) {
-      setError('Company size is required');
-      return;
-    }
-    if (!formData.email.trim()) {
-      setError('Email is required');
-      return;
-    }
-    if (!formData.logo) {
-      setError('Company logo is required');
-      return;
-    }
-    if (!logoStatus.verified) {
-      setError('Please wait for logo verification to complete');
-      return;
-    }
+    setError('');
+    setIsSubmitting(true);
 
-    // Document validation
-    const requiredDocs = ['taxDocument', 'businessLicense', 'commercialRegistry'];
-    const missingDocs = requiredDocs.filter(doc => !formData.documents[doc]);
-    if (missingDocs.length > 0) {
-      setError(`Please upload all required documents: ${missingDocs.join(', ')}`);
-      return;
-    }
+    try {
+      // Basic validation
+      if (!formData.companyName.trim()) {
+        throw new Error('Company name is required');
+      }
+      if (!formData.industry.trim()) {
+        throw new Error('Industry is required');
+      }
+      if (!formData.companySize.trim()) {
+        throw new Error('Company size is required');
+      }
+      if (!formData.email.trim()) {
+        throw new Error('Email is required');
+      }
+      if (!formData.logo) {
+        throw new Error('Company logo is required');
+      }
+      if (!logoStatus.verified) {
+        throw new Error('Please wait for logo verification to complete');
+      }
 
-    // Verify all documents are verified
-    const unverifiedDocs = requiredDocs.filter(doc => !documentStatus[doc].verified);
-    if (unverifiedDocs.length > 0) {
-      setError(`Some documents are not verified: ${unverifiedDocs.join(', ')}`);
-      return;
-    }
+      // Document validation
+      const requiredDocs = ['taxDocument', 'businessLicense', 'commercialRegistry'];
+      const missingDocs = requiredDocs.filter(doc => !formData.documents[doc]);
+      if (missingDocs.length > 0) {
+        throw new Error(`Please upload all required documents: ${missingDocs.join(', ')}`);
+      }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError('Please enter a valid email address');
-      return;
-    }
+      // Verify all documents are verified
+      const unverifiedDocs = requiredDocs.filter(doc => !documentStatus[doc].verified);
+      if (unverifiedDocs.length > 0) {
+        throw new Error(`Some documents are not verified: ${unverifiedDocs.join(', ')}`);
+      }
 
-    onSubmit(formData);
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.email)) {
+        throw new Error('Please enter a valid email address');
+      }
+
+      await onSubmit(formData);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div className="company-registration">
+    <div className="company-registration" role="main">
       <div className="registration-header">
-        <FaBuilding className="header-icon" />
-        <h2>Company Registration</h2>
-        <p>Register your company to post internship opportunities</p>
+        <FaBuilding className="header-icon" aria-hidden="true" />
+        <h1>Company Registration</h1>
+        <p>Complete the form below to register your company and start posting internship opportunities</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="registration-form">
+      <form onSubmit={handleSubmit} className="registration-form" noValidate>
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          style={{
+            alignSelf: 'flex-start',
+            background: 'none',
+            border: 'none',
+            color: '#2563eb',
+            fontWeight: 700,
+            fontSize: 16,
+            marginBottom: 10,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6
+          }}
+        >
+          <FaArrowLeft style={{ marginRight: 6 }} /> Back to Login
+        </button>
+
         <div className="form-group">
-          <label><FaBuilding /> Company Name</label>
+          <label htmlFor="companyName">
+            <FaBuilding aria-hidden="true" />
+            Company Name
+          </label>
           <input
+            id="companyName"
             type="text"
             name="companyName"
             value={formData.companyName}
             onChange={handleChange}
-            placeholder="Enter company name"
+            placeholder="Enter your company name"
             required
+            aria-required="true"
+            aria-invalid={error && error.includes('Company name')}
           />
         </div>
 
         <div className="form-group">
-          <label><FaIndustry /> Industry</label>
+          <label htmlFor="industry">
+            <FaIndustry aria-hidden="true" />
+            Industry
+          </label>
           <select
+            id="industry"
             name="industry"
             value={formData.industry}
             onChange={handleChange}
             required
+            aria-required="true"
+            aria-invalid={error && error.includes('Industry')}
           >
             <option value="">Select Industry</option>
             <option value="Technology">Technology</option>
@@ -206,37 +241,51 @@ function CompanyRegistration({ onSubmit }) {
         </div>
 
         <div className="form-group">
-          <label><FaUsers /> Company Size</label>
+          <label htmlFor="companySize">
+            <FaUsers aria-hidden="true" />
+            Company Size
+          </label>
           <select
+            id="companySize"
             name="companySize"
             value={formData.companySize}
             onChange={handleChange}
             required
+            aria-required="true"
+            aria-invalid={error && error.includes('Company size')}
           >
             <option value="">Select Company Size</option>
             <option value="1-10">1-10 employees</option>
             <option value="11-50">11-50 employees</option>
             <option value="51-200">51-200 employees</option>
             <option value="201-500">201-500 employees</option>
-            <option value="501-1000">501-1000 employees</option>
-            <option value="1000+">1000+ employees</option>
+            <option value="501+">501+ employees</option>
           </select>
         </div>
 
         <div className="form-group">
-          <label><FaEnvelope /> Company Email</label>
+          <label htmlFor="email">
+            <FaEnvelope aria-hidden="true" />
+            Email Address
+          </label>
           <input
+            id="email"
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
             placeholder="Enter company email"
             required
+            aria-required="true"
+            aria-invalid={error && error.includes('Email')}
           />
         </div>
 
         <div className="form-group">
-          <label><FaImage /> Company Logo</label>
+          <label htmlFor="logo-upload">
+            <FaImage aria-hidden="true" />
+            Company Logo
+          </label>
           <div className="document-upload">
             <input
               type="file"
@@ -244,127 +293,177 @@ function CompanyRegistration({ onSubmit }) {
               onChange={handleLogoChange}
               accept="image/jpeg,image/png,image/gif"
               style={{ display: 'none' }}
+              aria-label="Upload company logo"
             />
             <label htmlFor="logo-upload" className="upload-button">
-              <FaUpload /> Upload Company Logo
+              <FaUpload aria-hidden="true" />
+              Upload Company Logo
             </label>
             {formData.logo && (
-              <div className={`document-status ${logoStatus.verified ? 'verified' : 'pending'}`}>
+              <div 
+                className={`document-status ${logoStatus.verified ? 'verified' : 'pending'}`}
+                role="status"
+                aria-live="polite"
+              >
                 {logoStatus.verified ? (
-                  <><FaCheck /> Verified</>
+                  <><FaCheck aria-hidden="true" /> Verified</>
                 ) : (
-                  <><FaClock /> Verifying...</>
+                  <><FaClock aria-hidden="true" /> Verifying...</>
                 )}
                 <span>{formData.logo.name}</span>
               </div>
             )}
             {logoStatus.message && (
-              <div className="status-message">{logoStatus.message}</div>
+              <div className="status-message" role="alert">
+                {logoStatus.message}
+              </div>
             )}
             {logoPreview && (
               <div className="logo-preview">
-                <img src={logoPreview} alt="Company logo preview" style={{ maxWidth: '200px', maxHeight: '200px', objectFit: 'contain' }} />
+                <img 
+                  src={logoPreview} 
+                  alt="Company logo preview" 
+                  style={{ maxWidth: '200px', maxHeight: '200px', objectFit: 'contain' }} 
+                />
               </div>
             )}
           </div>
         </div>
 
-        <div className="form-section">
-          <h3>Required Documents</h3>
-          <p className="section-desc">Please upload the following documents for verification</p>
-
-          <div className="form-group">
-            <label><FaFileAlt /> Tax Document</label>
-            <div className="document-upload">
-              <input
-                type="file"
-                id="tax-doc-upload"
-                onChange={(e) => handleDocumentUpload(e, 'taxDocument')}
-                accept=".pdf,.jpg,.jpeg,.png"
-                style={{ display: 'none' }}
-              />
-              <label htmlFor="tax-doc-upload" className="upload-button">
-                <FaUpload /> Upload Tax Document
-              </label>
-              {formData.documents.taxDocument && (
-                <div className={`document-status ${documentStatus.taxDocument.verified ? 'verified' : 'pending'}`}>
-                  {documentStatus.taxDocument.verified ? (
-                    <><FaCheck /> Verified</>
-                  ) : (
-                    <><FaClock /> Verifying...</>
-                  )}
-                  <span>{formData.documents.taxDocument.name}</span>
-                </div>
-              )}
-              {documentStatus.taxDocument.message && (
-                <div className="status-message">{documentStatus.taxDocument.message}</div>
-              )}
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label><FaFileAlt /> Business License</label>
-            <div className="document-upload">
-              <input
-                type="file"
-                id="license-upload"
-                onChange={(e) => handleDocumentUpload(e, 'businessLicense')}
-                accept=".pdf,.jpg,.jpeg,.png"
-                style={{ display: 'none' }}
-              />
-              <label htmlFor="license-upload" className="upload-button">
-                <FaUpload /> Upload Business License
-              </label>
-              {formData.documents.businessLicense && (
-                <div className={`document-status ${documentStatus.businessLicense.verified ? 'verified' : 'pending'}`}>
-                  {documentStatus.businessLicense.verified ? (
-                    <><FaCheck /> Verified</>
-                  ) : (
-                    <><FaClock /> Verifying...</>
-                  )}
-                  <span>{formData.documents.businessLicense.name}</span>
-                </div>
-              )}
-              {documentStatus.businessLicense.message && (
-                <div className="status-message">{documentStatus.businessLicense.message}</div>
-              )}
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label><FaFileAlt /> Commercial Registry</label>
-            <div className="document-upload">
-              <input
-                type="file"
-                id="registry-upload"
-                onChange={(e) => handleDocumentUpload(e, 'commercialRegistry')}
-                accept=".pdf,.jpg,.jpeg,.png"
-                style={{ display: 'none' }}
-              />
-              <label htmlFor="registry-upload" className="upload-button">
-                <FaUpload /> Upload Commercial Registry
-              </label>
-              {formData.documents.commercialRegistry && (
-                <div className={`document-status ${documentStatus.commercialRegistry.verified ? 'verified' : 'pending'}`}>
-                  {documentStatus.commercialRegistry.verified ? (
-                    <><FaCheck /> Verified</>
-                  ) : (
-                    <><FaClock /> Verifying...</>
-                  )}
-                  <span>{formData.documents.commercialRegistry.name}</span>
-                </div>
-              )}
-              {documentStatus.commercialRegistry.message && (
-                <div className="status-message">{documentStatus.commercialRegistry.message}</div>
-              )}
-            </div>
+        <div className="form-group">
+          <label htmlFor="tax-upload">
+            <FaFileAlt aria-hidden="true" />
+            Tax Document
+          </label>
+          <div className="document-upload">
+            <input
+              type="file"
+              id="tax-upload"
+              onChange={(e) => handleDocumentUpload(e, 'taxDocument')}
+              accept=".pdf,.jpg,.jpeg,.png"
+              style={{ display: 'none' }}
+              aria-label="Upload tax document"
+            />
+            <label htmlFor="tax-upload" className="upload-button">
+              <FaUpload aria-hidden="true" />
+              Upload Tax Document
+            </label>
+            {formData.documents.taxDocument && (
+              <div 
+                className={`document-status ${documentStatus.taxDocument.verified ? 'verified' : 'pending'}`}
+                role="status"
+                aria-live="polite"
+              >
+                {documentStatus.taxDocument.verified ? (
+                  <><FaCheck aria-hidden="true" /> Verified</>
+                ) : (
+                  <><FaClock aria-hidden="true" /> Verifying...</>
+                )}
+                <span>{formData.documents.taxDocument.name}</span>
+              </div>
+            )}
+            {documentStatus.taxDocument.message && (
+              <div className="status-message" role="alert">
+                {documentStatus.taxDocument.message}
+              </div>
+            )}
           </div>
         </div>
 
-        {error && <div className="error-message">{error}</div>}
+        <div className="form-group">
+          <label htmlFor="license-upload">
+            <FaFileAlt aria-hidden="true" />
+            Business License
+          </label>
+          <div className="document-upload">
+            <input
+              type="file"
+              id="license-upload"
+              onChange={(e) => handleDocumentUpload(e, 'businessLicense')}
+              accept=".pdf,.jpg,.jpeg,.png"
+              style={{ display: 'none' }}
+              aria-label="Upload business license"
+            />
+            <label htmlFor="license-upload" className="upload-button">
+              <FaUpload aria-hidden="true" />
+              Upload Business License
+            </label>
+            {formData.documents.businessLicense && (
+              <div 
+                className={`document-status ${documentStatus.businessLicense.verified ? 'verified' : 'pending'}`}
+                role="status"
+                aria-live="polite"
+              >
+                {documentStatus.businessLicense.verified ? (
+                  <><FaCheck aria-hidden="true" /> Verified</>
+                ) : (
+                  <><FaClock aria-hidden="true" /> Verifying...</>
+                )}
+                <span>{formData.documents.businessLicense.name}</span>
+              </div>
+            )}
+            {documentStatus.businessLicense.message && (
+              <div className="status-message" role="alert">
+                {documentStatus.businessLicense.message}
+              </div>
+            )}
+          </div>
+        </div>
 
-        <button type="submit" className="submit-btn" onClick={handleSubmit}>
-          Register Company
+        <div className="form-group">
+          <label htmlFor="registry-upload">
+            <FaFileAlt aria-hidden="true" />
+            Commercial Registry
+          </label>
+          <div className="document-upload">
+            <input
+              type="file"
+              id="registry-upload"
+              onChange={(e) => handleDocumentUpload(e, 'commercialRegistry')}
+              accept=".pdf,.jpg,.jpeg,.png"
+              style={{ display: 'none' }}
+              aria-label="Upload commercial registry"
+            />
+            <label htmlFor="registry-upload" className="upload-button">
+              <FaUpload aria-hidden="true" />
+              Upload Commercial Registry
+            </label>
+            {formData.documents.commercialRegistry && (
+              <div 
+                className={`document-status ${documentStatus.commercialRegistry.verified ? 'verified' : 'pending'}`}
+                role="status"
+                aria-live="polite"
+              >
+                {documentStatus.commercialRegistry.verified ? (
+                  <><FaCheck aria-hidden="true" /> Verified</>
+                ) : (
+                  <><FaClock aria-hidden="true" /> Verifying...</>
+                )}
+                <span>{formData.documents.commercialRegistry.name}</span>
+              </div>
+            )}
+            {documentStatus.commercialRegistry.message && (
+              <div className="status-message" role="alert">
+                {documentStatus.commercialRegistry.message}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {error && (
+          <div className="error-message" role="alert">
+            <FaExclamationTriangle aria-hidden="true" />
+            {error}
+          </div>
+        )}
+
+        <button 
+          type="submit" 
+          className={`submit-btn ${isSubmitting ? 'loading' : ''}`}
+          disabled={isSubmitting}
+          aria-busy={isSubmitting}
+        >
+          {isSubmitting ? 'Registering...' : 'Register Company'}
         </button>
       </form>
     </div>
