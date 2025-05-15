@@ -366,10 +366,28 @@ function SCADDashboard() {
     setNotifications(prev => {
       // Remove any existing notification with the same message and type
       const filtered = prev.filter(n => !(n.message === message && n.type === type));
+      
+      // Set up fade out timer for this specific notification
       setTimeout(() => {
-        setNotifications(current => current.filter(n => n.id !== id));
-      }, 5000);
-      return [...filtered, { id, message, type }];
+        setNotifications(current => {
+          const updated = current.filter(n => n.id !== id);
+          // If this was the last notification, we're done
+          if (updated.length === 0) return updated;
+          
+          // Otherwise, ensure the next notification is visible
+          return updated.map(n => ({
+            ...n,
+            animation: 'fadeInOut 8s ease-in-out forwards'
+          }));
+        });
+      }, 8000);
+      
+      return [...filtered, { 
+        id, 
+        message, 
+        type, 
+        animation: 'fadeInOut 8s ease-in-out forwards'
+      }];
     });
   };
 
@@ -502,7 +520,7 @@ function SCADDashboard() {
             gap: '10px',
             minWidth: '300px',
             maxWidth: '400px',
-            animation: 'slideIn 0.3s ease-out',
+            animation: notification.animation,
             ...notificationStyles[notification.type]
           }}
         >
@@ -524,6 +542,12 @@ function SCADDashboard() {
         transform: translateX(0);
         opacity: 1;
       }
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateX(100%); }
+      10% { opacity: 1; transform: translateX(0); }
+      80% { opacity: 1; transform: translateX(0); }
+      100% { opacity: 0; transform: translateX(100%); }
     }
   `}</style>
 
@@ -2858,7 +2882,7 @@ function SCADDashboard() {
                 gap: '10px',
                 minWidth: '300px',
                 maxWidth: '400px',
-                animation: 'slideIn 0.3s ease-out',
+                animation: notification.animation,
                 ...notificationStyles[notification.type]
               }}
             >
@@ -2869,15 +2893,11 @@ function SCADDashboard() {
         </div>
       )}
       <style>{`
-        @keyframes slideIn {
-          from {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
+        @keyframes fadeInOut {
+          0% { opacity: 0; transform: translateX(100%); }
+          10% { opacity: 1; transform: translateX(0); }
+          80% { opacity: 1; transform: translateX(0); }
+          100% { opacity: 0; transform: translateX(100%); }
         }
       `}</style>
     </>
