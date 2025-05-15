@@ -496,23 +496,23 @@ function ProStudentDashboard() {
     setWorkshops(prev => prev.map(w => 
       w.id === workshop.id ? { ...w, isRegistered: true } : w
     ));
-    // Add registration notification
-    setNotification(`Registered for workshop: ${workshop.title}`);
-    // Schedule reminder notification
+    addNotification(`Registered for workshop: ${workshop.title}`, 'success');
+    // Add to student notifications
     const newNotification = {
       id: Date.now(),
       workshopId: workshop.id,
       type: 'reminder',
       message: `Reminder: ${workshop.title} workshop is scheduled for ${workshop.date} at ${workshop.time}`,
-      isRead: false
+      read: false,
+      date: new Date().toISOString()
     };
-    setWorkshopNotifications(prev => [...prev, newNotification]);
+    setStudentNotifications(prev => [...prev, newNotification]);
   };
 
   const handleJoinWorkshop = (workshop) => {
     setCurrentWorkshop(workshop);
     setShowWorkshopSimulation(true);
-    setNotification(`Joining workshop: ${workshop.title}`);
+    addNotification(`Joining workshop: ${workshop.title}`, 'info');
   };
 
   const isWorkshopLive = (workshop) => {
@@ -539,7 +539,7 @@ function ProStudentDashboard() {
 
   const handleSaveNotes = (workshopId, notes) => {
     setWorkshopNotes(prev => ({ ...prev, [workshopId]: notes }));
-    setNotification('Notes saved successfully!');
+    addNotification('Notes saved successfully!', 'success');
   };
 
   // Add state for shared scores
@@ -762,18 +762,19 @@ function ProStudentDashboard() {
           return [...prev, { internshipId: appealEdit.internshipId, ...appealForm, internship: appealEdit.internship }];
         }
       });
-      setNotification('Appeal submitted!');
+      addNotification('Appeal submitted successfully!', 'success');
     }
     setShowAppealModal(false);
   };
 
   const handleOpenNotificationsTab = () => {
     setTab('notifications');
+    // Mark all notifications as read
     setStudentNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
   const handleDownloadPDF = (type) => {
-    setNotification(`${type} downloaded as PDF (simulated)!`);
+    addNotification(`${type} downloaded as PDF (simulated)!`, 'success');
   };
 
   // Filtered data for internships
@@ -5944,88 +5945,256 @@ function ProStudentDashboard() {
       {showOtherLeftPopup && (
         <div style={{
           position: 'fixed',
-          top: '50%',
+          top: 40,
           left: '50%',
-          transform: 'translate(-50%, -50%)',
-          background: '#fff',
-          padding: '20px',
-          borderRadius: '12px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-          zIndex: 2000,
-          textAlign: 'center'
+          transform: 'translateX(-50%)',
+          background: '#2563eb',
+          color: '#fff',
+          padding: '18px 32px',
+          borderRadius: 12,
+          boxShadow: '0 4px 16px #0003',
+          zIndex: 4000,
+          fontSize: 17,
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 16
         }}>
-          <div style={{ marginBottom: '15px', fontSize: '18px', fontWeight: 'bold' }}>
-            The other participant has left the call
-          </div>
-          <button
-            onClick={() => {
-              setShowOtherLeftPopup(false);
-              handleOtherLeaves();
-            }}
-            style={{
-              padding: '8px 16px',
-              background: '#2563eb',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer'
-            }}
-          >
-            Close
-          </button>
+          Ahmed Tamer has left the call 
+          <button onClick={() => setShowOtherLeftPopup(false)} style={{ marginLeft: 18, background: 'none', border: 'none', color: '#fff', fontSize: 22, cursor: 'pointer' }}>&times;</button>
         </div>
       )}
       {/* Camera Popup */}
       {showCameraPopup && (
         <div style={{
           position: 'fixed',
-          top: '50%',
+          top: 90,
           left: '50%',
-          transform: 'translate(-50%, -50%)',
-          background: '#fff',
-          padding: '20px',
-          borderRadius: '12px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-          zIndex: 2000,
-          textAlign: 'center'
+          transform: 'translateX(-50%)',
+          background: '#2563eb',
+          color: '#fff',
+          padding: '18px 32px',
+          borderRadius: 12,
+          boxShadow: '0 4px 16px #0003',
+          zIndex: 4000,
+          fontSize: 17,
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 16
         }}>
-          <div style={{ marginBottom: '15px', fontSize: '18px', fontWeight: 'bold' }}>
-            Would you like to turn on your camera?
+          Abdelrahman : Please turn on your camera
+          <button onClick={() => setShowCameraPopup(false)} style={{ marginLeft: 18, background: 'none', border: 'none', color: '#fff', fontSize: 22, cursor: 'pointer' }}>&times;</button>
+        </div>
+      )}
+      {showAppealModal && (
+        <div style={modalStyles.modalBackground} onClick={() => setShowAppealModal(false)}>
+          <div style={modalStyles.modal} onClick={e => e.stopPropagation()}>
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+              gap: 16, 
+              marginBottom: 24 
+            }}>
+              <FaFileAlt style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
+              <div>
+                <h3 style={{ 
+                  fontSize: 24, 
+                  fontWeight: 700, 
+                  color: '#1e293b', 
+                  margin: 0 
+                }}>
+                  Appeal Decision
+                </h3>
+                <p style={{ 
+                  color: '#64748b', 
+                  marginTop: 8, 
+                  fontSize: 14 
+                }}>
+                  Please provide a detailed explanation for your appeal
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleAppealFormSubmit}>
+          <div style={{
+                background: '#f8fafc', 
+                padding: 20, 
+            borderRadius: 12,
+                marginBottom: 24
+              }}>
+                <label style={{ 
+                  display: 'block',
+            color: '#1e293b',
+                  fontWeight: 600,
+                  marginBottom: 12,
+                  fontSize: 15
+                }}>
+                  Your Message
+                </label>
+                <textarea 
+                  value={appealForm.message} 
+                  onChange={handleAppealFormChange} 
+                  style={{ 
+                    width: '100%',
+                    minHeight: '120px',
+                    padding: '12px',
+                    borderRadius: 8,
+                    border: '1px solid #e2e8f0',
+                    fontSize: 14,
+                    color: '#1e293b',
+                    background: '#fff',
+                    resize: 'vertical'
+                  }} 
+                  placeholder="Explain why you believe this decision should be reconsidered..."
+                  required 
+                />
+              </div>
+
+              <div style={{ 
+                display: 'flex', 
+                gap: 12, 
+                justifyContent: 'flex-end' 
+              }}>
+                <button 
+                  className="student-tab-btn"
+                  style={{
+                    padding: '10px 20px',
+                    fontSize: 14,
+                    background: '#f1f5f9',
+                    color: '#1e293b',
+                    border: 'none',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    transition: 'background 0.2s'
+                  }}
+                  type="button" 
+                  onClick={() => setShowAppealModal(false)}
+                >
+                  Cancel
+                </button>
+                <button 
+                  className="student-tab-btn"
+                  style={{
+                    padding: '10px 20px',
+                    fontSize: 14,
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    transition: 'background 0.2s'
+                  }}
+                  type="submit"
+                >
+                  Submit Appeal
+                </button>
+              </div>
+            </form>
           </div>
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
-            <button
-              onClick={() => {
-                handleToggleVideo();
-                setShowCameraPopup(false);
-              }}
-              style={{
-                padding: '8px 16px',
+        </div>
+      )}
+      {/* Application Modal */}
+      {showApplyModal && applyInternship && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.7)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 2000
+        }}>
+          <div style={{
+            background: '#fff',
+            borderRadius: 16,
+            padding: 32,
+            width: '90%',
+            maxWidth: 500,
+            boxShadow: '0 8px 32px #0005',
+            position: 'relative'
+          }}>
+            <h2 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Apply for {applyInternship.title} at {applyInternship.company}</h2>
+            <form onSubmit={handleSubmitApplication}>
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>Cover Letter / Message</label>
+                <textarea
+                  value={applicationMessage}
+                  onChange={e => setApplicationMessage(e.target.value)}
+                  placeholder="Write a message or cover letter..."
+                  style={{ width: '100%', minHeight: 80, borderRadius: 8, border: '1px solid #e2e8f0', padding: 10 }}
+                  required
+                />
+              </div>
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>Upload Documents (CV, certificates, etc.)</label>
+                <input
+                  type="file"
+                  multiple
+                  onChange={handleFileUpload}
+                  style={{ marginBottom: 10 }}
+                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {uploadedFiles.map((file, idx) => (
+                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ color: '#2563eb', fontSize: 15 }}>{file.name}</span>
+                      <button type="button" onClick={() => handleRemoveFile(idx)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 16 }}>×</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                <button type="button" onClick={() => { setShowApplyModal(false); setApplyInternship(null); setApplicationMessage(''); setUploadedFiles([]); }} style={{ background: '#64748b', color: '#fff', padding: '8px 16px', borderRadius: 6, border: 'none', cursor: 'pointer' }}>Cancel</button>
+                <button type="submit" style={{ background: '#2563eb', color: '#fff', padding: '8px 16px', borderRadius: 6, border: 'none', cursor: 'pointer' }}>Submit Application</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Application Details Modal */}
+      {showApplicationDetails && (
+        <div style={modalStyles.modalBackground} onClick={() => setShowApplicationDetails(null)}>
+          <div style={modalStyles.modal} onClick={e => e.stopPropagation()}>
+            <h3 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Application Details</h3>
+            <div style={{ marginBottom: 16 }}>
+              <p style={{ marginBottom: 12 }}><strong>Position:</strong> {showApplicationDetails.title}</p>
+              <p style={{ marginBottom: 12 }}><strong>Company:</strong> {showApplicationDetails.company}</p>
+              <p style={{ marginBottom: 12 }}><strong>Status:</strong> {showApplicationDetails.status}</p>
+              <p style={{ marginBottom: 12 }}><strong>Applied Date:</strong> {showApplicationDetails.appliedDate}</p>
+              <p style={{ marginBottom: 12 }}><strong>Last Update:</strong> {showApplicationDetails.lastUpdate}</p>
+            </div>
+            <button 
+              className="student-tab-btn" 
+              style={{ 
                 background: '#2563eb',
                 color: '#fff',
+                padding: '10px 20px',
+                borderRadius: 8,
                 border: 'none',
-                borderRadius: '6px',
-                cursor: 'pointer'
-              }}
+                cursor: 'pointer',
+                fontSize: 14,
+                fontWeight: 500,
+                marginTop: 16,
+                width: '100%'
+              }} 
+              onClick={() => setShowApplicationDetails(null)}
             >
-              Turn On Camera
-            </button>
-            <button
-              onClick={() => setShowCameraPopup(false)}
-              style={{
-                padding: '8px 16px',
-                background: '#e5e7eb',
-                color: '#374151',
-                border: 'none',
-                borderRadius: '6px',
-                cursor: 'pointer'
-              }}
-            >
-              Not Now
+              Close
             </button>
           </div>
         </div>
       )}
-      <style>{keyframes}</style>
+      <style>{`
+        @keyframes fadeInOut {
+          0% { opacity: 0; transform: translateX(100%); }
+          10% { opacity: 1; transform: translateX(0); }
+          80% { opacity: 1; transform: translateX(0); }
+          100% { opacity: 0; transform: translateX(100%); }
+        }
+      `}</style>
       <NotificationContainer 
         notifications={notifications} 
         onDismiss={dismissNotification}
