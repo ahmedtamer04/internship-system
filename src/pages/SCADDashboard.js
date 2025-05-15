@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { FaBuilding, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaIndustry, FaUsers, FaEnvelope, FaDownload, FaInfoCircle, FaMoneyBillWave, FaSearch, FaClock } from 'react-icons/fa';
+import React, { useState, useEffect, useRef } from 'react';
+import { FaBuilding, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaIndustry, FaUsers, FaEnvelope, FaDownload, FaInfoCircle, FaMoneyBillWave, FaSearch, FaClock, FaPhone, FaPhoneSlash, FaUser, FaChevronLeft, FaChevronRight, FaMapMarkerAlt } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import jsPDF from 'jspdf';
+import { useNavigate } from 'react-router-dom';
 
 function SCADDashboard() {
   // Tabs
@@ -140,8 +141,8 @@ function SCADDashboard() {
   const [paidFilter, setPaidFilter] = useState('all');
 
   // Add arrays for filter options
-  const industries = ['Technology', 'Telecommunications', 'Engineering', 'Finance', 'Healthcare', 'Education'];
-  const durations = ['1 month', '2 months', '3 months', '6 months', '1 year'];
+  // const industries = ['Technology', 'Telecommunications', 'Engineering', 'Finance', 'Healthcare', 'Education'];
+  // const durations = ['1 month', '2 months', '3 months', '6 months', '1 year'];
 
   // Add new state for evaluations
   const [evaluationSearch, setEvaluationSearch] = useState('');
@@ -394,9 +395,9 @@ function SCADDashboard() {
   // Simulate incoming call from student
   const simulateIncomingStudentCall = (appointment) => {
     if (userOnline && appointment.status === 'accepted') {
-      setIncomingStudentCall({
-        student: appointment.student,
-        appointmentId: appointment.id,
+      setIncomingCall({
+        isRinging: true,
+        caller: appointment.student,
         reason: appointment.reason
       });
       addNotification(`Incoming call from ${appointment.student}...`, 'call');
@@ -406,37 +407,17 @@ function SCADDashboard() {
   // Handle incoming student call
   const handleIncomingStudentCall = (accept) => {
     if (accept) {
-      setCallState({
-        inCall: true,
-        incoming: false,
-        appointmentId: incomingStudentCall.appointmentId,
-        videoEnabled: true,
-        micEnabled: true,
-        screenSharing: false,
-        otherUserOnline: true,
-        otherUserLeft: false
-      });
-      setUserOnline(true);
-      setAppointments(prev => prev.map(a => a.id === incomingStudentCall.appointmentId ? { ...a, online: true } : a));
-      addNotification('Call started!', 'success');
+      setIncomingCall(prev => ({ ...prev, isRinging: false }));
+      navigate('/scadcall');
     } else {
+      setIncomingCall(prev => ({ ...prev, isRinging: false }));
       addNotification('Call rejected.', 'error');
     }
-    setIncomingStudentCall(null);
   };
 
   // Update existing notification calls to use the new system
   const handleStartCall = (appointment) => {
-    setCallState({
-      inCall: true,
-      incoming: false,
-      appointmentId: appointment.id,
-      videoEnabled: true,
-      micEnabled: true,
-      screenSharing: false,
-      otherUserOnline: true,
-      otherUserLeft: false
-    });
+    navigate('/scadcall');
     addNotification(`Call started with ${appointment.student}.`, 'success');
   };
 
@@ -579,6 +560,135 @@ function SCADDashboard() {
     }
   ]);
 
+  const navigate = useNavigate();
+
+  // Add state for incoming call
+  const [incomingCall, setIncomingCall] = useState({
+    isRinging: false,
+    caller: '',
+    reason: ''
+  });
+
+  // Add useEffect to simulate call after 1 minute
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      // Simulate an incoming call
+      setIncomingCall({
+        isRinging: true,
+        caller: 'Ahmed Tamer',
+        reason: 'Career Guidance Session'
+      });
+      addNotification('Incoming call from Ahmed Tamer...', 'call');
+    }, 60000); // 1 minute = 60000 milliseconds
+
+    return () => clearTimeout(timer);
+  }, []); // Empty dependency array means this runs once when component mounts
+
+  // Add new state variables for tab scrolling
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  const tabsContainerRef = useRef(null);
+
+  // Add scroll handlers for arrow buttons
+  const handleScrollLeft = () => {
+    if (tabsContainerRef.current) {
+      tabsContainerRef.current.scrollBy({
+        left: -200,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const handleScrollRight = () => {
+    if (tabsContainerRef.current) {
+      tabsContainerRef.current.scrollBy({
+        left: 200,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  // Add mouse event handlers for tab scrolling
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    setStartX(e.pageX - e.currentTarget.offsetLeft);
+    setScrollLeft(e.currentTarget.scrollLeft);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - e.currentTarget.offsetLeft;
+    const walk = (x - startX) * 2;
+    e.currentTarget.scrollLeft = scrollLeft - walk;
+  };
+
+  // Filter internships
+  const filteredInternships = internships.filter(internship => {
+    const searchMatch = 
+      internship.title.toLowerCase().includes(scadSearch.toLowerCase()) ||
+      internship.companyName.toLowerCase().includes(scadSearch.toLowerCase());
+    
+    const matchesIndustry = !industryFilter || internship.industry === industryFilter;
+    const matchesDuration = !durationFilter || internship.duration === durationFilter;
+    const matchesPaid = paidFilter === 'all' || 
+      (paidFilter === 'paid' && internship.isPaid) || 
+      (paidFilter === 'unpaid' && !internship.isPaid);
+
+    return searchMatch && matchesIndustry && matchesDuration && matchesPaid;
+  });
+
+  // Get unique industries and durations for filter options
+  const industries = [...new Set(internships.map(i => i.industry))];
+  const durations = [...new Set(internships.map(i => i.duration))];
+
+  // Update leftPanel style to be wider and fixed
+  const styles = {
+    leftPanel: {
+      flex: '0 0 44%',
+      width: '44vw',
+      minWidth: 340,
+      maxWidth: 600,
+      position: 'fixed',
+      left: 0,
+      top: 0,
+      height: '100vh',
+      zIndex: 10,
+      background: 'none',
+      overflowY: 'auto',
+      boxShadow: '2px 0 16px #2563eb11',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: '#fff',
+      padding: '40px 20px',
+    },
+    rightPanel: {
+      flex: '0 0 56%',
+      marginLeft: '44vw',
+      width: '56vw',
+      maxWidth: 'calc(100vw - 44vw)',
+      minWidth: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: 'rgba(255,255,255,0.04)',
+      padding: '0 0 0 0',
+      minHeight: '100vh',
+    },
+    // ...rest of your styles
+  };
+
   return (
     <>
       <style>{`
@@ -710,16 +820,237 @@ function SCADDashboard() {
         <div className="scad-split-right" style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.04)', padding: '0 0 0 0' }}>
           <section className="scad-card" aria-label="SCAD Office Dashboard Card" style={{ background: '#fff', borderRadius: 20, boxShadow: '0 8px 32px 0 rgba(30,58,138,0.13)', padding: '3.2rem 2.5rem', minWidth: 340, maxWidth: 1200, width: '95%', display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#1e293b', position: 'relative', zIndex: 2, marginTop: 0 }}>
             {/* Tabs */}
-            <div className="scad-tabs">
-              <button className={`scad-tab-btn${tab === 'companies' ? ' active' : ''}`} onClick={() => setTab('companies')}><FaBuilding style={{ marginRight: 6 }} /> Companies</button>
-              <button className={`scad-tab-btn${tab === 'students' ? ' active' : ''}`} onClick={() => setTab('students')}><FaUserGraduate style={{ marginRight: 6 }} /> Students</button>
-              <button className={`scad-tab-btn${tab === 'reports' ? ' active' : ''}`} onClick={() => setTab('reports')}><FaFileAlt style={{ marginRight: 6 }} /> Reports</button>
-              <button className={`scad-tab-btn${tab === 'internships' ? ' active' : ''}`} onClick={() => setTab('internships')}><FaCalendarAlt style={{ marginRight: 6 }} /> Internships</button>
-              <button className={`scad-tab-btn${tab === 'evaluations' ? ' active' : ''}`} onClick={() => setTab('evaluations')}><FaChartBar style={{ marginRight: 6 }} /> Evaluations</button>
-              <button className={`scad-tab-btn${tab === 'cycle' ? ' active' : ''}`} onClick={() => setTab('cycle')}><FaCalendarAlt style={{ marginRight: 6 }} /> Cycle</button>
-              <button className={`scad-tab-btn${tab === 'statistics' ? ' active' : ''}`} onClick={() => setTab('statistics')}><FaChartBar style={{ marginRight: 6 }} /> Statistics</button>
-              <button className={`scad-tab-btn${tab === 'appointments' ? ' active' : ''}`} onClick={() => setTab('appointments')}>📅 Appointments</button>
-              <button className={`scad-tab-btn${tab === 'workshops' ? ' active' : ''}`} onClick={() => setTab('workshops')}>🎓 Workshops</button>
+            <div className="scad-tabs" style={{ 
+              position: 'relative',
+              width: '100%',
+              marginBottom: '24px'
+            }}>
+              <div
+                ref={tabsContainerRef}
+                id="tabs-container"
+                style={{
+                  display: 'flex',
+                  gap: '20px',
+                  overflowX: 'auto',
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  padding: '0 40px',
+                  cursor: isDragging ? 'grabbing' : 'grab',
+                  userSelect: 'none',
+                  '&::-webkit-scrollbar': {
+                    display: 'none'
+                  }
+                }}
+                onMouseDown={handleMouseDown}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseLeave}
+                onMouseMove={handleMouseMove}
+              >
+                <button 
+                  className={`scad-tab-btn${tab === 'companies' ? ' active' : ''}`} 
+                  onClick={() => setTab('companies')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'companies' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'companies' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'companies' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaBuilding style={{ fontSize: '1.1rem' }} />
+                  Companies
+                </button>
+                <button 
+                  className={`scad-tab-btn${tab === 'students' ? ' active' : ''}`} 
+                  onClick={() => setTab('students')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'students' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'students' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'students' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaUserGraduate style={{ fontSize: '1.1rem' }} />
+                  Students
+                </button>
+                <button 
+                  className={`scad-tab-btn${tab === 'reports' ? ' active' : ''}`} 
+                  onClick={() => setTab('reports')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'reports' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'reports' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'reports' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaFileAlt style={{ fontSize: '1.1rem' }} />
+                  Reports
+                </button>
+                <button 
+                  className={`scad-tab-btn${tab === 'internships' ? ' active' : ''}`} 
+                  onClick={() => setTab('internships')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'internships' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'internships' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'internships' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaCalendarAlt style={{ fontSize: '1.1rem' }} />
+                  Internships
+                </button>
+                <button 
+                  className={`scad-tab-btn${tab === 'evaluations' ? ' active' : ''}`} 
+                  onClick={() => setTab('evaluations')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'evaluations' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'evaluations' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'evaluations' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaChartBar style={{ fontSize: '1.1rem' }} />
+                  Evaluations
+                </button>
+                <button 
+                  className={`scad-tab-btn${tab === 'cycle' ? ' active' : ''}`} 
+                  onClick={() => setTab('cycle')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'cycle' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'cycle' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'cycle' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaCalendarAlt style={{ fontSize: '1.1rem' }} />
+                  Cycle
+                </button>
+                <button 
+                  className={`scad-tab-btn${tab === 'statistics' ? ' active' : ''}`} 
+                  onClick={() => setTab('statistics')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'statistics' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'statistics' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'statistics' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaChartBar style={{ fontSize: '1.1rem' }} />
+                  Statistics
+                </button>
+              </div>
+              <div style={{
+                position: 'absolute',
+                left: 0,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'linear-gradient(90deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%)',
+                padding: '20px 10px 20px 20px',
+                pointerEvents: 'none'
+              }}>
+                <FaChevronLeft style={{ color: '#64748b' }} />
+              </div>
+              <div style={{
+                position: 'absolute',
+                right: 0,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'linear-gradient(-90deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%)',
+                padding: '20px 20px 20px 10px',
+                pointerEvents: 'none'
+              }}>
+                <FaChevronRight style={{ color: '#64748b' }} />
+              </div>
             </div>
             <div className="scad-section">
               {/* Companies Tab */}
@@ -730,67 +1061,93 @@ function SCADDashboard() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      marginBottom: 32,
-                      maxWidth: 500,
-                      width: '100%',
-                      background: '#fff',
-                      borderRadius: 8,
+                      gap: 0,
+                      flexWrap: 'wrap',
+                      background: '#f8fafc',
+                      borderRadius: 999,
                       boxShadow: '0 2px 8px #2563eb11',
-                      border: '1px solid #e2e8f0',
-                      overflow: 'hidden'
+                      border: '1.5px solid #e2e8f0',
+                      padding: '6px 12px',
+                      marginBottom: 32,
+                      maxWidth: 520,
+                      width: '100%',
+                      minHeight: 56,
+                      position: 'relative',
+                      flexDirection: window.innerWidth < 600 ? 'column' : 'row',
                     }}
                   >
-                    <div style={{ position: 'relative', flex: 1 }}>
+                    <div style={{ flex: 2, minWidth: 180, position: 'relative', display: 'flex', alignItems: 'center' }}>
                       <FaSearch
                         style={{
                           position: 'absolute',
-                          left: 14,
+                          left: 18,
                           top: '50%',
                           transform: 'translateY(-50%)',
-                          color: '#94a3b8',
+                          color: '#64748b',
                           fontSize: 18,
-                          pointerEvents: 'none'
+                          pointerEvents: 'none',
+                          zIndex: 2
                         }}
                       />
                       <input
                         aria-label="Search companies"
                         style={{
                           width: '100%',
-                          padding: '10px 12px 10px 38px',
+                          padding: '12px 12px 12px 44px',
                           border: 'none',
                           outline: 'none',
                           fontSize: 15,
                           background: 'transparent',
-                          borderRadius: '8px 0 0 8px',
-                          height: 44
+                          borderRadius: 999,
+                          height: 40,
+                          color: '#1e293b',
+                          boxShadow: 'none',
+                          transition: 'box-shadow 0.2s, border-color 0.2s',
                         }}
                         placeholder="Search companies..."
                         value={companySearch}
                         onChange={e => setCompanySearch(e.target.value)}
+                        onFocus={e => e.target.style.boxShadow = '0 0 0 2px #2563eb44'}
+                        onBlur={e => e.target.style.boxShadow = 'none'}
                       />
                     </div>
-                    <select
-                      aria-label="Filter by industry"
-                      style={{
-                        padding: '10px 12px',
-                        border: 'none',
-                        outline: 'none',
-                        fontSize: 15,
-                        background: 'transparent',
-                        borderLeft: '1px solid #e2e8f0',
-                        borderRadius: '0 8px 8px 0',
-                        height: 44,
-                        minWidth: 140,
-                        cursor: 'pointer'
-                      }}
-                      value={companyIndustry}
-                      onChange={e => setCompanyIndustry(e.target.value)}
-                    >
-                      <option value="">All Industries</option>
-                      <option value="Software">Software</option>
-                      <option value="Telecom">Telecom</option>
-                      <option value="Engineering">Engineering</option>
-                    </select>
+                    <div style={{ width: 1, height: 32, background: '#e2e8f0', margin: '0 12px', borderRadius: 2, display: window.innerWidth < 600 ? 'none' : 'block' }} />
+                    <div style={{ flex: 1, minWidth: 140, display: 'flex', alignItems: 'center' }}>
+                      <select
+                        aria-label="Filter by industry"
+                        style={{
+                          width: '100%',
+                          padding: '12px 36px 12px 16px',
+                          border: 'none',
+                          outline: 'none',
+                          fontSize: 15,
+                          background: 'transparent',
+                          borderRadius: 999,
+                          height: 40,
+                          color: '#1e293b',
+                          boxShadow: 'none',
+                          appearance: 'none',
+                          cursor: 'pointer',
+                          transition: 'box-shadow 0.2s, border-color 0.2s',
+                        }}
+                        value={companyIndustry}
+                        onChange={e => setCompanyIndustry(e.target.value)}
+                        onFocus={e => e.target.style.boxShadow = '0 0 0 2px #2563eb44'}
+                        onBlur={e => e.target.style.boxShadow = 'none'}
+                      >
+                        <option value="">All Industries</option>
+                        <option value="Software">Software</option>
+                        <option value="Telecom">Telecom</option>
+                        <option value="Engineering">Engineering</option>
+                      </select>
+                      <span style={{
+                        position: 'absolute',
+                        right: 24,
+                        pointerEvents: 'none',
+                        color: '#64748b',
+                        fontSize: 18
+                      }}>▼</span>
+                    </div>
                   </div>
 
                   {/* Companies List */}
@@ -1136,80 +1493,129 @@ function SCADDashboard() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
+                      gap: 0,
+                      flexWrap: 'wrap',
+                      background: '#f8fafc',
+                      borderRadius: 999,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      border: '1.5px solid #e2e8f0',
+                      padding: '6px 12px',
                       marginBottom: 32,
                       maxWidth: 700,
                       width: '100%',
-                      background: '#fff',
-                      borderRadius: 8,
-                      boxShadow: '0 2px 8px #2563eb11',
-                      border: '1px solid #e2e8f0',
-                      overflow: 'hidden',
-                      gap: 0
+                      minHeight: 56,
+                      position: 'relative',
+                      flexDirection: window.innerWidth < 600 ? 'column' : 'row',
                     }}
                   >
-                    <div style={{ position: 'relative', flex: 1 }}>
-                      <FaSearch style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: 18, pointerEvents: 'none' }} />
+                    <div style={{ flex: 2, minWidth: 180, position: 'relative', display: 'flex', alignItems: 'center' }}>
+                      <FaSearch
+                        style={{
+                          position: 'absolute',
+                          left: 18,
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          color: '#64748b',
+                          fontSize: 18,
+                          pointerEvents: 'none',
+                          zIndex: 2
+                        }}
+                      />
                       <input
                         aria-label="Search students"
                         style={{
                           width: '100%',
-                          padding: '10px 12px 10px 38px',
+                          padding: '12px 12px 12px 44px',
                           border: 'none',
                           outline: 'none',
                           fontSize: 15,
                           background: 'transparent',
-                          borderRadius: '8px 0 0 8px',
-                          height: 44
+                          borderRadius: 999,
+                          height: 40,
+                          color: '#1e293b',
+                          boxShadow: 'none',
+                          transition: 'box-shadow 0.2s, border-color 0.2s',
                         }}
                         placeholder="Search by name..."
                         value={studentSearch}
                         onChange={e => setStudentSearch(e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter') {/* trigger filter */} }}
+                        onFocus={e => e.target.style.boxShadow = '0 0 0 2px #2563eb44'}
+                        onBlur={e => e.target.style.boxShadow = 'none'}
                       />
                     </div>
-                    <select
-                      aria-label="Filter by major"
-                      style={{
-                        padding: '10px 12px',
-                        border: 'none',
-                        outline: 'none',
-                        fontSize: 15,
-                        background: 'transparent',
-                        borderLeft: '1px solid #e2e8f0',
-                        borderRadius: 0,
-                        height: 44,
-                        minWidth: 140,
-                        cursor: 'pointer'
-                      }}
-                      value={studentMajor}
-                      onChange={e => setStudentMajor(e.target.value)}
-                    >
-                      <option value="">All Majors</option>
-                      <option value="Media Engineering">Media Engineering</option>
-                      <option value="Computer Science">Computer Science</option>
-                    </select>
-                    <select
-                      aria-label="Filter by status"
-                      style={{
-                        padding: '10px 12px',
-                        border: 'none',
-                        outline: 'none',
-                        fontSize: 15,
-                        background: 'transparent',
-                        borderLeft: '1px solid #e2e8f0',
-                        borderRadius: '0 8px 8px 0',
-                        height: 44,
-                        minWidth: 140,
-                        cursor: 'pointer'
-                      }}
-                      value={studentStatus}
-                      onChange={e => setStudentStatus(e.target.value)}
-                    >
-                      <option value="">All Statuses</option>
-                      <option value="Active">Active</option>
-                      <option value="Graduated">Graduated</option>
-                      <option value="Completed Internship">Completed Internship</option>
-                    </select>
+                    <div style={{ width: 1, height: 32, background: '#e2e8f0', margin: '0 12px', borderRadius: 2, display: window.innerWidth < 600 ? 'none' : 'block' }} />
+                    <div style={{ flex: 1, minWidth: 140, display: 'flex', alignItems: 'center' }}>
+                      <select
+                        aria-label="Filter by major"
+                        style={{
+                          width: '100%',
+                          padding: '12px 36px 12px 16px',
+                          border: 'none',
+                          outline: 'none',
+                          fontSize: 15,
+                          background: 'transparent',
+                          borderRadius: 999,
+                          height: 40,
+                          color: '#1e293b',
+                          boxShadow: 'none',
+                          appearance: 'none',
+                          cursor: 'pointer',
+                          transition: 'box-shadow 0.2s, border-color 0.2s',
+                        }}
+                        value={studentMajor}
+                        onChange={e => setStudentMajor(e.target.value)}
+                        onFocus={e => e.target.style.boxShadow = '0 0 0 2px #2563eb44'}
+                        onBlur={e => e.target.style.boxShadow = 'none'}
+                      >
+                        <option value="">All Majors</option>
+                        <option value="Media Engineering">Media Engineering</option>
+                        <option value="Computer Science">Computer Science</option>
+                      </select>
+                      <span style={{
+                        position: 'absolute',
+                        right: 24,
+                        pointerEvents: 'none',
+                        color: '#64748b',
+                        fontSize: 18
+                      }}>▼</span>
+                    </div>
+                    <div style={{ width: 1, height: 32, background: '#e2e8f0', margin: '0 12px', borderRadius: 2, display: window.innerWidth < 600 ? 'none' : 'block' }} />
+                    <div style={{ flex: 1, minWidth: 140, display: 'flex', alignItems: 'center' }}>
+                      <select
+                        aria-label="Filter by status"
+                        style={{
+                          width: '100%',
+                          padding: '12px 36px 12px 16px',
+                          border: 'none',
+                          outline: 'none',
+                          fontSize: 15,
+                          background: 'transparent',
+                          borderRadius: 999,
+                          height: 40,
+                          color: '#1e293b',
+                          boxShadow: 'none',
+                          appearance: 'none',
+                          cursor: 'pointer',
+                          transition: 'box-shadow 0.2s, border-color 0.2s',
+                        }}
+                        value={studentStatus}
+                        onChange={e => setStudentStatus(e.target.value)}
+                        onFocus={e => e.target.style.boxShadow = '0 0 0 2px #2563eb44'}
+                        onBlur={e => e.target.style.boxShadow = 'none'}
+                      >
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Graduated">Graduated</option>
+                        <option value="Completed Internship">Completed Internship</option>
+                      </select>
+                      <span style={{
+                        position: 'absolute',
+                        right: 24,
+                        pointerEvents: 'none',
+                        color: '#64748b',
+                        fontSize: 18
+                      }}>▼</span>
+                    </div>
                   </div>
 
                   {/* Student Card List (Grid) */}
@@ -1594,213 +2000,352 @@ function SCADDashboard() {
               {/* Internships Tab */}
               {tab === 'internships' && (
                 <>
-                  {/* Header */}
-                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 20 }}>Available Internships</h2>
-                  {/* Unified Search/Filter Bar */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      marginBottom: 32,
-                      maxWidth: 700,
-                      width: '100%',
-                      background: '#fff',
-                      borderRadius: 8,
-                      boxShadow: '0 2px 8px #2563eb11',
-                      border: '1px solid #e2e8f0',
-                      overflow: 'hidden',
-                      gap: 0,
-                      flexWrap: 'wrap'
-                    }}
-                  >
-                      <input
-                      aria-label="Search internships"
-                        placeholder="Search by job title, company name, or description..."
-                        value={scadSearch}
-                        onChange={e => setScadSearch(e.target.value)}
-                      style={{
-                        flex: 2,
-                        padding: '10px 12px',
-                        border: 'none',
-                        outline: 'none',
-                        fontSize: 15,
-                        background: 'transparent',
-                        borderRadius: '8px 0 0 8px',
-                        height: 44,
-                        minWidth: 180
-                      }}
-                      />
-                      <select
-                      aria-label="Filter by industry"
-                        value={industryFilter}
-                        onChange={e => setIndustryFilter(e.target.value)}
-                      style={{
-                        padding: '10px 12px',
-                        border: 'none',
-                        outline: 'none',
-                        fontSize: 15,
-                        background: 'transparent',
-                        borderLeft: '1px solid #e2e8f0',
-                        height: 44,
-                        minWidth: 140,
-                        cursor: 'pointer'
-                      }}
-                      >
-                        <option value="">All Industries</option>
-                        {industries.map(industry => (
-                          <option key={industry} value={industry}>{industry}</option>
-                        ))}
-                      </select>
-                      <select
-                      aria-label="Filter by duration"
-                        value={durationFilter}
-                        onChange={e => setDurationFilter(e.target.value)}
-                      style={{
-                        padding: '10px 12px',
-                        border: 'none',
-                        outline: 'none',
-                        fontSize: 15,
-                        background: 'transparent',
-                        borderLeft: '1px solid #e2e8f0',
-                        height: 44,
-                        minWidth: 120,
-                        cursor: 'pointer'
-                      }}
-                      >
-                        <option value="">All Durations</option>
-                        {durations.map(duration => (
-                          <option key={duration} value={duration}>{duration}</option>
-                        ))}
-                      </select>
-                      <select
-                      aria-label="Filter by paid/unpaid"
-                        value={paidFilter}
-                        onChange={e => setPaidFilter(e.target.value)}
-                      style={{
-                        padding: '10px 12px',
-                        border: 'none',
-                        outline: 'none',
-                        fontSize: 15,
-                        background: 'transparent',
-                        borderLeft: '1px solid #e2e8f0',
-                        borderRadius: '0 8px 8px 0',
-                        height: 44,
-                        minWidth: 120,
-                        cursor: 'pointer'
-                      }}
-                      >
-                        <option value="all">All Types</option>
-                        <option value="paid">Paid Only</option>
-                        <option value="unpaid">Unpaid Only</option>
-                      </select>
-                    </div>
-
-                  {/* Internship Cards Grid */}
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-                    gap: 20
+                  {/* Header Section with Stats */}
+                  <div className="dashboard-header" style={{ 
+                    background: '#f8fafc', 
+                    padding: '20px', 
+                    borderRadius: '12px',
+                    marginBottom: '24px',
+                    border: '1px solid #e2e8f0'
                   }}>
-                    {filteredScadInternships.length === 0 ? (
-                      <div style={{
-                        textAlign: 'center',
-                        padding: '48px 24px',
-                        background: '#f8fafc',
-                        borderRadius: 12,
-                        border: '1px dashed #e2e8f0',
-                        gridColumn: '1/-1'
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h2 style={{ color: '#1e293b', margin: 0 }}>Internship Opportunities</h2>
+                    </div>
+                    <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                       }}>
-                        <FaBuilding style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
-                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No internships found</h3>
-                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
-                          Try adjusting your search or filters to find what you're looking for.
-                        </p>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Total Opportunities</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {internships.length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Paid Positions</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {internships.filter(i => i.isPaid).length}
+                        </div>
+                      </div>
+                      <div style={{ 
+                        background: '#fff', 
+                        padding: '16px', 
+                        borderRadius: '8px',
+                        flex: '1',
+                        minWidth: '200px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Available Industries</div>
+                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
+                          {industries.length}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                    ) : (
-                      filteredScadInternships.map(internship => (
-                        <div key={internship.id} style={{
+
+                  {/* Search and Filter Section */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '24px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '16px', 
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      background: '#f8fafc',
+                      padding: '12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0'
+                    }}>
+                      <div style={{ 
+                        flex: '1', 
+                        minWidth: '300px', 
+                        position: 'relative',
+                        background: '#fff',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0',
+                        boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+                      }}>
+                        <FaSearch style={{ 
+                          position: 'absolute', 
+                          left: '12px', 
+                          top: '50%', 
+                          transform: 'translateY(-50%)',
+                          color: '#64748b'
+                        }} />
+                        <input 
+                          className="explore-pill" 
+                          placeholder="Search by job title or company..." 
+                          value={scadSearch}
+                          onChange={e => setScadSearch(e.target.value)}
+                          style={{ 
+                            width: '100%',
+                            padding: '12px 12px 12px 40px',
+                            border: 'none',
+                            background: 'transparent',
+                            fontSize: '14px',
+                            color: '#1e293b'
+                          }}
+                        />
+                      </div>
+                      <div style={{ 
+                        display: 'flex',
+                        gap: '12px',
+                        flexWrap: 'wrap'
+                      }}>
+                        <select 
+                          className="explore-pill" 
+                          value={industryFilter}
+                          onChange={e => setIndustryFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#fff',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer',
+                            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+                          }}
+                        >
+                          <option value="">All Industries</option>
+                          {industries.map(industry => (
+                            <option key={industry} value={industry}>{industry}</option>
+                          ))}
+                        </select>
+                        <select 
+                          className="explore-pill" 
+                          value={durationFilter}
+                          onChange={e => setDurationFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#fff',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer',
+                            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+                          }}
+                        >
+                          <option value="">All Durations</option>
+                          {durations.map(duration => (
+                            <option key={duration} value={duration}>{duration}</option>
+                          ))}
+                        </select>
+                        <select 
+                          className="explore-pill" 
+                          value={paidFilter}
+                          onChange={e => setPaidFilter(e.target.value)}
+                          style={{ 
+                            minWidth: '160px',
+                            padding: '12px',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            background: '#fff',
+                            color: '#1e293b',
+                            fontSize: '14px',
+                            cursor: 'pointer',
+                            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+                          }}
+                        >
+                          <option value="all">All Types</option>
+                          <option value="paid">Paid Only</option>
+                          <option value="unpaid">Unpaid Only</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Internships List */}
+                  {filteredInternships.length === 0 ? (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      padding: '48px 24px',
+                      background: '#f8fafc',
+                      borderRadius: '12px',
+                      border: '1px dashed #cbd5e1'
+                    }}>
+                      <FaSearch style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                      <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Internships Found</h3>
+                      <p style={{ color: '#64748b', marginBottom: '24px' }}>
+                        {scadSearch || industryFilter || durationFilter || paidFilter !== 'all' ? 
+                          'Try adjusting your search or filters' : 
+                          'No internship opportunities are currently available'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div style={{ 
+                      display: 'grid', 
+                      gap: '16px', 
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))'
+                    }}>
+                      {filteredInternships.map(internship => (
+                        <div key={internship.id} style={{ 
                           background: '#fff',
-                          borderRadius: 12,
-                          padding: 20,
+                          borderRadius: '12px',
+                          padding: '20px',
                           border: '1px solid #e2e8f0',
-                          boxShadow: '0 2px 8px #2563eb11',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 12,
-                          transition: 'box-shadow 0.2s',
-                          position: 'relative'
+                          transition: 'all 0.2s ease',
+                          ':hover': {
+                            transform: 'translateY(-2px)',
+                            boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
+                          }
                         }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb' }}>{internship.title}</div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                              <FaBuilding style={{ color: '#64748b' }} />
-                              <span style={{ color: '#1e293b', fontWeight: 500 }}>{internship.companyName}</span>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'flex-start',
+                            marginBottom: '16px'
+                          }}>
+                            <div>
+                              <h3 style={{ 
+                                color: '#1e293b', 
+                                fontSize: '18px', 
+                                fontWeight: '600',
+                                marginBottom: '4px'
+                              }}>
+                                {internship.title}
+                              </h3>
+                              <div style={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: '8px',
+                                color: '#64748b',
+                                fontSize: '14px'
+                              }}>
+                                <FaBuilding /> {internship.companyName}
+                              </div>
+                            </div>
+                            <div style={{ 
+                              padding: '4px 8px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              background: internship.isPaid ? '#dcfce7' : '#fef3c7',
+                              color: internship.isPaid ? '#166534' : '#92400e'
+                            }}>
+                              {internship.isPaid ? 'Paid' : 'Unpaid'}
                             </div>
                           </div>
-                            <span className={`scad-status-badge ${internship.isPaid ? 'Approved' : 'Pending'}`} style={{ fontSize: 13, padding: '4px 10px', borderRadius: 8 }}>
-                            {internship.isPaid ? 'Paid' : 'Unpaid'}
-                          </span>
-                        </div>
-                          <div style={{ margin: '6px 0' }}>
-                            <div style={{ color: '#475569', fontSize: 15, marginBottom: 2 }}><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> Duration: {internship.duration}</div>
-                          {internship.isPaid && (
-                              <div style={{ color: '#059669', fontWeight: 500, marginTop: 2, fontSize: 15 }}>
-                              <FaMoneyBillWave style={{ marginRight: 6 }} /> {internship.salary}
+
+                          <div style={{ 
+                            display: 'flex', 
+                            flexDirection: 'column', 
+                            gap: '8px',
+                            marginBottom: '16px'
+                          }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaCalendarAlt /> Duration: {internship.duration}
                             </div>
-                          )}
-                            <div style={{ marginTop: 2, color: '#475569', fontSize: 15 }}>
-                            <span style={{ color: '#64748b' }}>Industry:</span> {internship.industry}
+                            {internship.isPaid && (
+                              <div style={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: '8px',
+                                color: '#059669',
+                                fontSize: '14px',
+                                fontWeight: '500'
+                              }}>
+                                <FaMoneyBillWave /> {internship.salary}
+                              </div>
+                            )}
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaBuilding /> Industry: {internship.industry}
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              color: '#475569',
+                              fontSize: '14px'
+                            }}>
+                              <FaMapMarkerAlt /> Location: {internship.location}
+                            </div>
                           </div>
-                            <div style={{ marginTop: 2, color: '#475569', fontSize: 15 }}>
-                            <span style={{ color: '#64748b' }}>Location:</span> {internship.location}
+
+                          <div style={{ 
+                            background: '#f8fafc',
+                            padding: '12px',
+                            borderRadius: '6px',
+                            marginBottom: '16px',
+                            fontSize: '14px',
+                            color: '#475569',
+                            lineHeight: '1.6'
+                          }}>
+                            {internship.description}
+                          </div>
+
+                          <div style={{ 
+                            display: 'flex', 
+                            gap: '8px',
+                            marginTop: '16px',
+                            borderTop: '1px solid #e2e8f0',
+                            paddingTop: '16px'
+                          }}>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                flex: 1,
+                                background: '#2563eb',
+                                color: '#fff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px'
+                              }}
+                            >
+                              <FaInfoCircle /> View Details
+                            </button>
+                            <button 
+                              className="company-tab-btn" 
+                              style={{ 
+                                flex: 1,
+                                background: '#059669',
+                                color: '#fff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px'
+                              }}
+                            >
+                              <FaCheckCircle /> Apply Now
+                            </button>
                           </div>
                         </div>
-                          <div style={{ margin: '10px 0' }}>
-                            <div style={{ color: '#64748b', marginBottom: 6, fontSize: 14 }}>Required Skills:</div>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                            {internship.requiredSkills.map((skill, index) => (
-                              <span 
-                                key={index}
-                                style={{
-                                  background: '#e0e7ff',
-                                  color: '#2563eb',
-                                  padding: '4px 12px',
-                                  borderRadius: '999px',
-                                  fontSize: '13px',
-                                  fontWeight: 500
-                                }}
-                              >
-                                {skill}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                          <p style={{ margin: '10px 0', color: '#475569', fontSize: 14 }}>{internship.description}</p>
-                          <button
-                            className="scad-tab-btn"
-                            style={{
-                              background: '#2563eb',
-                              color: '#fff',
-                              padding: '10px 20px',
-                              borderRadius: 8,
-                              fontWeight: 600,
-                              fontSize: 15,
-                              marginTop: 8,
-                              cursor: 'pointer',
-                              alignSelf: 'flex-end',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 6
-                            }}
-                            aria-label={`View details for ${internship.title} at ${internship.companyName}`}
-                          >
-                            <FaInfoCircle /> View Details
-                          </button>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </>
               )}
               {/* Evaluations Tab */}
@@ -2900,6 +3445,160 @@ function SCADDashboard() {
           100% { opacity: 0; transform: translateX(100%); }
         }
       `}</style>
+      {incomingCall.isRinging && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.8)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 2000,
+          animation: 'fadeIn 0.3s ease-in-out'
+        }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+            borderRadius: 24,
+            padding: '40px',
+            width: '90%',
+            maxWidth: 400,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+            textAlign: 'center',
+            color: '#fff',
+            position: 'relative',
+            overflow: 'hidden'
+          }}>
+            {/* Ringing animation */}
+            <div style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '200px',
+              height: '200px',
+              borderRadius: '50%',
+              border: '2px solid rgba(255,255,255,0.1)',
+              animation: 'ring 1.5s infinite'
+            }} />
+            <div style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '150px',
+              height: '150px',
+              borderRadius: '50%',
+              border: '2px solid rgba(255,255,255,0.2)',
+              animation: 'ring 1.5s infinite 0.5s'
+            }} />
+            <div style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '100px',
+              height: '100px',
+              borderRadius: '50%',
+              border: '2px solid rgba(255,255,255,0.3)',
+              animation: 'ring 1.5s infinite 1s'
+            }} />
+
+            {/* Caller info */}
+            <div style={{ position: 'relative', zIndex: 1 }}>
+              <div style={{
+                width: 80,
+                height: 80,
+                borderRadius: '50%',
+                background: '#2563eb',
+                margin: '0 auto 20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 32,
+                color: '#fff',
+                boxShadow: '0 4px 12px rgba(37,99,235,0.3)'
+              }}>
+                <FaUser />
+              </div>
+              <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>{incomingCall.caller}</h2>
+              <p style={{ color: '#94a3b8', marginBottom: 32 }}>{incomingCall.reason}</p>
+              
+              {/* Call controls */}
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 20 }}>
+                <button
+                  onClick={() => handleIncomingStudentCall(true)}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: '50%',
+                    background: '#16a34a',
+                    border: 'none',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
+                    transition: 'transform 0.2s'
+                  }}
+                  onMouseOver={e => e.currentTarget.style.transform = 'scale(1.1)'}
+                  onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                  <FaPhone />
+                </button>
+                <button
+                  onClick={() => handleIncomingStudentCall(false)}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: '50%',
+                    background: '#dc2626',
+                    border: 'none',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 12px rgba(220,38,38,0.3)',
+                    transition: 'transform 0.2s'
+                  }}
+                  onMouseOver={e => e.currentTarget.style.transform = 'scale(1.1)'}
+                  onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                  <FaPhoneSlash />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Add the keyframes for animations */}
+      <style>
+        {`
+          @keyframes ring {
+            0% {
+              transform: translate(-50%, -50%) scale(0.8);
+              opacity: 0;
+            }
+            50% {
+              opacity: 0.5;
+            }
+            100% {
+              transform: translate(-50%, -50%) scale(1.5);
+              opacity: 0;
+            }
+          }
+          @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+          }
+        `}
+      </style>
     </>
   );
 }

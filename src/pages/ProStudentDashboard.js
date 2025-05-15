@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers, FaChevronLeft, FaChevronRight, FaShare, FaEdit, FaSyncAlt, FaBell, FaMicrophone, FaVideoSlash, FaPhoneSlash, FaUser, FaEye } from 'react-icons/fa';
+import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers, FaChevronLeft, FaChevronRight, FaShare, FaEdit, FaSyncAlt, FaBell, FaMicrophone, FaVideoSlash, FaPhoneSlash, FaUser, FaEye, FaPhone } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import NooreldeenImg from '../assets/Nooreldeen.png';
 import VideoImg from '../assets/Video.png';
 import { NotificationContainer } from '../components/Notification';
+import { useNavigate } from 'react-router-dom';
 
 function ProStudentDashboard() {
   // Tabs
@@ -243,18 +244,6 @@ function ProStudentDashboard() {
   ]);
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [appointmentForm, setAppointmentForm] = useState({ date: '', time: '', reason: '' });
-
-  // Add state for video call simulation
-  const [videoCall, setVideoCall] = useState({
-    incoming: false,
-    inCall: false,
-    videoEnabled: true,
-    micMuted: false,
-    screenShared: false,
-    otherOnline: false,
-    callEnded: false,
-    notification: ''
-  });
 
   // Add state for assessments
   const [assessments, setAssessments] = useState([
@@ -653,43 +642,6 @@ function ProStudentDashboard() {
     setAppointments(prev => prev.map(a => a.id === id ? { ...a, online: !a.online } : a));
   };
 
-  const handleSimulateIncomingCall = () => {
-    setVideoCall(vc => ({ ...vc, incoming: true, notification: 'Incoming call from SCAD Office!' }));
-  };
-
-  const handleAcceptCall = () => {
-    setVideoCall(vc => ({ ...vc, incoming: false, inCall: true, notification: 'Call started.' }));
-    setTab('video-call');
-  };
-
-  const handleRejectCall = () => {
-    setVideoCall(vc => ({ ...vc, incoming: false, notification: 'Call rejected.' }));
-  };
-
-  const handleToggleVideo = () => {
-    setVideoCall(vc => ({ ...vc, videoEnabled: !vc.videoEnabled }));
-  };
-
-  const handleToggleMic = () => {
-    setVideoCall(vc => ({ ...vc, micMuted: !vc.micMuted }));
-  };
-
-  const handleToggleScreenShare = () => {
-    setVideoCall(vc => ({ ...vc, screenShared: !vc.screenShared }));
-  };
-
-  const handleLeaveCall = () => {
-    setVideoCall(vc => ({ ...vc, inCall: false, callEnded: true, notification: 'You left the call.' }));
-  };
-
-  const handleOtherLeaves = () => {
-    setVideoCall(vc => ({ ...vc, inCall: false, callEnded: true, notification: 'SCAD Office left the call.' }));
-  };
-
-  const handleOtherOnline = () => {
-    setVideoCall(vc => ({ ...vc, otherOnline: !vc.otherOnline, notification: vc.otherOnline ? 'SCAD Office went offline.' : 'SCAD Office is now online.' }));
-  };
-
   // Start assessment handler
   const handleStartAssessment = (assessment) => {
     console.log('Starting assessment:', assessment); // Debug log
@@ -983,19 +935,7 @@ function ProStudentDashboard() {
 
   // Add function to handle starting a call from an appointment
   const handleStartAppointmentCall = (appointment) => {
-    setVideoCall({
-      incoming: false,
-      inCall: true,
-      videoEnabled: true,
-      micMuted: false,
-      screenShared: false,
-      otherOnline: true,
-      callEnded: false,
-      notification: `Call started with SCAD Office for ${appointment.reason}`,
-      appointmentId: appointment.id
-    });
-    // Switch to video call tab
-    setTab('video-call');
+    navigate('/videocall');
   };
 
   const handleEditProfile = () => {
@@ -1401,8 +1341,8 @@ function ProStudentDashboard() {
   // Add useEffect to trigger incoming call after 2 minutes
   useEffect(() => {
     const timer = setTimeout(() => {
-      setVideoCall(vc => ({ ...vc, incoming: true, notification: 'Incoming call from SCAD Office!' }));
-    }, 2 * 60 * 1000); // 2 minutes
+      // Remove video call simulation
+    }, 1 * 60 * 1000); // 2 minutes
     return () => clearTimeout(timer);
   }, []);
 
@@ -1443,25 +1383,23 @@ function ProStudentDashboard() {
   // Add useEffect to trigger the popup 20 seconds after call starts
   useEffect(() => {
     let timer;
-    if (videoCall.inCall) {
+    if (false) { // Remove video call condition
       timer = setTimeout(() => {
         setShowOtherLeftPopup(true);
-        // Optionally, you can also end the call here:
-        // handleOtherLeaves();
       }, 20000); // 20 seconds
     }
     return () => clearTimeout(timer);
-  }, [videoCall.inCall]);
+  }, []);
   // Add useEffect to trigger the camera popup 40 seconds after call starts
   useEffect(() => {
     let timer;
-    if (videoCall.inCall) {
+    if (false) { // Remove video call condition
       timer = setTimeout(() => {
         setShowCameraPopup(true);
       }, 40000); // 40 seconds
     }
     return () => clearTimeout(timer);
-  }, [videoCall.inCall]);
+  }, []);
 
   // Add these state variables near the other useState declarations
   const [showReportDetails, setShowReportDetails] = useState(null);
@@ -1539,23 +1477,15 @@ function ProStudentDashboard() {
     setEvaluations(evaluations.filter(evaluation => evaluation.id !== id));
   };
 
-  // Add a new tab for viewing a short video about internships
-  {tab === 'internshipVideo' && (
-    <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-      <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>Internship Video</h2>
-      <p style={{ marginBottom: 16, color: '#475569' }}>
-        Watch this short video to learn about the kinds of internships that count towards your internship requirement based on your major.
-      </p>
-      <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', maxWidth: '100%', marginBottom: 16 }}>
-        <iframe
-          src="https://www.youtube.com/embed/6y74uab34wg?si=wSFAA-AuV6WpiQ28"
-          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
-          allowFullScreen
-          title="Internship Video"
-        />
-      </div>
-    </div>
-  )}
+  // Update the tabs array to move internship video to the end and rename it
+  const tabs = [
+    { id: 'profile', label: '👤 Profile' },
+    { id: 'suggested-companies', label: '🏢 Suggested Companies' },
+    { id: 'find-internships', label: '🔍 Find Internships' },
+    { id: 'my-internships', label: '📋 My Internships' },
+    { id: 'certifications', label: '🎓 Certifications' },
+    { id: 'guide', label: '📚 Guide' }
+  ];
 
   // Add this to your JSX where the assessments tab content is rendered
   const renderAssessmentsTab = () => (
@@ -1876,6 +1806,39 @@ function ProStudentDashboard() {
     }
   };
 
+  const navigate = useNavigate();
+
+  // Add state for incoming call
+  const [incomingCall, setIncomingCall] = useState({
+    isRinging: false,
+    caller: 'SCAD Office',
+    reason: 'Career Path Discussion'
+  });
+
+  // Add function to handle incoming call
+  const handleIncomingCall = () => {
+    setIncomingCall(prev => ({ ...prev, isRinging: true }));
+  };
+
+  // Add function to handle call acceptance
+  const handleAcceptIncomingCall = () => {
+    setIncomingCall(prev => ({ ...prev, isRinging: false }));
+    navigate('/videocall');
+  };
+
+  // Add function to handle call rejection
+  const handleRejectIncomingCall = () => {
+    setIncomingCall(prev => ({ ...prev, isRinging: false }));
+  };
+
+  // Add useEffect to simulate incoming call after 2 minutes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleIncomingCall();
+    }, 2 * 60 * 1000); // 2 minutes
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div style={{ 
       minHeight: '100vh',
@@ -2122,7 +2085,6 @@ function ProStudentDashboard() {
               { icon: FaBell, label: 'Notifications', id: 'notifications', badge: unreadCount },
               { icon: FaVideo, label: 'Internship Video', id: 'internshipVideo' },
               { icon: FaCalendarAlt, label: 'Appointments', id: 'appointments' },
-              { icon: FaVideo, label: 'Video Call', id: 'video-call' },
               { icon: FaClipboardCheck, label: 'Assessments', id: 'assessments' },
               { icon: FaUsers, label: 'Workshops', id: 'workshops' },
               { icon: FaEye, label: 'Company Views', id: 'company-views' },
@@ -3115,64 +3077,6 @@ function ProStudentDashboard() {
                   </div>
                 </div>
               )}
-            </div>
-          )}
-
-          {tab === 'video-call' && (
-            <div style={{
-              background: 'linear-gradient(120deg, #1e293b 0%, #334155 100%)',
-              borderRadius: 20,
-              padding: '0',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-              minHeight: 500,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              position: 'relative',
-              overflow: 'hidden'
-            }}>
-              <div style={{
-                width: 640,
-                height: 360,
-                background: '#000',
-                borderRadius: 16,
-                margin: '40px auto 0 auto',
-                boxShadow: '0 8px 32px #0005',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-                position: 'relative'
-              }}>
-                <img src={VideoImg} alt="Video Call" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                {/* Optionally, add a small self-view in the corner */}
-                <div style={{
-                  position: 'absolute',
-                  bottom: 16,
-                  right: 16,
-                  width: 120,
-                  height: 80,
-                  borderRadius: 12,
-                  overflow: 'hidden',
-                  border: '2px solid #fff',
-                  background: '#222'
-                }}>
-                  <img src={studentInfo.avatar} alt="You" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
-              </div>
-              {/* Call Controls */}
-              <div style={{
-                display: 'flex',
-                gap: 32,
-                justifyContent: 'center',
-                alignItems: 'center',
-                margin: '40px 0 30px 0'
-              }}>
-                <button onClick={handleToggleMic} style={{ background: videoCall.micMuted ? '#dc2626' : '#16a34a', color: '#fff', border: 'none', borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, boxShadow: '0 2px 8px #0002', cursor: 'pointer' }}>{videoCall.micMuted ? <FaTimesCircle /> : <FaMicrophone />}</button>
-                <button onClick={handleToggleVideo} style={{ background: videoCall.videoEnabled ? '#16a34a' : '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, boxShadow: '0 2px 8px #0002', cursor: 'pointer' }}>{videoCall.videoEnabled ? <FaVideo /> : <FaVideoSlash />}</button>
-                <button onClick={handleLeaveCall} style={{ background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, boxShadow: '0 2px 8px #0002', cursor: 'pointer' }}><FaPhoneSlash /></button>
-              </div>
             </div>
           )}
 
@@ -4261,6 +4165,77 @@ function ProStudentDashboard() {
                       </div>
                     </div>
               )}
+            </div>
+          )}
+
+          {/* Guide Tab Content */}
+          {tab === 'guide' && (
+            <div style={{ padding: '20px' }}>
+              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 20 }}>Internship Guide</h2>
+              
+              <div style={{ 
+                background: '#f8fafc', 
+                padding: '24px', 
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                marginBottom: '24px'
+              }}>
+                <h3 style={{ fontSize: 20, fontWeight: 600, color: '#1e293b', marginBottom: 16 }}>Choosing the Right Internship</h3>
+                <p style={{ 
+                  fontSize: 16, 
+                  lineHeight: 1.6, 
+                  color: '#334155',
+                  marginBottom: 16 
+                }}>
+                  When selecting an internship, it's crucial to ensure it aligns with your academic major and career goals. 
+                  An internship that complements your field of study will provide you with relevant experience and skills 
+                  that directly contribute to your professional development.
+                </p>
+                <p style={{ 
+                  fontSize: 16, 
+                  lineHeight: 1.6, 
+                  color: '#334155',
+                  marginBottom: 16 
+                }}>
+                  Technical work experience is particularly valuable in today's competitive job market. 
+                  Hands-on technical experience not only enhances your practical skills but also demonstrates 
+                  your ability to apply theoretical knowledge in real-world scenarios. This combination of 
+                  academic alignment and technical proficiency will significantly strengthen your resume and 
+                  increase your employability.
+                </p>
+              </div>
+
+              {/* Video Section */}
+              <div style={{ 
+                background: '#f8fafc', 
+                padding: '24px', 
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+              }}>
+                <h3 style={{ fontSize: 20, fontWeight: 600, color: '#1e293b', marginBottom: 16 }}>Internship Success Tips</h3>
+                <div style={{ 
+                  position: 'relative',
+                  paddingBottom: '56.25%', // 16:9 aspect ratio
+                  height: 0,
+                  overflow: 'hidden',
+                  borderRadius: '8px'
+                }}>
+                  <iframe
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: '100%',
+                      border: 'none'
+                    }}
+                    src="https://www.youtube.com/embed/your-video-id"
+                    title="Internship Guide Video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -5906,41 +5881,6 @@ function ProStudentDashboard() {
           </div>
         </div>
       )}
-      {/* Incoming Call Modal - always visible when incoming call is true */}
-      {videoCall.incoming && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0,0,0,0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 2000
-        }}>
-          <div style={{
-            background: '#fff',
-            borderRadius: 16,
-            padding: '40px 30px',
-            minWidth: 320,
-            maxWidth: 400,
-            width: '90%',
-            boxShadow: '0 8px 32px #0005',
-            textAlign: 'center',
-            color: '#1e293b',
-            fontSize: 18
-          }}>
-            <div style={{ fontWeight: 700, fontSize: 22, marginBottom: 18, color: '#2563eb' }}>Incoming call from SCAD Office</div>
-            <div style={{ marginBottom: 24 }}>Would you like to accept the call?</div>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 18 }}>
-              <button onClick={handleAcceptCall} style={{ background: '#16a34a', color: '#fff', padding: '10px 24px', borderRadius: 8, border: 'none', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>Accept</button>
-              <button onClick={handleRejectCall} style={{ background: '#dc2626', color: '#fff', padding: '10px 24px', borderRadius: 8, border: 'none', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>Reject</button>
-            </div>
-          </div>
-        </div>
-      )}
       {/* Other Caller Left Popup */}
       {showOtherLeftPopup && (
         <div style={{
@@ -6199,6 +6139,162 @@ function ProStudentDashboard() {
         notifications={notifications} 
         onDismiss={dismissNotification}
       />
+      {/* Add the incoming call interface */}
+      {incomingCall.isRinging && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.8)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 2000,
+          animation: 'fadeIn 0.3s ease-in-out'
+        }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+            borderRadius: 24,
+            padding: '40px',
+            width: '90%',
+            maxWidth: 400,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+            textAlign: 'center',
+            color: '#fff',
+            position: 'relative',
+            overflow: 'hidden'
+          }}>
+            {/* Ringing animation */}
+            <div style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '200px',
+              height: '200px',
+              borderRadius: '50%',
+              border: '2px solid rgba(255,255,255,0.1)',
+              animation: 'ring 1.5s infinite'
+            }} />
+            <div style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '150px',
+              height: '150px',
+              borderRadius: '50%',
+              border: '2px solid rgba(255,255,255,0.2)',
+              animation: 'ring 1.5s infinite 0.5s'
+            }} />
+            <div style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '100px',
+              height: '100px',
+              borderRadius: '50%',
+              border: '2px solid rgba(255,255,255,0.3)',
+              animation: 'ring 1.5s infinite 1s'
+            }} />
+
+            {/* Caller info */}
+            <div style={{ position: 'relative', zIndex: 1 }}>
+              <div style={{
+                width: 80,
+                height: 80,
+                borderRadius: '50%',
+                background: '#2563eb',
+                margin: '0 auto 20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 32,
+                color: '#fff',
+                boxShadow: '0 4px 12px rgba(37,99,235,0.3)'
+              }}>
+                <FaUser />
+              </div>
+              <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>{incomingCall.caller}</h2>
+              <p style={{ color: '#94a3b8', marginBottom: 32 }}>{incomingCall.reason}</p>
+              
+              {/* Call controls */}
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 20 }}>
+                <button
+                  onClick={handleAcceptIncomingCall}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: '50%',
+                    background: '#16a34a',
+                    border: 'none',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
+                    transition: 'transform 0.2s'
+                  }}
+                  onMouseOver={e => e.currentTarget.style.transform = 'scale(1.1)'}
+                  onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                  <FaPhone />
+                </button>
+                <button
+                  onClick={handleRejectIncomingCall}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: '50%',
+                    background: '#dc2626',
+                    border: 'none',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 12px rgba(220,38,38,0.3)',
+                    transition: 'transform 0.2s'
+                  }}
+                  onMouseOver={e => e.currentTarget.style.transform = 'scale(1.1)'}
+                  onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                  <FaPhoneSlash />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add the keyframes for animations */}
+      <style>
+        {`
+          @keyframes ring {
+            0% {
+              transform: translate(-50%, -50%) scale(0.8);
+              opacity: 0;
+            }
+            50% {
+              opacity: 0.5;
+            }
+            100% {
+              transform: translate(-50%, -50%) scale(1.5);
+              opacity: 0;
+            }
+          }
+          @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+          }
+        `}
+      </style>
     </div>
   );
 }

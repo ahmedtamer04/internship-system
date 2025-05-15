@@ -87,7 +87,7 @@ const styles = {
   card: {
     background: '#fff',
     borderRadius: '24px',
-    boxShadow: '0 8px 32px 0 rgba(30,58,138,0.13)',
+    boxShadow: '0 12px 40px 0 rgba(30,58,138,0.18), 0 2px 8px #2563eb22',
     padding: '2.5rem',
     minWidth: 340,
     maxWidth: 410,
@@ -112,11 +112,12 @@ const styles = {
     outline: 'none',
     background: '#f8fafc',
     color: '#1e293b',
-    transition: 'all 0.2s ease',
+    transition: 'box-shadow 0.2s, border-color 0.2s',
     '&:focus': {
       borderColor: '#2563eb',
       boxShadow: '0 0 0 2px #eff6ff'
-    }
+    },
+    boxShadow: '0 0 0 0 #2563eb00',
   },
   button: {
     background: '#2563eb',
@@ -137,7 +138,10 @@ const styles = {
     '&:active': {
       transform: 'translateY(0)',
       boxShadow: '0 2px 8px #c7d2fecc'
-    }
+    },
+    width: '100%',
+    minWidth: 0,
+    marginBottom: '12px',
   },
   secondaryButton: {
     background: '#f1f5f9',
@@ -155,7 +159,10 @@ const styles = {
     },
     '&:active': {
       transform: 'translateY(0)'
-    }
+    },
+    width: '100%',
+    minWidth: 0,
+    marginBottom: '12px',
   },
   roleButton: {
     flex: 1,
@@ -205,7 +212,10 @@ const styles = {
     },
     '&:active': {
       transform: 'translateY(0)'
-    }
+    },
+    width: '100%',
+    minWidth: 0,
+    marginBottom: '12px',
   },
   modal: {
     position: 'fixed',
@@ -371,13 +381,12 @@ function LoginPage() {
         <div style={styles.leftPanel}>
           <img 
             src={scadLogo} 
-            alt="SCAD GUC Logo" 
+            alt="SCAD Logo" 
             style={{ 
-              width: 270, 
+              width: 180, 
               marginBottom: 32, 
               borderRadius: 14, 
-              boxShadow: '0 4px 24px #0002',
-              transition: 'transform 0.3s ease'
+              boxShadow: '0 4px 24px #0002, 0 8px 32px #2563eb33'
             }} 
             onMouseOver={e => e.target.style.transform = 'scale(1.05)'}
             onMouseOut={e => e.target.style.transform = 'scale(1)'}
@@ -455,6 +464,8 @@ function LoginPage() {
                 autoComplete="username"
                 style={styles.input}
                 required
+                onFocus={e => e.target.style.boxShadow = '0 0 0 3px #2563eb44'}
+                onBlur={e => e.target.style.boxShadow = '0 0 0 0 #2563eb00'}
               />
 
               <label htmlFor="password" style={{ color: '#1e293b', fontWeight: 600, fontSize: 15 }}>Password</label>
@@ -469,6 +480,8 @@ function LoginPage() {
                   autoComplete="current-password"
                   style={styles.input}
                   required
+                  onFocus={e => e.target.style.boxShadow = '0 0 0 3px #2563eb44'}
+                  onBlur={e => e.target.style.boxShadow = '0 0 0 0 #2563eb00'}
                 />
                 <button
                   type="button"

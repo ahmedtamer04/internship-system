@@ -1,9 +1,10 @@
-    import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaUserGraduate, FaCalendarAlt, FaChartBar, FaCheckCircle, FaEnvelope, FaDownload, FaInfoCircle, FaBriefcase, FaUserPlus, FaClipboardList, FaPlus, FaClock, FaSearch, FaFilter, FaBuilding, FaMoneyBillWave, FaFileUpload, FaTimes, FaMapMarkerAlt } from 'react-icons/fa';
 import siemensLogo from '../assets/Siemens.jpg';
-    import InternshipPostForm from '../components/InternshipPostForm';
+import InternshipPostForm from '../components/InternshipPostForm';
 import DocumentUpload from '../components/DocumentUpload';
 import EmailNotifications from '../components/EmailNotifications';
+import { NotificationContainer } from '../components/Notification';
 import '../styles/InternshipForm.css';
 import '../styles/DocumentUpload.css';
 import '../styles/EmailNotifications.css';
@@ -13,6 +14,29 @@ import { jsPDF } from 'jspdf';
 function CompanyDashboard() {
   // Tabs
   const [tab, setTab] = useState('internships');
+
+  // Add notifications state
+  const [notifications, setNotifications] = useState([]);
+
+  // Show notifications on login
+  useEffect(() => {
+    const initialNotifications = [
+      { 
+        id: 1, 
+        type: 'info', 
+        message: 'You have 3 new applications to review', 
+        date: new Date().toLocaleString()
+      }
+    ];
+    setNotifications(initialNotifications);
+  }, []);
+
+  // Handle notification dismissal
+  const handleDismissNotification = (id) => {
+    setNotifications(prevNotifications => 
+      prevNotifications.filter(notification => notification.id !== id)
+    );
+  };
 
   // Company data
   const [companyInfo] = useState({
@@ -141,32 +165,6 @@ function CompanyDashboard() {
     topMajors: ['Computer Engineering', 'Mechatronics Engineering', 'Electrical Engineering']
   });
 
-  const [notifications] = useState([
-    { 
-      id: 1, 
-      type: 'success', 
-      message: 'New application received for Software Development Intern position', 
-      date: '2024-03-28 10:30 AM' 
-    },
-    { 
-      id: 2, 
-      type: 'info', 
-      message: 'Internship report submitted by Omar Khaled', 
-      date: '2024-03-28 09:15 AM' 
-    },
-    { 
-      id: 3, 
-      type: 'info', 
-      message: 'Upcoming interview scheduled with Sara Mahmoud', 
-      date: '2024-03-27 02:00 PM' 
-    }
-  ]);
-
-  // State for modals and notifications
-  const [showInternshipDetails, setShowInternshipDetails] = useState(null);
-  const [showApplicantDetails, setShowApplicantDetails] = useState(null);
-  const [showReportDetails, setShowReportDetails] = useState(null);
-  const [notification, setNotification] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [editInternship, setEditInternship] = useState(null);
@@ -545,8 +543,18 @@ function CompanyDashboard() {
     doc.save(`document-${document.id}.pdf`);
   };
 
+  // State for modals and notifications
+  const [showInternshipDetails, setShowInternshipDetails] = useState(null);
+  const [showApplicantDetails, setShowApplicantDetails] = useState(null);
+  const [showReportDetails, setShowReportDetails] = useState(null);
+  const [notification, setNotification] = useState('');
+
   return (
-    <>
+    <div className="dashboard-container">
+      <NotificationContainer 
+        notifications={notifications}
+        onDismiss={handleDismissNotification}
+      />
       <style>{`
         @media (max-width: 900px) {
           .company-split-root { flex-direction: column !important; }
@@ -2509,7 +2517,7 @@ function CompanyDashboard() {
           {appStatus === 'accepted' ? '🎉 Your company application has been accepted!' : '❌ Your company application has been rejected.'}
     </div>
       )}
-    </>
+    </div>
   );
 }
 

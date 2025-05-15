@@ -7,6 +7,8 @@ import InternshipExplorerDashboard from './pages/InternshipExplorerDashboard';
 import ProStudentDashboard from './pages/ProStudentDashboard';
 import CompanyRegistration from './pages/CompanyRegistration'; // ✅ Import added
 import FacultyDashboard from './pages/FacultyDashboard';
+import VideoCallDashboard from './pages/VideoCallDashboard';
+import SCADCall from './pages/SCADCall';
 
 function App() {
   return (
@@ -20,6 +22,8 @@ function App() {
         <Route path="/prostudent" element={<ProStudentDashboard />} />
         <Route path="/register-company" element={<CompanyRegistration />} /> {/* ✅ New Route */}
         <Route path="/faculty" element={<FacultyDashboard />} />
+        <Route path="/videocall" element={<VideoCallDashboard />} />
+        <Route path="/scadcall" element={<SCADCall />} />
       </Routes>
     </Router>
   );
