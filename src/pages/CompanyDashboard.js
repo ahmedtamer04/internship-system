@@ -4,6 +4,7 @@ import siemensLogo from '../assets/Siemens.jpg';
 import InternshipPostForm from '../components/InternshipPostForm';
 import DocumentUpload from '../components/DocumentUpload';
 import EmailNotifications from '../components/EmailNotifications';
+import FindInternships from '../components/FindInternships';
 import { NotificationContainer } from '../components/Notification';
 import '../styles/InternshipForm.css';
 import '../styles/DocumentUpload.css';
@@ -98,8 +99,8 @@ function CompanyDashboard() {
       name: 'Ahmed Hassan', 
       major: 'Computer Engineering', 
       semester: 8, 
-      applicationStatus: ' ',
-      internshipStatus: 'Not Started',
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Current Intern',
       email: 'ahmed.h@guc.edu.eg', 
       internship: 'Software Development Intern', 
       appliedDate: '2024-03-15',
@@ -111,8 +112,8 @@ function CompanyDashboard() {
       name: 'Sara Mahmoud', 
       major: 'Mechatronics Engineering', 
       semester: 7, 
-      applicationStatus: ' ',
-      internshipStatus: 'Not Started',
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Current Intern',
       email: 'sara.m@guc.edu.eg', 
       internship: 'Automation Engineering Intern', 
       appliedDate: '2024-03-18',
@@ -125,12 +126,103 @@ function CompanyDashboard() {
       major: 'Computer Science', 
       semester: 6, 
       applicationStatus: 'Accepted',
-      internshipStatus: 'Current Intern',
+      internshipStatus: 'Internship Complete',
       email: 'omar.k@guc.edu.eg', 
       internship: 'Software Development Intern', 
       appliedDate: '2024-03-10',
       gpa: 3.9,
       skills: 'Python, React, Node.js, AWS'
+    },
+    { 
+      id: 4, 
+      name: 'Mariam Ali', 
+      major: 'Electrical Engineering', 
+      semester: 8, 
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Internship Complete',
+      email: 'mariam.a@guc.edu.eg', 
+      internship: 'Power Systems Intern', 
+      appliedDate: '2024-02-15',
+      gpa: 3.8,
+      skills: 'Power Systems, MATLAB, Circuit Design'
+    },
+    { 
+      id: 5, 
+      name: 'Youssef Ibrahim', 
+      major: 'Computer Engineering', 
+      semester: 7, 
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Current Intern',
+      email: 'youssef.i@guc.edu.eg', 
+      internship: 'Digital Solutions Intern', 
+      appliedDate: '2024-03-20',
+      gpa: 3.6,
+      skills: 'Data Analysis, SQL, Power BI'
+    },
+    { 
+      id: 6, 
+      name: 'Nour El-Din', 
+      major: 'Mechatronics Engineering', 
+      semester: 6, 
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Current Intern',
+      email: 'nour.e@guc.edu.eg', 
+      internship: 'Automation Engineering Intern', 
+      appliedDate: '2024-03-22',
+      gpa: 3.4,
+      skills: 'Robotics, Control Systems, C++'
+    },
+    { 
+      id: 7, 
+      name: 'Layla Mohamed', 
+      major: 'Computer Science', 
+      semester: 8, 
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Internship Complete',
+      email: 'layla.m@guc.edu.eg', 
+      internship: 'Software Development Intern', 
+      appliedDate: '2024-01-15',
+      gpa: 3.9,
+      skills: 'JavaScript, TypeScript, React Native'
+    },
+    { 
+      id: 8, 
+      name: 'Karim Hassan', 
+      major: 'Electrical Engineering', 
+      semester: 7, 
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Current Intern',
+      email: 'karim.h@guc.edu.eg', 
+      internship: 'Power Systems Intern', 
+      appliedDate: '2024-03-25',
+      gpa: 3.7,
+      skills: 'Power Electronics, Control Systems'
+    },
+    { 
+      id: 9, 
+      name: 'Hana Ahmed', 
+      major: 'Computer Engineering', 
+      semester: 6, 
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Internship Complete',
+      email: 'hana.a@guc.edu.eg', 
+      internship: 'Digital Solutions Intern', 
+      appliedDate: '2024-02-20',
+      gpa: 3.8,
+      skills: 'Machine Learning, Python, TensorFlow'
+    },
+    { 
+      id: 10, 
+      name: 'Ziad Mahmoud', 
+      major: 'Mechatronics Engineering', 
+      semester: 8, 
+      applicationStatus: 'Accepted',
+      internshipStatus: 'Current Intern',
+      email: 'ziad.m@guc.edu.eg', 
+      internship: 'Automation Engineering Intern', 
+      appliedDate: '2024-03-28',
+      gpa: 3.6,
+      skills: 'Industrial Automation, PLC Programming'
     }
   ]);
 
@@ -303,6 +395,9 @@ function CompanyDashboard() {
   const [applicantSearch, setApplicantSearch] = useState('');
   const [internStatusFilter, setInternStatusFilter] = useState('all');
 
+  // Add new state for interns tab
+  const [selectedInternshipFilter, setSelectedInternshipFilter] = useState('all');
+
   // Filtered data
   const filteredInternships = internships.filter(internship => {
     if (!internship) return false;
@@ -325,8 +420,10 @@ function CompanyDashboard() {
       a.name.toLowerCase().includes(applicantSearch.toLowerCase()) ||
       a.internship.toLowerCase().includes(applicantSearch.toLowerCase());
     const statusMatch =
-      internStatusFilter === 'all' || a.internshipStatus === internStatusFilter;
-    return searchMatch && statusMatch;
+      internStatusFilter === 'all' || a.applicationStatus === internStatusFilter;
+    const internshipMatch =
+      selectedInternship === 'all' || a.internship === selectedInternship;
+    return searchMatch && statusMatch && internshipMatch;
   });
 
   const filteredReports = reports.filter(r =>
@@ -419,25 +516,36 @@ function CompanyDashboard() {
     const { name, value } = e.target;
     setEditForm(f => ({ ...f, [name]: value }));
   };
+  // Add notification handler
+  const handleNotification = (message, type = 'info') => {
+    setNotifications(prev => [...prev, {
+      id: Date.now(),
+      type,
+      message,
+      date: new Date().toLocaleString()
+    }]);
+  };
+
+  // Update all notification calls to use handleNotification
   const handleEditFormSubmit = (formData) => {
     if (editInternship.id) {
-      // Update existing internship
       setInternships(internships.map(i => i.id === editInternship.id ? { ...formData, id: i.id } : i));
+      handleNotification('Internship updated successfully!', 'success');
     } else {
-      // Create new internship
       const newInternship = {
         ...formData,
         id: Math.max(...internships.map(i => i.id)) + 1,
         applicants: 0
       };
       setInternships([...internships, newInternship]);
+      handleNotification('Internship created successfully!', 'success');
     }
     setEditInternship(null);
-    setNotification('Internship ' + (editInternship.id ? 'updated' : 'created') + '!');
   };
+
   const handleDeleteInternship = (id) => {
     setInternships(internships.filter(i => i.id !== id));
-    setNotification('Internship deleted!');
+    handleNotification('Internship deleted successfully!', 'success');
   };
 
   // Evaluation handlers
@@ -479,7 +587,7 @@ function CompanyDashboard() {
   // Add handlers for document upload
   const handleDocumentUpload = (document) => {
     setDocuments([...documents, document]);
-    setNotification('Document uploaded successfully!');
+    handleNotification('Document uploaded successfully!', 'success');
   };
 
   const handleDocumentVerification = (documentId, status) => {
@@ -488,13 +596,13 @@ function CompanyDashboard() {
         ? { ...doc, status, verificationNotes: status === 'Rejected' ? 'Document verification failed' : 'Document verified successfully' }
         : doc
     ));
-    setNotification(`Document ${status.toLowerCase()}!`);
+    handleNotification(`Document ${status.toLowerCase()} successfully!`, 'success');
   };
 
   // Add handlers for email notifications
   const handleSendNotification = (notification) => {
     setEmailNotifications([notification, ...emailNotifications]);
-    setNotification('Notification sent successfully!');
+    handleNotification('Notification sent successfully!', 'success');
   };
 
   const handleMarkAsRead = (notificationId) => {
@@ -547,7 +655,75 @@ function CompanyDashboard() {
   const [showInternshipDetails, setShowInternshipDetails] = useState(null);
   const [showApplicantDetails, setShowApplicantDetails] = useState(null);
   const [showReportDetails, setShowReportDetails] = useState(null);
-  const [notification, setNotification] = useState('');
+
+  // Add state for evaluation modal
+  const [showEvaluationModal, setShowEvaluationModal] = useState(null);
+  const [evaluationForm, setEvaluationForm] = useState({
+    rating: '',
+    comments: '',
+    recommendation: 'yes'
+  });
+
+  // Add evaluation handler
+  const handleAddEvaluation = (intern) => {
+    setShowEvaluationModal(intern);
+    setEvaluationForm({
+      rating: '',
+      comments: '',
+      recommendation: 'yes'
+    });
+  };
+
+  // Add edit evaluation handler
+  const handleEditEvaluation = (intern) => {
+    const existingEvaluation = evaluations.find(e => e.internId === intern.id);
+    if (existingEvaluation) {
+      setShowEvaluationModal(intern);
+      setEvaluationForm({
+        rating: existingEvaluation.rating,
+        comments: existingEvaluation.comments,
+        recommendation: existingEvaluation.recommendation
+      });
+    }
+  };
+
+  // Add delete evaluation handler
+  const handleDeleteEvaluation = (internId) => {
+    if (window.confirm('Are you sure you want to delete this evaluation?')) {
+      setEvaluations(prev => prev.filter(e => e.internId !== internId));
+      handleNotification('Evaluation deleted successfully!', 'success');
+    }
+  };
+
+  const handleEvaluationSubmit = (e) => {
+    e.preventDefault();
+    const existingEvaluation = evaluations.find(e => e.internId === showEvaluationModal.id);
+    
+    if (existingEvaluation) {
+      setEvaluations(prev => prev.map(e => 
+        e.internId === showEvaluationModal.id 
+          ? {
+              ...e,
+              rating: evaluationForm.rating,
+              comments: evaluationForm.comments,
+              recommendation: evaluationForm.recommendation,
+              lastUpdated: new Date().toLocaleDateString()
+            }
+          : e
+      ));
+      handleNotification('Evaluation updated successfully!', 'success');
+    } else {
+      setEvaluations(prev => [...prev, {
+        internId: showEvaluationModal.id,
+        internName: showEvaluationModal.name,
+        internship: showEvaluationModal.internship,
+        ...evaluationForm,
+        date: new Date().toLocaleDateString()
+      }]);
+      handleNotification('Evaluation added successfully!', 'success');
+    }
+    setShowEvaluationModal(null);
+  };
 
   return (
     <div className="dashboard-container">
@@ -689,7 +865,8 @@ function CompanyDashboard() {
               <button className={`company-tab-btn${tab === 'documents' ? ' active' : ''}`} onClick={() => setTab('documents')}>📄 Documents</button>
               <button className={`company-tab-btn${tab === 'notifications' ? ' active' : ''}`} onClick={() => setTab('notifications')}>📧 Notifications</button>
               <button className={`company-tab-btn${tab === 'reports' ? ' active' : ''}`} onClick={() => setTab('reports')}><FaClipboardList style={{ marginRight: 6 }} /> Reports</button>
-              <button className={`company-tab-btn${tab === 'explorer' ? ' active' : ''}`} onClick={() => setTab('explorer')}><FaSearch style={{ marginRight: 6 }} /> Explorer</button>
+              <button className={`company-tab-btn${tab === 'explore' ? ' active' : ''}`} onClick={() => setTab('explore')}><FaSearch style={{ marginRight: 6 }} /> Explorer</button>
+              <button className={`company-tab-btn${tab === 'interns' ? ' active' : ''}`} onClick={() => setTab('interns')}><FaUserGraduate style={{ marginRight: 6 }} /> Interns</button>
             </div>
             <div className="company-section">
               {/* Internships Tab */}
@@ -829,26 +1006,12 @@ function CompanyDashboard() {
                             cursor: 'pointer'
                           }}
                         >
-                      <option value=''>All Statuses</option>
-                      <option value='Active'>Active</option>
-                      <option value='Draft'>Draft</option>
-                      <option value='Completed'>Completed</option>
-                    </select>
-                        <button 
-                          className="company-tab-btn" 
-                          style={{ 
-                            background: '#2563eb',
-                            color: '#fff',
-                            padding: '12px 24px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px'
-                          }}
-                          onClick={handleNewInternship}
-                        >
-                          <FaPlus /> New Position
-                        </button>
-                  </div>
+                          <option value=''>All Statuses</option>
+                          <option value='Active'>Active</option>
+                          <option value='Draft'>Draft</option>
+                          <option value='Completed'>Completed</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
 
@@ -1041,32 +1204,6 @@ function CompanyDashboard() {
                           {applicants.length}
                         </div>
                       </div>
-                      <div style={{ 
-                        background: '#fff', 
-                        padding: '16px', 
-                        borderRadius: '8px',
-                        flex: '1',
-                        minWidth: '200px',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-                      }}>
-                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Current Interns</div>
-                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
-                          {applicants.filter(a => a.internshipStatus === 'Current Intern').length}
-                        </div>
-                      </div>
-                      <div style={{ 
-                        background: '#fff', 
-                        padding: '16px', 
-                        borderRadius: '8px',
-                        flex: '1',
-                        minWidth: '200px',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-                      }}>
-                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Completed</div>
-                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
-                          {applicants.filter(a => a.internshipStatus === 'Internship Complete').length}
-                        </div>
-                      </div>
                     </div>
                   </div>
 
@@ -1100,11 +1237,11 @@ function CompanyDashboard() {
                           transform: 'translateY(-50%)',
                           color: '#64748b'
                         }} />
-      <input
+                        <input
                           className="explore-pill" 
                           placeholder="Search by name or internship..." 
-                      value={applicantSearch}
-                      onChange={e => setApplicantSearch(e.target.value)}
+                          value={applicantSearch}
+                          onChange={e => setApplicantSearch(e.target.value)}
                           style={{ 
                             width: '100%',
                             padding: '12px 12px 12px 40px',
@@ -1113,8 +1250,26 @@ function CompanyDashboard() {
                             fontSize: '14px',
                             color: '#1e293b'
                           }}
-                    />
+                        />
                       </div>
+                      <select
+                        value={selectedInternship}
+                        onChange={e => setSelectedInternship(e.target.value)}
+                        style={{
+                          padding: '12px 16px',
+                          borderRadius: '8px',
+                          border: '1px solid #e2e8f0',
+                          background: '#f8fafc',
+                          color: '#1e293b',
+                          fontSize: '14px',
+                          minWidth: '200px'
+                        }}
+                      >
+                        <option value="all">All Internships</option>
+                        {internships.map(i => (
+                          <option key={i.id} value={i.title}>{i.title}</option>
+                        ))}
+                      </select>
                       <div style={{ 
                         display: 'flex',
                         gap: '12px',
@@ -1136,8 +1291,9 @@ function CompanyDashboard() {
                           }}
                     >
                       <option value="all">All Statuses</option>
-                      <option value="Current Intern">Current Intern</option>
-                      <option value="Internship Complete">Internship Complete</option>
+                      <option value="Accepted">Accepted</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Finalized">Finalized</option>
                     </select>
                         <button 
                           className="company-tab-btn" 
@@ -1159,7 +1315,7 @@ function CompanyDashboard() {
                   {/* Main Content Area */}
                   <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
                     {/* Application Process Section */}
-                    <div style={{ flex: '1', minWidth: '340px' }}>
+                    <div style={{ width: '100%' }}>
                       <div style={{ 
                         fontWeight: '600', 
                         fontSize: '17px', 
@@ -1188,8 +1344,8 @@ function CompanyDashboard() {
                           </p>
                         </div>
                       ) : (
-                  <ul className="company-card-list">
-                    {filteredApplicants.map(a => (
+                        <ul className="company-card-list">
+                          {filteredApplicants.map(a => (
                             <li key={a.id} className="company-card-item" style={{ 
                               background: '#fff',
                               borderRadius: '12px',
@@ -1221,7 +1377,7 @@ function CompanyDashboard() {
                                     fontSize: '14px'
                                   }}>
                                     <FaUserGraduate /> {a.major} • Semester {a.semester}
-                        </div>
+                                  </div>
                                 </div>
                                 <div style={{ 
                                   padding: '4px 8px',
@@ -1264,14 +1420,14 @@ function CompanyDashboard() {
                                 borderTop: '1px solid #e2e8f0',
                                 paddingTop: '16px'
                               }}>
-                          <select
-                                value={a.applicationStatus || ''}
-                            onChange={e => {
-                              const newStatus = e.target.value;
+                                <select
+                                  value={a.applicationStatus || ''}
+                                  onChange={e => {
+                                    const newStatus = e.target.value;
                                     setApplicants(applicants.map(app => 
                                       app.id === a.id ? { ...app, applicationStatus: newStatus } : app
                                     ));
-                            }}
+                                  }}
                                   style={{ 
                                     flex: 1,
                                     padding: '8px 12px',
@@ -1281,12 +1437,12 @@ function CompanyDashboard() {
                                     color: '#1e293b',
                                     fontSize: '14px'
                                   }}
-                          >
+                                >
                                   <option value="">Update Status</option>
                                   <option value="Finalized">Finalize</option>
                                   <option value="Accepted">Accept</option>
                                   <option value="Rejected">Reject</option>
-      </select>
+                                </select>
                                 <button 
                                   className="company-tab-btn" 
                                   onClick={() => setShowApplicantDetails(a)}
@@ -1295,153 +1451,13 @@ function CompanyDashboard() {
                                   View Details
                                 </button>
                               </div>
-                          </li>
-                        ))}
-                      </ul>
-                      )}
-                        </div>
-
-                    {/* Internship Progress Section */}
-                    <div style={{ flex: '1', minWidth: '340px' }}>
-                      <div style={{ 
-                        fontWeight: '600', 
-                        fontSize: '17px', 
-                        color: '#1e293b', 
-                        marginBottom: '16px',
-                        paddingBottom: '8px',
-                        borderBottom: '2px solid #059669'
-                      }}>
-                        Internship Progress
-                      </div>
-
-                      {filteredApplicants.filter(a => 
-                        ['Current Intern', 'Internship Complete'].includes(a.internshipStatus)
-                      ).length === 0 ? (
-                        <div style={{ 
-                          textAlign: 'center', 
-                          padding: '32px 24px',
-                          background: '#f8fafc',
-                          borderRadius: '12px',
-                          border: '1px dashed #cbd5e1'
-                        }}>
-                          <FaBriefcase style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
-                          <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Active Interns</h3>
-                          <p style={{ color: '#64748b' }}>
-                            {applicantSearch || internStatusFilter !== 'all' ? 
-                              'Try adjusting your search or filters' : 
-                              'No interns are currently active'}
-                          </p>
-                        </div>
-                      ) : (
-                      <ul className="company-card-list">
-                          {filteredApplicants
-                            .filter(a => ['Current Intern', 'Internship Complete'].includes(a.internshipStatus))
-                            .map(a => (
-                              <li key={a.id} className="company-card-item" style={{ 
-                                background: '#fff',
-                                borderRadius: '12px',
-                                padding: '20px',
-                                border: '1px solid #e2e8f0',
-                                transition: 'all 0.2s ease'
-                              }}>
-                                <div style={{ 
-                                  display: 'flex', 
-                                  justifyContent: 'space-between', 
-                                  alignItems: 'flex-start',
-                                  marginBottom: '12px'
-                                }}>
-                                  <div>
-                                    <h3 style={{ 
-                                      color: '#1e293b', 
-                                      fontSize: '18px', 
-                                      fontWeight: '600',
-                                      marginBottom: '4px'
-                                    }}>
-                                      {a.name}
-                                    </h3>
-                                    <div style={{ 
-                                      display: 'flex', 
-                                      alignItems: 'center', 
-                                      gap: '8px',
-                                      color: '#475569',
-                                      fontSize: '14px'
-                                    }}>
-                                      <FaUserGraduate /> {a.major} • Semester {a.semester}
-                            </div>
-                            </div>
-                                  <div style={{ 
-                                    padding: '4px 8px',
-                                    borderRadius: '6px',
-                                    fontSize: '12px',
-                                    fontWeight: '600',
-                                    background: a.internshipStatus === 'Current Intern' ? '#dcfce7' : '#e0e7ff',
-                                    color: a.internshipStatus === 'Current Intern' ? '#166534' : '#2563eb'
-                                  }}>
-                                    {a.internshipStatus}
-                                  </div>
-                                </div>
-
-                                <div style={{ 
-                                  display: 'flex', 
-                                  flexDirection: 'column', 
-                                  gap: '8px',
-                                  marginBottom: '16px'
-                                }}>
-                                  <div style={{ color: '#475569', fontSize: '14px' }}>
-                                    <strong>Internship:</strong> {a.internship}
-                                  </div>
-                                  <div style={{ color: '#475569', fontSize: '14px' }}>
-                                    <strong>Email:</strong> {a.email}
-                                  </div>
-                                  <div style={{ color: '#475569', fontSize: '14px' }}>
-                                    <strong>Skills:</strong> {a.skills}
-                                  </div>
-                                </div>
-
-                                <div style={{ 
-                                  display: 'flex', 
-                                  gap: '8px',
-                                  marginTop: '16px',
-                                  borderTop: '1px solid #e2e8f0',
-                                  paddingTop: '16px'
-                                }}>
-                              <select
-                                value={a.internshipStatus || 'Not Started'}
-                                onChange={e => {
-                                  const newStatus = e.target.value;
-                                      setApplicants(applicants.map(app => 
-                                        app.id === a.id ? { ...app, internshipStatus: newStatus } : app
-                                      ));
-                                }}
-                                    style={{ 
-                                      flex: 1,
-                                      padding: '8px 12px',
-                                      borderRadius: '6px',
-                                      border: '1px solid #e2e8f0',
-                                      background: '#fff',
-                                      color: '#1e293b',
-                                      fontSize: '14px'
-                                    }}
-                              >
-                                <option value="Not Started">Not Started</option>
-                                <option value="Current Intern">Current Intern</option>
-                                    <option value="Internship Complete">Complete</option>
-                              </select>
-                                  <button 
-                                    className="company-tab-btn" 
-                                    onClick={() => setShowApplicantDetails(a)}
-                                    style={{ flex: 1 }}
-                                  >
-                                    View Details
-                                  </button>
-                            </div>
-            </li>
-          ))}
-        </ul>
+                            </li>
+                          ))}
+                        </ul>
                       )}
                     </div>
-                                  </div>
-                                </>
+                  </div>
+                </>
               )}
               {/* Documents Tab */}
               {tab === 'documents' && (
@@ -2162,7 +2178,13 @@ function CompanyDashboard() {
                 </div>
               )}
               {/* Explorer Tab */}
-              {tab === 'explorer' && (
+              {tab === 'explore' && (
+                <div className="tab-content">
+                  <FindInternships />
+                              </div>
+              )}
+              {/* Interns Tab */}
+              {tab === 'interns' && (
                 <>
                   {/* Header Section with Stats */}
                   <div className="dashboard-header" style={{ 
@@ -2173,7 +2195,7 @@ function CompanyDashboard() {
                     border: '1px solid #e2e8f0'
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                      <h2 style={{ color: '#1e293b', margin: 0 }}>Internship Explorer</h2>
+                      <h2 style={{ color: '#1e293b', margin: 0 }}>Intern Management</h2>
                     </div>
                     <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
                       <div style={{ 
@@ -2184,9 +2206,9 @@ function CompanyDashboard() {
                         minWidth: '200px',
                         boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                       }}>
-                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Total Opportunities</div>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Current Interns</div>
                         <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
-                          {scadInternships.length}
+                          {applicants.filter(a => a.internshipStatus === 'Current Intern').length}
                         </div>
                       </div>
                       <div style={{ 
@@ -2197,22 +2219,9 @@ function CompanyDashboard() {
                         minWidth: '200px',
                         boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                       }}>
-                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Paid Positions</div>
+                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Completed Internships</div>
                         <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
-                          {scadInternships.filter(i => i.isPaid).length}
-                        </div>
-                      </div>
-                      <div style={{ 
-                        background: '#fff', 
-                        padding: '16px', 
-                        borderRadius: '8px',
-                        flex: '1',
-                        minWidth: '200px',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-                      }}>
-                        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Available Industries</div>
-                        <div style={{ color: '#1e293b', fontSize: '24px', fontWeight: '600' }}>
-                          {industries.length}
+                          {applicants.filter(a => a.internshipStatus === 'Internship Complete').length}
                         </div>
                       </div>
                     </div>
@@ -2250,9 +2259,9 @@ function CompanyDashboard() {
                         }} />
                         <input 
                           className="explore-pill" 
-                          placeholder="Search by job title or company..." 
-                          value={scadSearch}
-                          onChange={e => setScadSearch(e.target.value)}
+                          placeholder="Search interns..." 
+                          value={internSearch}
+                          onChange={e => setInternSearch(e.target.value)}
                           style={{ 
                             width: '100%',
                             padding: '12px 12px 12px 40px',
@@ -2263,259 +2272,584 @@ function CompanyDashboard() {
                           }}
                         />
                       </div>
-                      <div style={{ 
-                        display: 'flex',
-                        gap: '12px',
-                        flexWrap: 'wrap'
-                      }}>
-                        <select 
-                          className="explore-pill" 
-                          value={industryFilter}
-                          onChange={e => setIndustryFilter(e.target.value)}
-                          style={{ 
-                            minWidth: '160px',
-                            padding: '12px',
-                            border: '1px solid #e2e8f0',
-                            borderRadius: '8px',
-                            background: '#f8fafc',
-                            color: '#1e293b',
-                            fontSize: '14px',
-                            cursor: 'pointer'
-                          }}
-                        >
-                          <option value="">All Industries</option>
-                          {industries.map(industry => (
-                            <option key={industry} value={industry}>{industry}</option>
-                          ))}
-                        </select>
-                        <select 
-                          className="explore-pill" 
-                          value={durationFilter}
-                          onChange={e => setDurationFilter(e.target.value)}
-                          style={{ 
-                            minWidth: '160px',
-                            padding: '12px',
-                            border: '1px solid #e2e8f0',
-                            borderRadius: '8px',
-                            background: '#f8fafc',
-                            color: '#1e293b',
-                            fontSize: '14px',
-                            cursor: 'pointer'
-                          }}
-                        >
-                          <option value="">All Durations</option>
-                          {durations.map(duration => (
-                            <option key={duration} value={duration}>{duration}</option>
-                          ))}
-                        </select>
-                        <select 
-                          className="explore-pill" 
-                          value={paidFilter}
-                          onChange={e => setPaidFilter(e.target.value)}
-                          style={{ 
-                            minWidth: '160px',
-                            padding: '12px',
-                            border: '1px solid #e2e8f0',
-                            borderRadius: '8px',
-                            background: '#f8fafc',
-                            color: '#1e293b',
-                            fontSize: '14px',
-                            cursor: 'pointer'
-                          }}
-                        >
-                          <option value="all">All Types</option>
-                          <option value="paid">Paid Only</option>
-                          <option value="unpaid">Unpaid Only</option>
-                        </select>
-                      </div>
+                      <select
+                        value={internStatusFilter}
+                        onChange={e => setInternStatusFilter(e.target.value)}
+                        style={{ 
+                          minWidth: '160px',
+                          padding: '12px',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '8px',
+                          background: '#f8fafc',
+                          color: '#1e293b',
+                          fontSize: '14px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <option value="all">All Statuses</option>
+                        <option value="Current Intern">Current Interns</option>
+                        <option value="Internship Complete">Completed</option>
+                      </select>
+                      <select
+                        value={selectedInternshipFilter}
+                        onChange={e => setSelectedInternshipFilter(e.target.value)}
+                        style={{ 
+                          minWidth: '200px',
+                          padding: '12px',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '8px',
+                          background: '#f8fafc',
+                          color: '#1e293b',
+                          fontSize: '14px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <option value="all">All Internships</option>
+                        {internships.map(i => (
+                          <option key={i.id} value={i.title}>{i.title}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
-                  {/* Internships List */}
-                  {filteredScadInternships.length === 0 ? (
-                    <div style={{ 
-                      textAlign: 'center', 
-                      padding: '48px 24px',
-                      background: '#f8fafc',
-                      borderRadius: '12px',
-                      border: '1px dashed #cbd5e1'
-                    }}>
-                      <FaSearch style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
-                      <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Internships Found</h3>
-                      <p style={{ color: '#64748b', marginBottom: '24px' }}>
-                        {scadSearch || industryFilter || durationFilter || paidFilter !== 'all' ? 
-                          'Try adjusting your search or filters' : 
-                          'No internship opportunities are currently available'}
-                      </p>
-                    </div>
-                  ) : (
-                    <div style={{ 
-                      display: 'grid', 
-                      gap: '16px', 
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))'
-                    }}>
-                      {filteredScadInternships.map(internship => (
-                        <div key={internship.id} style={{ 
-                          background: '#fff',
-                          borderRadius: '12px',
-                          padding: '20px',
-                          border: '1px solid #e2e8f0',
-                          transition: 'all 0.2s ease',
-                          ':hover': {
-                            transform: 'translateY(-2px)',
-                            boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
-                          }
-                        }}>
-                          <div style={{ 
-                            display: 'flex', 
-                            justifyContent: 'space-between', 
-                            alignItems: 'flex-start',
-                            marginBottom: '16px'
-                          }}>
-                            <div>
-                              <h3 style={{ 
-                                color: '#1e293b', 
-                                fontSize: '18px', 
-                                fontWeight: '600',
-                                marginBottom: '4px'
-                              }}>
-                                {internship.title}
-                              </h3>
+                  {/* Interns List */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                  }}>
+                    {applicants
+                      .filter(a => 
+                        ['Current Intern', 'Internship Complete'].includes(a.internshipStatus) &&
+                        (internStatusFilter === 'all' || a.internshipStatus === internStatusFilter) &&
+                        (selectedInternshipFilter === 'all' || a.internship === selectedInternshipFilter) &&
+                        (a.name.toLowerCase().includes(internSearch.toLowerCase()) ||
+                         a.internship.toLowerCase().includes(internSearch.toLowerCase()))
+                      )
+                      .length === 0 ? (
+                      <div style={{ 
+                        textAlign: 'center', 
+                        padding: '48px 24px',
+                        background: '#f8fafc',
+                        borderRadius: '12px',
+                        border: '1px dashed #cbd5e1'
+                      }}>
+                        <FaUserGraduate style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }} />
+                        <h3 style={{ color: '#1e293b', marginBottom: '8px' }}>No Interns Found</h3>
+                        <p style={{ color: '#64748b' }}>
+                          {internSearch || internStatusFilter !== 'all' || selectedInternshipFilter !== 'all' ? 
+                            'Try adjusting your search or filters' : 
+                            'No interns are currently active'}
+                        </p>
+                      </div>
+                    ) : (
+                      <ul className="company-card-list">
+                        {applicants
+                          .filter(a => 
+                            ['Current Intern', 'Internship Complete'].includes(a.internshipStatus) &&
+                            (internStatusFilter === 'all' || a.internshipStatus === internStatusFilter) &&
+                            (selectedInternshipFilter === 'all' || a.internship === selectedInternshipFilter) &&
+                            (a.name.toLowerCase().includes(internSearch.toLowerCase()) ||
+                             a.internship.toLowerCase().includes(internSearch.toLowerCase()))
+                          )
+                          .map(a => (
+                            <li key={a.id} className="company-card-item" style={{ 
+                              background: '#fff',
+                              borderRadius: '12px',
+                              padding: '20px',
+                              border: '1px solid #e2e8f0',
+                              transition: 'all 0.2s ease'
+                            }}>
                               <div style={{ 
                                 display: 'flex', 
-                                alignItems: 'center', 
-                                gap: '8px',
-                                color: '#64748b',
-                                fontSize: '14px'
+                                justifyContent: 'space-between', 
+                                alignItems: 'flex-start',
+                                marginBottom: '12px'
                               }}>
-                                <FaBuilding /> {internship.companyName}
+                                <div>
+                                  <h3 style={{ 
+                                    color: '#1e293b', 
+                                    fontSize: '18px', 
+                                    fontWeight: '600',
+                                    marginBottom: '4px'
+                                  }}>
+                                    {a.name}
+                                  </h3>
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', 
+                                    gap: '8px',
+                                    color: '#475569',
+                                    fontSize: '14px'
+                                  }}>
+                                    <FaUserGraduate /> {a.major} • Semester {a.semester}
+                                  </div>
+                                </div>
+                                <div style={{ 
+                                  padding: '4px 8px',
+                                  borderRadius: '6px',
+                                  fontSize: '12px',
+                                  fontWeight: '600',
+                                  background: a.internshipStatus === 'Current Intern' ? '#dcfce7' : '#e0e7ff',
+                                  color: a.internshipStatus === 'Current Intern' ? '#166534' : '#2563eb'
+                                }}>
+                                  {a.internshipStatus}
+                                </div>
                               </div>
-                            </div>
-                            <div style={{ 
-                              padding: '4px 8px',
-                              borderRadius: '6px',
-                              fontSize: '12px',
-                              fontWeight: '600',
-                              background: internship.isPaid ? '#dcfce7' : '#fef3c7',
-                              color: internship.isPaid ? '#166534' : '#92400e'
-                            }}>
-                              {internship.isPaid ? 'Paid' : 'Unpaid'}
-                            </div>
-                          </div>
 
-                          <div style={{ 
-                            display: 'flex', 
-                            flexDirection: 'column', 
-                            gap: '8px',
-                            marginBottom: '16px'
-                          }}>
-                            <div style={{ 
-                              display: 'flex', 
-                              alignItems: 'center', 
-                              gap: '8px',
-                              color: '#475569',
-                              fontSize: '14px'
-                            }}>
-                              <FaCalendarAlt /> Duration: {internship.duration}
-                            </div>
-                            {internship.isPaid && (
                               <div style={{ 
                                 display: 'flex', 
-                                alignItems: 'center', 
+                                flexDirection: 'column', 
                                 gap: '8px',
-                                color: '#059669',
-                                fontSize: '14px',
-                                fontWeight: '500'
+                                marginBottom: '16px'
                               }}>
-                                <FaMoneyBillWave /> {internship.salary}
+                                <div style={{ color: '#475569', fontSize: '14px' }}>
+                                  <strong>Internship:</strong> {a.internship}
+                                </div>
+                                <div style={{ color: '#475569', fontSize: '14px' }}>
+                                  <strong>Email:</strong> {a.email}
+                                </div>
+                                <div style={{ color: '#475569', fontSize: '14px' }}>
+                                  <strong>Skills:</strong> {a.skills}
+                                </div>
                               </div>
-                            )}
-                            <div style={{ 
-                              display: 'flex', 
-                              alignItems: 'center', 
-                              gap: '8px',
-                              color: '#475569',
-                              fontSize: '14px'
-                            }}>
-                              <FaBuilding /> Industry: {internship.industry}
-                            </div>
-                            <div style={{ 
-                              display: 'flex', 
-                              alignItems: 'center', 
-                              gap: '8px',
-                              color: '#475569',
-                              fontSize: '14px'
-                            }}>
-                              <FaMapMarkerAlt /> Location: {internship.location}
-                            </div>
-                          </div>
 
-                          <div style={{ 
-                            background: '#f8fafc',
-                            padding: '12px',
-                            borderRadius: '6px',
-                            marginBottom: '16px',
-                            fontSize: '14px',
-                            color: '#475569',
-                            lineHeight: '1.6'
-                          }}>
-                            {internship.description}
-                          </div>
-
-                          <div style={{ 
-                            display: 'flex', 
-                            gap: '8px',
-                            marginTop: '16px',
-                            borderTop: '1px solid #e2e8f0',
-                            paddingTop: '16px'
-                          }}>
-                            <button 
-                              className="company-tab-btn" 
-                              style={{ 
-                                flex: 1,
-                                background: '#2563eb',
-                                color: '#fff',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '8px'
-                              }}
-                            >
-                              <FaInfoCircle /> View Details
-                            </button>
-                            <button 
-                              className="company-tab-btn" 
-                              style={{ 
-                                flex: 1,
-                                background: '#059669',
-                                color: '#fff',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '8px'
-                              }}
-                            >
-                              <FaCheckCircle /> Apply Now
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                              <div style={{ 
+                                display: 'flex', 
+                                gap: '8px',
+                                marginTop: '16px',
+                                borderTop: '1px solid #e2e8f0',
+                                paddingTop: '16px'
+                              }}>
+                                {a.internshipStatus === 'Current Intern' ? (
+                                  <select
+                                    value={a.internshipStatus}
+                                    onChange={e => {
+                                      const newStatus = e.target.value;
+                                      setApplicants(applicants.map(app => 
+                                        app.id === a.id ? { ...app, internshipStatus: newStatus } : app
+                                      ));
+                                    }}
+                                    style={{ 
+                                      width: '100%',
+                                      padding: '8px 12px',
+                                      borderRadius: '6px',
+                                      border: '1px solid #e2e8f0',
+                                      background: '#fff',
+                                      color: '#1e293b',
+                                      fontSize: '14px'
+                                    }}
+                                  >
+                                    <option value="Current Intern">Current Intern</option>
+                                    <option value="Internship Complete">Mark as Complete</option>
+                                  </select>
+                                ) : (
+                                  <div style={{
+                                    width: '100%',
+                                    padding: '8px 12px',
+                                    borderRadius: '6px',
+                                    background: '#f8fafc',
+                                    color: '#64748b',
+                                    fontSize: '14px',
+                                    textAlign: 'center'
+                                  }}>
+                                    Internship Completed
+                                  </div>
+                                )}
+                                {a.internshipStatus === 'Internship Complete' && (
+                                  <div style={{ display: 'flex', gap: '8px', flex: 1 }}>
+                                    {!evaluations.find(e => e.internId === a.id) ? (
+                                      <button
+                                        className="company-tab-btn"
+                                        onClick={() => handleAddEvaluation(a)}
+                                        style={{
+                                          flex: 1,
+                                          background: '#2563eb',
+                                          color: '#fff',
+                                          padding: '8px 12px',
+                                          borderRadius: '6px',
+                                          border: 'none',
+                                          cursor: 'pointer',
+                                          fontSize: '14px'
+                                        }}
+                                      >
+                                        Add Evaluation
+                                      </button>
+                                    ) : (
+                                      <>
+                                        <button
+                                          className="company-tab-btn"
+                                          onClick={() => handleEditEvaluation(a)}
+                                          style={{
+                                            flex: 1,
+                                            background: '#2563eb',
+                                            color: '#fff',
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                          }}
+                                        >
+                                          Edit Evaluation
+                                        </button>
+                                        <button
+                                          className="company-tab-btn"
+                                          onClick={() => handleDeleteEvaluation(a.id)}
+                                          style={{
+                                            flex: 1,
+                                            background: '#dc2626',
+                                            color: '#fff',
+                                            padding: '8px 12px',
+                                            borderRadius: '6px',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            fontSize: '14px'
+                                          }}
+                                        >
+                                          Delete Evaluation
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </li>
+                          ))}
+                      </ul>
+                    )}
+                  </div>
                 </>
               )}
             </div>
           </section>
         </div>
       </div>
-      {/* Toast for notifications */}
-      {notification && (
-        <div className="company-toast"><FaInfoCircle /> {notification}</div>
-      )}
       {showAppStatus && (
         <div className="company-toast" style={{ background: appStatus === 'accepted' ? '#bbf7d0' : '#fee2e2', color: appStatus === 'accepted' ? '#059669' : '#dc2626' }}>
           {appStatus === 'accepted' ? '🎉 Your company application has been accepted!' : '❌ Your company application has been rejected.'}
     </div>
+      )}
+      {showApplicantDetails && (
+        <div className="company-modal-bg" onClick={() => setShowApplicantDetails(null)}>
+          <div className="company-modal" onClick={e => e.stopPropagation()} style={{ 
+            maxWidth: '600px',
+            width: '90%',
+            padding: '24px'
+          }}>
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center',
+              marginBottom: '20px'
+            }}>
+              <h3 style={{ 
+                color: '#1e293b', 
+                fontSize: '20px', 
+                fontWeight: '600',
+                margin: 0
+              }}>
+                Applicant Details
+              </h3>
+              <button 
+                className="company-tab-btn" 
+                style={{ 
+                  background: '#f1f5f9',
+                  color: '#64748b',
+                  padding: '8px 16px'
+                }}
+                onClick={() => setShowApplicantDetails(null)}
+              >
+                Close
+              </button>
+            </div>
+
+            <div style={{ 
+              display: 'flex', 
+              flexDirection: 'column', 
+              gap: '16px'
+            }}>
+              <div style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '12px',
+                background: '#f8fafc',
+                borderRadius: '8px'
+              }}>
+                <div style={{ color: '#64748b', fontSize: '14px' }}>Application Status</div>
+                <div style={{ 
+                  padding: '4px 8px',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: '600',
+                  background: showApplicantDetails.applicationStatus === 'Accepted' ? '#dcfce7' : 
+                             showApplicantDetails.applicationStatus === 'Rejected' ? '#fee2e2' : '#fef3c7',
+                  color: showApplicantDetails.applicationStatus === 'Accepted' ? '#166534' : 
+                         showApplicantDetails.applicationStatus === 'Rejected' ? '#991b1b' : '#92400e'
+                }}>
+                  {showApplicantDetails.applicationStatus || 'Pending'}
+                </div>
+              </div>
+
+              <div style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(2, 1fr)',
+                gap: '16px'
+              }}>
+                <div>
+                  <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Full Name</div>
+                  <div style={{ color: '#1e293b', fontSize: '16px' }}>{showApplicantDetails.name}</div>
+                </div>
+                <div>
+                  <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Email</div>
+                  <div style={{ color: '#1e293b', fontSize: '16px' }}>{showApplicantDetails.email}</div>
+                </div>
+                <div>
+                  <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Major</div>
+                  <div style={{ color: '#1e293b', fontSize: '16px' }}>{showApplicantDetails.major}</div>
+                </div>
+                <div>
+                  <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Semester</div>
+                  <div style={{ color: '#1e293b', fontSize: '16px' }}>{showApplicantDetails.semester}</div>
+                </div>
+                <div>
+                  <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>GPA</div>
+                  <div style={{ color: '#1e293b', fontSize: '16px' }}>{showApplicantDetails.gpa}</div>
+                </div>
+                <div>
+                  <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Applied Date</div>
+                  <div style={{ color: '#1e293b', fontSize: '16px' }}>{showApplicantDetails.appliedDate}</div>
+                </div>
+              </div>
+
+              <div>
+                <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '8px' }}>Skills</div>
+                <div style={{ 
+                  background: '#f8fafc',
+                  padding: '16px',
+                  borderRadius: '8px',
+                  color: '#475569',
+                  fontSize: '14px',
+                  lineHeight: '1.6'
+                }}>
+                  {showApplicantDetails.skills}
+                </div>
+              </div>
+
+              <div>
+                <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '8px' }}>Applied Position</div>
+                <div style={{ 
+                  background: '#f8fafc',
+                  padding: '16px',
+                  borderRadius: '8px',
+                  color: '#475569',
+                  fontSize: '14px',
+                  lineHeight: '1.6'
+                }}>
+                  {showApplicantDetails.internship}
+                </div>
+              </div>
+
+              <div style={{ 
+                display: 'flex', 
+                gap: '12px',
+                marginTop: '8px'
+              }}>
+                <select
+                  value={showApplicantDetails.applicationStatus || ''}
+                  onChange={e => {
+                    const newStatus = e.target.value;
+                    setApplicants(applicants.map(app => 
+                      app.id === showApplicantDetails.id ? { ...app, applicationStatus: newStatus } : app
+                    ));
+                    setShowApplicantDetails({...showApplicantDetails, applicationStatus: newStatus});
+                  }}
+                  style={{ 
+                    width: '100%',
+                    padding: '12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    background: '#fff',
+                    color: '#1e293b',
+                    fontSize: '14px'
+                  }}
+                >
+                  <option value="">Update Status</option>
+                  <option value="Finalized">Finalize</option>
+                  <option value="Accepted">Accept</option>
+                  <option value="Rejected">Reject</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Evaluation Modal */}
+      {showEvaluationModal && (
+        <div className="company-modal-bg" onClick={() => setShowEvaluationModal(null)}>
+          <div className="company-modal" onClick={e => e.stopPropagation()} style={{ 
+            maxWidth: '600px',
+            width: '90%',
+            padding: '24px'
+          }}>
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center',
+              marginBottom: '20px'
+            }}>
+              <h3 style={{ 
+                color: '#1e293b', 
+                fontSize: '20px', 
+                fontWeight: '600',
+                margin: 0
+              }}>
+                {evaluations.find(e => e.internId === showEvaluationModal.id) ? 'Edit Evaluation' : 'Add Evaluation'}
+              </h3>
+              <button 
+                className="company-tab-btn" 
+                style={{ 
+                  background: '#f1f5f9',
+                  color: '#64748b',
+                  padding: '8px 16px'
+                }}
+                onClick={() => setShowEvaluationModal(null)}
+              >
+                Close
+              </button>
+            </div>
+
+            <form onSubmit={handleEvaluationSubmit}>
+              <div style={{ 
+                display: 'flex', 
+                flexDirection: 'column', 
+                gap: '16px'
+              }}>
+                <div>
+                  <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '8px' }}>Intern</div>
+                  <div style={{ 
+                    background: '#f8fafc',
+                    padding: '12px',
+                    borderRadius: '8px',
+                    color: '#1e293b',
+                    fontSize: '16px'
+                  }}>
+                    {showEvaluationModal.name} - {showEvaluationModal.internship}
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ 
+                    display: 'block',
+                    color: '#64748b',
+                    fontSize: '14px',
+                    marginBottom: '8px'
+                  }}>
+                    Rating (1-5)
+                  </label>
+                  <select
+                    value={evaluationForm.rating}
+                    onChange={e => setEvaluationForm(prev => ({ ...prev, rating: e.target.value }))}
+                    required
+                    style={{ 
+                      width: '100%',
+                      padding: '12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      background: '#fff',
+                      color: '#1e293b',
+                      fontSize: '14px'
+                    }}
+                  >
+                    <option value="">Select Rating</option>
+                    <option value="5">5 - Outstanding</option>
+                    <option value="4">4 - Excellent</option>
+                    <option value="3">3 - Good</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="1">1 - Poor</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ 
+                    display: 'block',
+                    color: '#64748b',
+                    fontSize: '14px',
+                    marginBottom: '8px'
+                  }}>
+                    Comments
+                  </label>
+                  <textarea
+                    value={evaluationForm.comments}
+                    onChange={e => setEvaluationForm(prev => ({ ...prev, comments: e.target.value }))}
+                    required
+                    placeholder="Enter your evaluation comments..."
+                    style={{ 
+                      width: '100%',
+                      padding: '12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      background: '#fff',
+                      color: '#1e293b',
+                      fontSize: '14px',
+                      minHeight: '120px',
+                      resize: 'vertical'
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ 
+                    display: 'block',
+                    color: '#64748b',
+                    fontSize: '14px',
+                    marginBottom: '8px'
+                  }}>
+                    Would you recommend this intern for future opportunities?
+                  </label>
+                  <select
+                    value={evaluationForm.recommendation}
+                    onChange={e => setEvaluationForm(prev => ({ ...prev, recommendation: e.target.value }))}
+                    required
+                    style={{ 
+                      width: '100%',
+                      padding: '12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      background: '#fff',
+                      color: '#1e293b',
+                      fontSize: '14px'
+                    }}
+                  >
+                    <option value="yes">Yes, highly recommend</option>
+                    <option value="maybe">Maybe, with reservations</option>
+                    <option value="no">No, would not recommend</option>
+                  </select>
+                </div>
+
+                <button
+                  type="submit"
+                  className="company-tab-btn"
+                  style={{ 
+                    background: '#2563eb',
+                    color: '#fff',
+                    padding: '12px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    fontWeight: '600'
+                  }}
+                >
+                  Submit Evaluation
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
