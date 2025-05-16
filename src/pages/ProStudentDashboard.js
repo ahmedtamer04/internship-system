@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers, FaChevronLeft, FaChevronRight, FaShare, FaEdit, FaSyncAlt, FaBell, FaMicrophone, FaVideoSlash, FaPhoneSlash, FaUser, FaEye, FaPhone } from 'react-icons/fa';
+import { FaUserGraduate, FaBriefcase, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaGraduationCap, FaClipboardCheck, FaStar, FaAward, FaCertificate, FaLinkedin, FaGithub, FaLink, FaCrown, FaProjectDiagram, FaCalendarCheck, FaVideo, FaUsers, FaChevronLeft, FaChevronRight, FaShare, FaEdit, FaSyncAlt, FaBell, FaMicrophone, FaVideoSlash, FaPhoneSlash, FaUser, FaEye, FaPhone, FaComment, FaGavel, FaExclamationTriangle } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import NooreldeenImg from '../assets/Nooreldeen.png';
 import VideoImg from '../assets/Video.png';
@@ -395,10 +395,11 @@ function ProStudentDashboard() {
 
   // Add missing state variables
   const [availableInternships] = useState([
-    { id: 1, company: 'TechCorp', title: 'Frontend Developer', duration: '3 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-08-31', requirements: 'React, TypeScript, CSS', location: 'Cairo', type: 'On-site', industry: 'Software', paid: true },
-    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', duration: '2 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-07-31', requirements: 'Docker, Kubernetes, AWS', location: 'Remote', type: 'Remote', industry: 'Telecommunications', paid: false },
-    { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', duration: '4 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-09-30', requirements: 'C++, Embedded Systems, RTOS', location: 'Cairo', type: 'Hybrid', industry: 'Engineering', paid: true }
+    { id: 1, company: 'TechCorp', title: 'Frontend Developer', duration: '3 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-08-31', requirements: 'React, TypeScript, CSS, HTML, Git', location: 'Cairo', type: 'On-site', industry: 'Software', paid: true, salary: '3000 EGP/month', description: 'Work with our frontend team to build modern, responsive web applications using React and TypeScript.' },
+    { id: 2, company: 'Orange Egypt', title: 'DevOps Intern', duration: '2 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-07-31', requirements: 'Docker, Kubernetes, AWS, Linux, Bash', location: 'Remote', type: 'Remote', industry: 'Telecommunications', paid: false, salary: '', description: 'Assist the DevOps team in automating deployment pipelines and managing cloud infrastructure.' },
+    { id: 3, company: 'Siemens', title: 'Embedded Systems Intern', duration: '4 months', status: 'Open', startDate: '2024-06-01', endDate: '2024-09-30', requirements: 'C++, Embedded Systems, RTOS, Microcontrollers, Debugging', location: 'Cairo', type: 'Hybrid', industry: 'Engineering', paid: true, salary: '4000 EGP/month', description: 'Join the embedded systems group to develop and test firmware for industrial automation devices.' }
   ]);
+  const [selectedInternship, setSelectedInternship] = useState(null);
 
   // Add filter state
   const [industryFilter, setIndustryFilter] = useState('');
@@ -459,7 +460,9 @@ function ProStudentDashboard() {
     { id: 1, message: 'A new internship cycle will begin soon. Get ready to apply!', date: '2024-06-01', read: false },
     { id: 2, message: 'The new internship cycle has started! Check out the latest opportunities.', date: '2024-06-10', read: false },
     { id: 3, message: 'Your internship report status has been updated to "Accepted".', date: '2024-06-15', read: false },
-    { id: 4, message: 'Your internship report has been flagged. Please review the comments and make necessary changes.', date: '2024-06-20', read: false }
+    { id: 4, message: 'Your internship report has been flagged. Please review the comments and make necessary changes.', date: '2024-06-20', read: false },
+    { id: Date.now() + 200, message: 'The SCAD officer accepted your appointment.', date: '2024-07-01', read: false },
+    { id: Date.now() + 300, message: 'A new cycle will begin on 14/7.', date: '2024-07-10', read: false }
   ]);
 
   const [reportStatusNotifications, setReportStatusNotifications] = useState([]);
@@ -752,6 +755,7 @@ function ProStudentDashboard() {
   const [showEvalModal, setShowEvalModal] = useState(false);
   const [evalEdit, setEvalEdit] = useState(null);
   const [evalForm, setEvalForm] = useState({ rating: '', comments: '', recommend: 'yes' });
+  const [evalInternship, setEvalInternship] = useState(null);
 
   // Add state for internship reports CRUD
   const [internshipReports, setInternshipReports] = useState([]);
@@ -761,7 +765,6 @@ function ProStudentDashboard() {
     introduction: '',
     body: ''
   });
-  const [showFinalizedReport, setShowFinalizedReport] = useState(null);
 
   // Add state for suggested companies
   const suggestedCompanies = [
@@ -1484,7 +1487,8 @@ function ProStudentDashboard() {
     { id: 'find-internships', label: '🔍 Find Internships' },
     { id: 'my-internships', label: '📋 My Internships' },
     { id: 'certifications', label: '🎓 Certifications' },
-    { id: 'guide', label: '📚 Guide' }
+    { id: 'guide', label: '📚 Guide' },
+    { id: 'internshipVideo', label: '🎥 Internship Video' }
   ];
 
   // Add this to your JSX where the assessments tab content is rendered
@@ -1839,6 +1843,18 @@ function ProStudentDashboard() {
     return () => clearTimeout(timer);
   }, []);
 
+  const [myInternshipSearch, setMyInternshipSearch] = useState('');
+  const [myInternshipStartDate, setMyInternshipStartDate] = useState('');
+  const [myInternshipEndDate, setMyInternshipEndDate] = useState('');
+
+  const [showCoursesModal, setShowCoursesModal] = useState(false);
+  const [selectedCoursesForReport, setSelectedCoursesForReport] = useState([]);
+
+  const [showFinalizedReport, setShowFinalizedReport] = useState(false);
+
+  const [showCommentModal, setShowCommentModal] = useState(false);
+  const [appealMessage, setAppealMessage] = useState('');
+
   return (
     <div style={{ 
       minHeight: '100vh',
@@ -2080,14 +2096,13 @@ function ProStudentDashboard() {
               { icon: FaBookmark, label: 'My Applications', id: 'applications' },
               { icon: FaSyncAlt, label: 'My Internships', id: 'myinternships' },
               { icon: FaFileAlt, label: 'Reports', id: 'reports' },
-              { icon: FaGraduationCap, label: 'Courses', id: 'courses' },
               { icon: FaChartBar, label: 'Evaluation and Reporting', id: 'completed' },
               { icon: FaBell, label: 'Notifications', id: 'notifications', badge: unreadCount },
-              { icon: FaVideo, label: 'Internship Video', id: 'internshipVideo' },
               { icon: FaCalendarAlt, label: 'Appointments', id: 'appointments' },
               { icon: FaClipboardCheck, label: 'Assessments', id: 'assessments' },
               { icon: FaUsers, label: 'Workshops', id: 'workshops' },
               { icon: FaEye, label: 'Company Views', id: 'company-views' },
+              { icon: FaVideo, label: 'Internship Video', id: 'internshipVideo' }
             ].map(({ icon: Icon, label, id, badge }) => (
               <button
                 key={id}
@@ -3268,38 +3283,90 @@ function ProStudentDashboard() {
               </div>
               <ul className="student-card-list" style={{ padding: 0, margin: 0 }}>
                 {filteredReports.map(r => (
-                  <li key={r.id} style={{
-                    background: '#f8fafc',
+                  <li key={r.id} className={`report-card ${r.status.toLowerCase()}`} style={{
+                    background: r.status === 'Rejected' ? '#fef2f2' : r.status === 'Flagged' ? '#fffbeb' : '#f8fafc',
+                    borderLeft: r.status === 'Rejected' ? '4px solid #ef4444' : r.status === 'Flagged' ? '4px solid #fbbf24' : '1.5px solid #e0e7ff',
                     borderRadius: 14,
                     boxShadow: '0 2px 8px #2563eb11',
                     padding: '22px 28px',
-                    marginBottom: 18,
-                    border: '1.5px solid #e0e7ff',
+                    marginBottom: 28,
                     color: '#1e293b',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 8
+                    gap: 8,
+                    transition: 'box-shadow 0.2s',
+                    position: 'relative'
                   }}>
-                    <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 2 }}>{r.title} <span className={`student-status-badge ${r.status}`}>{r.status}</span></div>
-                    <div style={{ color: '#475569' }}><FaBuilding style={{ marginRight: 6 }} /> {r.company}</div>
-                    <div style={{ color: '#64748b', fontSize: 14, marginBottom: 16 }}>
-                      <FaCalendarAlt style={{ marginRight: 6 }} /> Submitted: {new Date(r.submissionDate).toLocaleDateString()}
+                    <div className="report-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                      <div>
+                        <div className="report-title" style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 2 }}>{r.title}</div>
+                        <div className="report-meta" style={{ color: '#475569', fontSize: 14, marginBottom: 4 }}>
+                          <FaBuilding style={{ marginRight: 6 }} /> {r.company} &nbsp; | &nbsp;
+                          <FaCalendarAlt style={{ marginRight: 6 }} /> Submitted: {r.submissionDate ? new Date(r.submissionDate).toLocaleDateString() : 'N/A'}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className={`status-badge ${r.status.toLowerCase()}`} style={{
+                          fontSize: 14,
+                          padding: '6px 16px',
+                          borderRadius: 8,
+                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          background: r.status === 'Rejected' ? '#fee2e2' : r.status === 'Flagged' ? '#fef3c7' : '#f1f5f9',
+                          color: r.status === 'Rejected' ? '#ef4444' : r.status === 'Flagged' ? '#f59e42' : '#475569',
+                          boxShadow: r.status === 'Rejected' || r.status === 'Flagged' ? '0 0 0 2px #fff' : undefined
+                        }}>
+                          {r.status === 'Rejected' && <FaTimesCircle style={{ color: '#ef4444' }} />}
+                          {r.status === 'Flagged' && <FaExclamationTriangle style={{ color: '#f59e42' }} />}
+                          {r.status}
+                        </div>
+                        <button
+                          onClick={() => {
+                            const content = `Title: ${r.title}\nCompany: ${r.company}\nSubmission Date: ${r.submissionDate ? new Date(r.submissionDate).toLocaleDateString() : 'N/A'}\nStatus: ${r.status}\n\nDetails:\n${r.details}`;
+                            const blob = new Blob([content], { type: 'application/pdf' });
+                            const link = document.createElement('a');
+                            link.href = URL.createObjectURL(blob);
+                            link.download = `${r.title || 'report'}.pdf`;
+                            link.click();
+                          }}
+                          style={{
+                            background: '#2563eb',
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: 6,
+                            padding: '8px 14px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            fontWeight: 500
+                          }}
+                          title="Download as PDF"
+                        >
+                          <FaDownload /> PDF
+                        </button>
+                      </div>
                     </div>
-                    <div style={{ 
-                      padding: '8px 12px', 
-                      background: r.status === 'Pending' ? '#fef3c7' : 
-                                r.status === 'Approved' ? '#dcfce7' : 
-                                r.status === 'Rejected' ? '#fee2e2' : '#f1f5f9',
-                      color: r.status === 'Pending' ? '#92400e' : 
-                             r.status === 'Approved' ? '#166534' : 
-                             r.status === 'Rejected' ? '#991b1b' : '#475569',
-                      borderRadius: 6,
-                      fontSize: 14,
-                      marginBottom: 12,
-                      display: 'inline-block'
-                    }}>
-                      {r.status}
+                    
+                    <div style={{ display: 'flex', gap: 16, marginBottom: 12, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <FaCalendarAlt style={{ color: '#64748b' }} />
+                        <span style={{ color: '#64748b', fontSize: 14 }}>Submitted: {r.submissionDate ? new Date(r.submissionDate).toLocaleDateString() : 'Not submitted yet'}</span>
+                      </div>
                     </div>
+
+                    <div style={{ marginTop: 12 }}>
+                      <p style={{ color: '#64748b', fontSize: 14 }}>
+                        {r.status === 'Pending' && 'Your report is pending review.'}
+                        {r.status === 'Draft' && 'Your report is in draft state. Submit when ready.'}
+                        {r.status === 'Submitted' && 'Your report has been submitted and is awaiting review.'}
+                        {r.status === 'Approved' && 'Your report has been approved.'}
+                        {r.status === 'Rejected' && 'Your report needs revision. Please check the feedback.'}
+                      </p>
+                    </div>
+
                     <button
                       onClick={() => {
                         setSelectedReport(r);
@@ -3309,191 +3376,30 @@ function ProStudentDashboard() {
                         background: '#2563eb',
                         color: '#fff',
                         padding: '8px 16px',
-                        borderRadius: 6,
+                        borderRadius: 8,
                         border: 'none',
                         cursor: 'pointer',
-                        width: '100%',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        marginTop: 16,
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 8
+                        gap: 8,
+                        width: 'fit-content'
                       }}
                     >
-                      <FaEye /> View Details
+                      <FaEye /> View Report
                     </button>
                   </li>
                 ))}
               </ul>
-              {showReportDetails && (
-                <div style={modalStyles.modalBackground} onClick={() => setShowReportDetails(null)}>
-                  <div style={modalStyles.modal} onClick={e => e.stopPropagation()}>
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: 16, 
-                      marginBottom: 24 
-                    }}>
-                      <FaFileAlt style={{ fontSize: 32, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 6 }} />
-                      <div>
-                        <h3 style={{ 
-                          fontSize: 24, 
-                          fontWeight: 700, 
-                          color: '#1e293b', 
-                          margin: 0 
-                        }}>
-                          {showReportDetails.title}
-                        </h3>
-                        <span style={{
-                          fontSize: 14,
-                          padding: '4px 12px',
-                          borderRadius: 6,
-                          marginTop: 8,
-                          display: 'inline-block',
-                          background: showReportDetails.status === 'Submitted' ? '#dcfce7' : '#fef3c7',
-                          color: showReportDetails.status === 'Submitted' ? '#166534' : '#92400e'
-                        }}>
-                          {showReportDetails.status}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div style={{ 
-                      display: 'flex', 
-                      flexDirection: 'column', 
-                      gap: 16 
-                    }}>
-                      <div style={{ 
-                        display: 'flex', 
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        padding: '12px',
-                        background: '#f8fafc',
-                        borderRadius: '8px'
-                      }}>
-                        <div style={{ color: '#64748b', fontSize: '14px' }}>Company</div>
-                        <div style={{ color: '#1e293b', fontWeight: 500 }}>{showReportDetails.company}</div>
-                      </div>
-
-                      <div style={{ 
-                        display: 'flex', 
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        padding: '12px',
-                        background: '#f8fafc',
-                        borderRadius: '8px'
-                      }}>
-                        <div style={{ color: '#64748b', fontSize: '14px' }}>Submission Date</div>
-                        <div style={{ color: '#1e293b', fontWeight: 500 }}>
-                          {showReportDetails.submissionDate || 'Not submitted yet'}
-                        </div>
-                      </div>
-
-                      <div style={{ 
-                        background: '#f8fafc', 
-                        padding: 20, 
-                        borderRadius: 12 
-                      }}>
-                        <h4 style={{ 
-                          color: '#2563eb', 
-                          marginBottom: 16, 
-                          fontSize: 16 
-                        }}>
-                          Report Details
-                        </h4>
-                        <p style={{ 
-                          color: '#1e293b', 
-                          lineHeight: 1.6 
-                        }}>
-                          {showReportDetails.details}
-                        </p>
-                      </div>
-
-                      <div style={{ 
-                        display: 'flex', 
-                        gap: 12, 
-                        justifyContent: 'flex-end' 
-                      }}>
-                    {showReportDetails.status === 'Draft' && (
-                          <button 
-                            className="student-tab-btn"
-                            style={{
-                              padding: '10px 20px',
-                              fontSize: 14,
-                              background: '#2563eb',
-                              color: '#fff'
-                            }}
-                            onClick={() => handleSubmitReport(showReportDetails.id)}
-                          >
-                            Submit Report
-                          </button>
-                        )}
-                        <button 
-                          className="student-tab-btn"
-                          style={{ 
-                            background: '#2563eb',
-                            color: '#fff',
-                            padding: '10px 20px',
-                            borderRadius: 8,
-                            border: 'none',
-                            cursor: 'pointer',
-                            fontSize: 14,
-                            fontWeight: 500,
-                            marginTop: 16,
-                            width: '100%'
-                          }} 
-                          onClick={() => setShowReportDetails(null)}
-                        >
-                          Close
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {tab === 'courses' && (
-            <div style={{
-              background: '#fff',
-              borderRadius: 20,
-              padding: '30px',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-            }}>
-              <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Courses</h2>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                {courses.map((course) => (
-                  <div
-                    key={course.id}
-                    onClick={() => handleCourseToggle(course.id)}
-                    style={{
-                      background: '#f8fafc',
-                      padding: '20px',
-                      borderRadius: 12,
-                      flex: '1 1 300px',
-                      border: '1px solid #e2e8f0',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s',
-                      borderColor: selectedCourses.includes(course.id) ? '#2563eb' : '#e2e8f0'
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <h3 style={{ color: '#1e293b', marginBottom: 8 }}>{course.name}</h3>
-                      <input
-                        type="checkbox"
-                        checked={selectedCourses.includes(course.id)}
-                        onChange={() => handleCourseToggle(course.id)}
-                        style={{
-                          width: 20,
-                          height: 20,
-                          cursor: 'pointer'
-                        }}
-                      />
-                    </div>
-                    <p style={{ color: '#64748b', fontSize: 14 }}>Course ID: {course.id}</p>
-                  </div>
-                ))}
-              </div>
+              <style>{`
+                .report-card:hover { box-shadow: 0 4px 16px #2563eb22; }
+                .status-badge.rejected { color: #ef4444 !important; background: #fee2e2 !important; }
+                .status-badge.flagged { color: #f59e42 !important; background: #fef3c7 !important; }
+                .button-group .btn { transition: background 0.2s, box-shadow 0.2s; }
+                .button-group .btn:active { box-shadow: 0 2px 8px #2563eb33; }
+              `}</style>
             </div>
           )}
 
@@ -3684,8 +3590,12 @@ function ProStudentDashboard() {
                     background: '#f8fafc',
                     padding: '20px',
                     borderRadius: 12,
-                    border: '1px solid #e2e8f0'
-                  }}>
+                    border: '1px solid #e2e8f0',
+                    cursor: 'pointer',
+                    boxShadow: selectedInternship && selectedInternship.id === i.id ? '0 0 0 2px #2563eb' : undefined
+                  }}
+                  onClick={() => setSelectedInternship(i)}
+                  >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                       <div>
                         <h3 style={{ color: '#1e293b', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{i.title}</h3>
@@ -3704,7 +3614,6 @@ function ProStudentDashboard() {
                         {i.status}
                       </span>
                     </div>
-                    
                     <div style={{ display: 'flex', gap: 16, marginBottom: 12, flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <FaClock style={{ color: '#64748b' }} />
@@ -3737,31 +3646,50 @@ function ProStudentDashboard() {
                         ))}
                       </div>
                     </div>
-
-                    <button
-                      onClick={() => {
-                        setApplyInternship(i);
-                        setShowApplyModal(true);
-                      }}
-                      style={{
-                        background: '#2563eb',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontSize: 14,
-                        fontWeight: 500,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8
-                      }}
-                    >
-                      <FaPlus /> Apply Now
-                    </button>
                   </div>
                 ))}
               </div>
+              {/* Internship Details Modal */}
+              {selectedInternship && (
+                <div style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  width: '100vw',
+                  height: '100vh',
+                  background: 'rgba(0,0,0,0.3)',
+                  zIndex: 2000,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }} onClick={() => setSelectedInternship(null)}>
+                  <div style={{
+                    background: '#fff',
+                    borderRadius: 16,
+                    padding: 32,
+                    minWidth: 320,
+                    maxWidth: 400,
+                    width: '90%',
+                    boxShadow: '0 8px 32px #0005',
+                    position: 'relative'
+                  }} onClick={e => e.stopPropagation()}>
+                    <h2 style={{ color: '#2563eb', marginBottom: 16 }}>{selectedInternship.title}</h2>
+                    <p><b>Company:</b> {selectedInternship.company}</p>
+                    <p><b>Duration:</b> {selectedInternship.duration}</p>
+                    <p><b>Paid:</b> {selectedInternship.paid ? 'Yes' : 'No'}</p>
+                    {selectedInternship.paid && <p><b>Salary:</b> {selectedInternship.salary}</p>}
+                    <p><b>Skills Required:</b></p>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {selectedInternship.requirements.split(', ').map((req, idx) => (
+                        <li key={idx}>{req}</li>
+                      ))}
+                    </ul>
+                    <p style={{ marginTop: 16 }}><b>Job Description:</b></p>
+                    <p style={{ color: '#334155' }}>{selectedInternship.description}</p>
+                    <button style={{ marginTop: 24, background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 20px', cursor: 'pointer' }} onClick={() => setSelectedInternship(null)}>Close</button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -3898,16 +3826,26 @@ function ProStudentDashboard() {
           {tab === 'myinternships' && (
             <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
               <h2 style={{ marginBottom: 24, color: '#1e293b', fontSize: 24 }}>My Internships</h2>
-              <div style={{ marginBottom: 18, display: 'flex', gap: 10 }}>
-                <select style={{
-                    padding: '10px 16px',
-                    borderRadius: 8,
-                    border: '1px solid #e2e8f0',
-                    fontSize: 14,
-                    color: '#1e293b',
-                    background: '#f8fafc',
-                    minWidth: '150px'
-                  }}className="explore-pill" value={internshipTypeFilter} onChange={e => setInternshipTypeFilter(e.target.value)}>
+              <div style={{ marginBottom: 18, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <input
+                  style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 14, color: '#1e293b', background: '#f8fafc', minWidth: 180 }}
+                  placeholder="Search..."
+                  value={myInternshipSearch}
+                  onChange={e => setMyInternshipSearch(e.target.value)}
+                />
+                <input
+                  type="date"
+                  style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 14, color: '#1e293b', background: '#f8fafc', minWidth: 150 }}
+                  value={myInternshipStartDate}
+                  onChange={e => setMyInternshipStartDate(e.target.value)}
+                />
+                <input
+                  type="date"
+                  style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 14, color: '#1e293b', background: '#f8fafc', minWidth: 150 }}
+                  value={myInternshipEndDate}
+                  onChange={e => setMyInternshipEndDate(e.target.value)}
+                />
+                <select style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 14, color: '#1e293b', background: '#f8fafc', minWidth: '150px' }} className="explore-pill" value={internshipTypeFilter} onChange={e => setInternshipTypeFilter(e.target.value)}>
                   <option value="all">All</option>
                   <option value="current">Current Internships</option>
                   <option value="past">Past Internships</option>
@@ -3917,7 +3855,11 @@ function ProStudentDashboard() {
                 <>
                   <div style={{ fontWeight: 600, color: '#059669', marginBottom: 8 }}>Current Internships</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {myCurrentInternships.map(a => (
+                    {myCurrentInternships.filter(a =>
+                      (a.title.toLowerCase().includes(myInternshipSearch.toLowerCase()) || a.company.toLowerCase().includes(myInternshipSearch.toLowerCase())) &&
+                      (!myInternshipStartDate || new Date(a.startDate) >= new Date(myInternshipStartDate)) &&
+                      (!myInternshipEndDate || new Date(a.endDate) <= new Date(myInternshipEndDate))
+                    ).map(a => (
                       <div key={a.id} style={{ background: '#f8fafc', padding: '20px', borderRadius: 12, border: '1px solid #e2e8f0', marginBottom: 0 }}>
                         <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 8 }}>{a.title}</div>
                         <div style={{ color: '#475569', marginBottom: 4 }}><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
@@ -3940,7 +3882,11 @@ function ProStudentDashboard() {
               )}
               <div style={{ fontWeight: 600, color: '#2563eb', margin: '24px 0 8px 0' }}>Past Internships</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {myPastInternships.map(a => (
+                {myPastInternships.filter(a =>
+                  (a.title.toLowerCase().includes(myInternshipSearch.toLowerCase()) || a.company.toLowerCase().includes(myInternshipSearch.toLowerCase())) &&
+                  (!myInternshipStartDate || new Date(a.startDate) >= new Date(myInternshipStartDate)) &&
+                  (!myInternshipEndDate || new Date(a.endDate) <= new Date(myInternshipEndDate))
+                ).map(a => (
                   <div key={a.id} style={{ background: '#f8fafc', padding: '20px', borderRadius: 12, border: '1px solid #e2e8f0', marginBottom: 0 }}>
                     <div style={{ fontWeight: 700, fontSize: 18, color: '#2563eb', marginBottom: 8 }}>{a.title}</div>
                     <div style={{ color: '#475569', marginBottom: 4 }}><FaBuilding style={{ marginRight: 6 }} /> {a.company}</div>
@@ -3971,11 +3917,11 @@ function ProStudentDashboard() {
                   ) : (
                     filteredPastInternships.map(internship => {
                       const existingReport = internshipReports.find(r => r.internshipId === internship.id);
-                    return (
-                      <div key={internship.id} style={{ 
+                      return (
+                        <div key={internship.id} style={{ 
                           background: '#f8fafc', 
                           padding: '20px', 
-                        borderRadius: 12,
+                          borderRadius: 12,
                           border: '1px solid #e2e8f0'
                         }}>
                           <h4 style={{ color: '#1e293b', marginBottom: 12, fontSize: 16 }}>{internship.title}</h4>
@@ -3983,22 +3929,56 @@ function ProStudentDashboard() {
                           <div style={{ color: '#64748b', fontSize: 14, marginBottom: 16 }}>
                             <FaCalendarAlt style={{ marginRight: 6 }} /> {internship.startDate} - {internship.endDate}
               </div>
-                        
-                          {existingReport ? (
-                            <div>
-                            <div style={{ 
-                                padding: '8px 12px', 
-                                background: '#dcfce7', 
-                                color: '#166534',
-                                borderRadius: 6,
-                              fontSize: 14, 
-                                marginBottom: 12
-                            }}>
-                                Report Submitted
-                              </div>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            {existingReport ? (
+                              <>
+                                <button 
+                                  onClick={() => {
+                                    setSelectedReport(existingReport);
+                                    setShowReportModal(true);
+                                  }}
+                                  style={{ 
+                                    background: '#2563eb',
+                                    color: '#fff',
+                                    padding: '8px 16px',
+                                    borderRadius: 6,
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    flex: 1,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: 8
+                                  }}
+                                >
+                                  <FaEdit /> Edit Report
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setEvalInternship(internship);
+                                    setShowEvalModal(true);
+                                  }}
+                                  style={{
+                                    background: '#059669',
+                                    color: '#fff',
+                                    padding: '8px 16px',
+                                    borderRadius: 6,
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    flex: 1,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: 8
+                                  }}
+                                >
+                                  <FaChartBar /> Evaluate
+                                </button>
+                              </>
+                            ) : (
                               <button 
                                 onClick={() => {
-                                  setSelectedReport(existingReport);
+                                  setSelectedReport({ internshipId: internship.id, internship });
                                   setShowReportModal(true);
                                 }}
                                 style={{ 
@@ -4015,34 +3995,12 @@ function ProStudentDashboard() {
                                   gap: 8
                                 }}
                               >
-                                <FaEdit /> Edit Report
+                                <FaFileAlt /> Add Report
                               </button>
+                            )}
                           </div>
-                        ) : (
-                          <button 
-                            onClick={() => {
-                                setSelectedReport({ internshipId: internship.id, internship });
-                                setShowReportModal(true);
-                            }}
-                            style={{ 
-                              background: '#2563eb',
-                              color: '#fff',
-                                padding: '8px 16px',
-                              borderRadius: 6,
-                                border: 'none',
-                              cursor: 'pointer',
-                                width: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: 8
-                            }}
-                          >
-                              <FaFileAlt /> Add Report
-                          </button>
-                        )}
-                      </div>
-                    );
+                        </div>
+                      );
                     })
                   )}
                 </div>
@@ -4132,6 +4090,11 @@ function ProStudentDashboard() {
                         />
                       </div>
 
+                      <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
+                        <button type="button" onClick={() => setShowCoursesModal(true)} style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Select Courses That Helped</button>
+                        <button type="button" onClick={() => setShowFinalizedReport(true)} style={{ background: '#059669', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Preview Finalized Report</button>
+                      </div>
+
                       <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
                           <button 
                           type="button"
@@ -4164,6 +4127,84 @@ function ProStudentDashboard() {
                     </form>
                       </div>
                     </div>
+              )}
+              {/* Evaluation Modal */}
+              {showEvalModal && evalInternship && (
+                <div style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: 'rgba(0,0,0,0.5)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  zIndex: 1000
+                }}>
+                  <div style={{
+                    background: '#fff',
+                    borderRadius: 12,
+                    padding: '24px',
+                    width: '90%',
+                    maxWidth: '400px',
+                    maxHeight: '90vh',
+                    overflowY: 'auto',
+                    position: 'relative'
+                  }}>
+                    <h3 style={{ fontSize: 20, color: '#1e293b', marginBottom: 20 }}>Evaluate Internship</h3>
+                    <p style={{ color: '#475569', marginBottom: 12 }}><b>{evalInternship.title}</b> at <b>{evalInternship.company}</b></p>
+                    <form onSubmit={e => {
+                      e.preventDefault();
+                      setShowEvalModal(false);
+                      setEvalForm({ rating: '', comments: '', recommend: 'yes' });
+                      // Here you can handle saving the evaluation
+                      addNotification('Evaluation submitted!', 'success');
+                    }}>
+                      <div style={{ marginBottom: 16 }}>
+                        <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Rating</label>
+                        <select
+                          value={evalForm.rating}
+                          onChange={e => setEvalForm(f => ({ ...f, rating: e.target.value }))}
+                          required
+                          style={{ width: '100%', padding: '8px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 14 }}
+                        >
+                          <option value=''>Select rating</option>
+                          <option value='5'>Excellent</option>
+                          <option value='4'>Very Good</option>
+                          <option value='3'>Good</option>
+                          <option value='2'>Fair</option>
+                          <option value='1'>Poor</option>
+                        </select>
+                      </div>
+                      <div style={{ marginBottom: 16 }}>
+                        <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Comments</label>
+                        <textarea
+                          value={evalForm.comments}
+                          onChange={e => setEvalForm(f => ({ ...f, comments: e.target.value }))}
+                          style={{ width: '100%', padding: '8px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 14, minHeight: 60 }}
+                          placeholder='Share your experience...'
+                        />
+                      </div>
+                      <div style={{ marginBottom: 16 }}>
+                        <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Would you recommend this internship to other students?</label>
+                        <select
+                          value={evalForm.recommend}
+                          onChange={e => setEvalForm(f => ({ ...f, recommend: e.target.value }))}
+                          required
+                          style={{ width: '100%', padding: '8px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 14 }}
+                        >
+                          <option value='yes'>Yes</option>
+                          <option value='no'>No</option>
+                        </select>
+                      </div>
+                      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                        <button type='button' onClick={() => setShowEvalModal(false)} style={{ background: '#e2e8f0', color: '#1e293b', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Cancel</button>
+                        <button type='submit' style={{ background: '#059669', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Submit</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
               )}
             </div>
           )}
@@ -5766,7 +5807,7 @@ function ProStudentDashboard() {
         </div>
       )}
       {showReportModal && (
-        <div style={{
+        <div style={{ 
           position: 'fixed',
           top: 0,
           left: 0,
@@ -5778,7 +5819,7 @@ function ProStudentDashboard() {
           justifyContent: 'center',
           zIndex: 1000
         }}>
-          <div style={{
+          <div style={{ 
             background: '#fff',
             borderRadius: 12,
             padding: '24px',
@@ -5808,7 +5849,7 @@ function ProStudentDashboard() {
                   }}
                   required
                 />
-              </div>
+                </div>
 
               <div style={{ marginBottom: 16 }}>
                 <label style={{ display: 'block', marginBottom: 8, color: '#475569' }}>Introduction</label>
@@ -5846,6 +5887,11 @@ function ProStudentDashboard() {
                   }}
                   required
                 />
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
+                <button type="button" onClick={() => setShowCoursesModal(true)} style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Select Courses That Helped</button>
+                <button type="button" onClick={() => setShowFinalizedReport(true)} style={{ background: '#059669', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Preview Finalized Report</button>
               </div>
 
               <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
@@ -6295,6 +6341,61 @@ function ProStudentDashboard() {
           }
         `}
       </style>
+      {/* Courses Modal */}
+      {showCoursesModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.3)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center'
+        }} onClick={() => setShowCoursesModal(false)}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 32, minWidth: 320, maxWidth: 400, width: '90%', boxShadow: '0 8px 32px #0005', position: 'relative' }} onClick={e => e.stopPropagation()}>
+            <h3 style={{ color: '#2563eb', marginBottom: 16 }}>Select Courses That Helped</h3>
+            <div style={{ maxHeight: 300, overflowY: 'auto', marginBottom: 16 }}>
+              {courses.map(course => (
+                <div key={course.id} style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
+                  <input
+                    type="checkbox"
+                    checked={selectedCoursesForReport.includes(course.id)}
+                    onChange={() => setSelectedCoursesForReport(prev => prev.includes(course.id) ? prev.filter(id => id !== course.id) : [...prev, course.id])}
+                    id={`course-${course.id}`}
+                  />
+                  <label htmlFor={`course-${course.id}`} style={{ marginLeft: 8 }}>{course.name}</label>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => setShowCoursesModal(false)} style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer', marginTop: 8 }}>Done</button>
+          </div>
+        </div>
+      )}
+      {showFinalizedReport && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.3)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => setShowFinalizedReport(false)}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 32, minWidth: 320, maxWidth: 600, width: '90%', boxShadow: '0 8px 32px #0005', position: 'relative' }} onClick={e => e.stopPropagation()}>
+            <h2 style={{ color: '#2563eb', marginBottom: 16 }}>{reportForm.title}</h2>
+            <p><b>Introduction:</b></p>
+            <p style={{ color: '#334155' }}>{reportForm.introduction}</p>
+            <p><b>Body:</b></p>
+            <p style={{ color: '#334155' }}>{reportForm.body}</p>
+            <p><b>Courses That Helped:</b></p>
+            <ul style={{ margin: 0, paddingLeft: 18 }}>
+              {selectedCoursesForReport.length === 0 && <li style={{ color: '#64748b' }}>None selected yet.</li>}
+              {selectedCoursesForReport.map(id => {
+                const course = courses.find(c => c.id === id);
+                return <li key={id}>{course ? course.name : ''}</li>;
+              })}
+            </ul>
+            <div style={{ display: 'flex', gap: 10, marginTop: 24, justifyContent: 'flex-end' }}>
+              <button onClick={() => setShowFinalizedReport(false)} style={{ background: '#e2e8f0', color: '#1e293b', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Close</button>
+              <button onClick={() => {
+                // Download as PDF logic
+                const content = `Title: ${reportForm.title}\n\nIntroduction: ${reportForm.introduction}\n\nBody: ${reportForm.body}\n\nCourses That Helped: ${selectedCoursesForReport.map(id => { const course = courses.find(c => c.id === id); return course ? course.name : ''; }).join(', ')}`;
+                const blob = new Blob([content], { type: 'application/pdf' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${reportForm.title || 'report'}.pdf`;
+                link.click();
+              }} style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer' }}>Download as PDF</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

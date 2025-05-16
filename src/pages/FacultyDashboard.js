@@ -54,6 +54,21 @@ function FacultyDashboard() {
       supervisor: 'Eng. Sarah Ahmed',
       startDate: '2024-03-01',
       endDate: '2024-04-30'
+    },
+    { 
+      id: 3, 
+      student: 'Lina Farouk', 
+      major: 'Computer Science',
+      company: 'Orange Egypt', 
+      title: 'Cloud Infrastructure Report', 
+      status: 'Flagged', 
+      submissionDate: '2024-04-10', 
+      details: 'Worked on cloud deployment and monitoring tools.', 
+      evaluation: 'Flagged', 
+      comment: 'Please clarify your contribution to the cloud migration.',
+      supervisor: 'Dr. Ahmed Hassan',
+      startDate: '2024-04-01',
+      endDate: '2024-04-30'
     }
   ]);
 
@@ -100,19 +115,28 @@ function FacultyDashboard() {
   const reportsPerCycle = Object.entries(reportCycles).map(([cycle, stats]) => ({ cycle, ...stats }));
 
   // 2. Average review time (dummy, since no review time in data)
-  const averageReviewTime = 'N/A (add review time to data for real value)';
+  const averageReviewTime = '3 days';
 
   // 3. Most frequently used courses in internships (dummy, since no course data in reports)
   const mostUsedCourses = [
     { name: 'Web Development', count: 2 },
-    { name: 'Data Structures', count: 1 }
+    { name: 'Data Structures', count: 1 },
+    { name: 'Cloud Computing', count: 1 }
   ];
 
   // 4. Top rated companies (by rating in companies array)
-  const topRatedCompanies = [...companies].sort((a, b) => b.rating - a.rating).slice(0, 3);
+  const topRatedCompanies = [
+    { id: 3, name: 'Siemens', rating: 4.8 },
+    { id: 1, name: 'TechCorp', rating: 4.5 },
+    { id: 2, name: 'Orange Egypt', rating: 4.2 }
+  ];
 
   // 5. Top companies by internship count
-  const topCompaniesByInternships = [...companies].sort((a, b) => b.totalInterns - a.totalInterns).slice(0, 3);
+  const topCompaniesByInternships = [
+    { id: 1, name: 'TechCorp', totalInterns: 5 },
+    { id: 3, name: 'Siemens', totalInterns: 4 },
+    { id: 2, name: 'Orange Egypt', totalInterns: 3 }
+  ];
 
   // Handlers
   const handleEvaluateReport = (reportId, evaluation) => {
@@ -593,6 +617,214 @@ function FacultyDashboard() {
       100% { transform: scale(1); }
     }
   `;
+
+  const handleCloseReportDetails = () => {
+    setShowReportDetails(null);
+  };
+
+  const renderReportDetailsModal = () => {
+    if (!showReportDetails) return null;
+
+    return (
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'rgba(0, 0, 0, 0.5)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000
+      }}>
+        <div style={{
+          background: '#fff',
+          borderRadius: '12px',
+          padding: '24px',
+          width: '90%',
+          maxWidth: '800px',
+          maxHeight: '90vh',
+          overflowY: 'auto'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '20px'
+          }}>
+            <h2 style={{ margin: 0, color: '#1e40af' }}>Report Details</h2>
+            <button
+              onClick={handleCloseReportDetails}
+              style={{
+                background: 'none',
+                border: 'none',
+                fontSize: '20px',
+                cursor: 'pointer',
+                color: '#64748b'
+              }}
+            >
+              ×
+            </button>
+          </div>
+
+          <div style={{ marginBottom: '20px' }}>
+            <h3 style={{ color: '#1e40af', marginBottom: '8px' }}>{showReportDetails.title}</h3>
+            <div style={{ color: '#64748b', marginBottom: '16px' }}>
+              Submitted by {showReportDetails.student} ({showReportDetails.major})
+            </div>
+            <div style={{
+              padding: '12px',
+              background: '#f8fafc',
+              borderRadius: '8px',
+              marginBottom: '16px'
+            }}>
+              <strong>Company:</strong> {showReportDetails.company}<br />
+              <strong>Submission Date:</strong> {showReportDetails.submissionDate}<br />
+              <strong>Status:</strong> {showReportDetails.status}
+            </div>
+            <div style={{ marginBottom: '16px' }}>
+              <h4 style={{ color: '#1e40af', marginBottom: '8px' }}>Project Details</h4>
+              <p style={{ color: '#475569', lineHeight: '1.6' }}>{showReportDetails.details}</p>
+            </div>
+            {showReportDetails.comment && (
+              <div style={{
+                padding: '12px',
+                background: showReportDetails.status === 'Rejected' ? '#fee2e2' : '#fef3c7',
+                borderRadius: '8px',
+                marginBottom: '16px'
+              }}>
+                <h4 style={{ color: showReportDetails.status === 'Rejected' ? '#dc2626' : '#d97706', marginBottom: '8px' }}>
+                  {showReportDetails.status === 'Rejected' ? 'Rejection Reason' : 'Flag Comment'}
+                </h4>
+                <p style={{ color: showReportDetails.status === 'Rejected' ? '#991b1b' : '#92400e' }}>
+                  {showReportDetails.comment}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div style={{
+            display: 'flex',
+            gap: '12px',
+            justifyContent: 'flex-end'
+          }}>
+            <button
+              onClick={handleCloseReportDetails}
+              style={{
+                padding: '10px 20px',
+                background: '#f1f5f9',
+                color: '#475569',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer'
+              }}
+            >
+              Close
+            </button>
+            <button
+              onClick={() => handleDownloadReport(showReportDetails)}
+              style={{
+                padding: '10px 20px',
+                background: '#2563eb',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <FaDownload style={{ fontSize: '14px' }} />
+              Download Report
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderCommentModal = () => {
+    if (!showCommentModal || !commentReport) return null;
+
+    return (
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'rgba(0, 0, 0, 0.5)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000
+      }}>
+        <div style={{
+          background: '#fff',
+          borderRadius: '12px',
+          padding: '24px',
+          width: '90%',
+          maxWidth: '500px'
+        }}>
+          <h3 style={{ margin: '0 0 20px 0', color: '#1e40af' }}>
+            {commentReport.action === 'reject' ? 'Reject Report' : 'Flag Report'}
+          </h3>
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder={`Enter reason for ${commentReport.action === 'reject' ? 'rejection' : 'flagging'}...`}
+            style={{
+              width: '100%',
+              minHeight: '120px',
+              padding: '12px',
+              borderRadius: '8px',
+              border: '1px solid #e2e8f0',
+              marginBottom: '20px',
+              resize: 'vertical'
+            }}
+          />
+          <div style={{
+            display: 'flex',
+            gap: '12px',
+            justifyContent: 'flex-end'
+          }}>
+            <button
+              onClick={() => {
+                setShowCommentModal(false);
+                setCommentReport(null);
+                setComment('');
+              }}
+              style={{
+                padding: '10px 20px',
+                background: '#f1f5f9',
+                color: '#475569',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer'
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleCommentSubmit}
+              style={{
+                padding: '10px 20px',
+                background: commentReport.action === 'reject' ? '#dc2626' : '#f59e0b',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer'
+              }}
+            >
+              {commentReport.action === 'reject' ? 'Reject' : 'Flag'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -1489,6 +1721,8 @@ function FacultyDashboard() {
           </div>
         )}
       </div>
+      {renderCommentModal()}
+      {renderReportDetailsModal()}
     </>
   );
 }
