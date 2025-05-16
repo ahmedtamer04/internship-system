@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+    import React, { useState } from 'react';
 
 // Advanced statistics dummy data
-const advancedStats = {
+     const advancedStats = {
   reportsPerCycle: [
     { cycle: '2023', accepted: 120, rejected: 15, flagged: 8 },
     { cycle: '2024', accepted: 98, rejected: 22, flagged: 12 }

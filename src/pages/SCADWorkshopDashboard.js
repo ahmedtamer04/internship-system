@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
+       import React, { useState } from 'react';
 
-function SCADWorkshopDashboard() {
+        function SCADWorkshopDashboard() {
   const [workshops, setWorkshops] = useState([]);
   const [form, setForm] = useState({
     name: '',
