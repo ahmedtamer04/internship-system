@@ -409,7 +409,6 @@ function ProStudentDashboard() {
   // Update filteredInternships logic for Find Internships tab
   const filteredAvailableInternships = availableInternships.filter(i =>
     (i.title.toLowerCase().includes(searchTerm.toLowerCase()) || i.company.toLowerCase().includes(searchTerm.toLowerCase())) &&
-    (statusFilter === '' || i.status === statusFilter) &&
     (industryFilter === '' || i.industry === industryFilter) &&
     (durationFilter === '' || i.duration === durationFilter) &&
     (paidFilter === '' || (paidFilter === 'paid' ? i.paid : !i.paid))
@@ -504,7 +503,19 @@ function ProStudentDashboard() {
   const handleJoinWorkshop = (workshop) => {
     setCurrentWorkshop(workshop);
     setShowWorkshopSimulation(true);
-    addNotification(`Joining workshop: ${workshop.title}`, 'info');
+    // Add dummy messages when joining workshop
+    setWorkshopMessages([
+      { sender: 'Sarah Ahmed', text: 'Hello everyone! Excited to learn about this topic.' },
+      { sender: 'Mohammed Ali', text: 'Good morning! Looking forward to the workshop.' },
+      { sender: 'Nour Hassan', text: 'Hi! I have a question about the prerequisites.' },
+      { sender: 'Omar Ibrahim', text: 'The previous workshop was really helpful.' },
+      { sender: 'Layla Mahmoud', text: 'Can we get the slides after the workshop?' },
+      { sender: 'Ahmed Mostafa', text: 'I hope we cover practical examples today.' },
+      { sender: 'Yasmine Ali', text: 'The speaker is very knowledgeable in this field.' },
+      { sender: 'Karim Hassan', text: 'Will there be a recording available?' },
+      { sender: 'Mai Ibrahim', text: 'I have some experience with this topic, happy to help if anyone has questions.' },
+      { sender: 'Ziad Mahmoud', text: 'Looking forward to the hands-on session!' }
+    ]);
   };
 
   const isWorkshopLive = (workshop) => {
@@ -1434,22 +1445,34 @@ function ProStudentDashboard() {
 
   const handleSubmitApplication = (e) => {
     e.preventDefault();
-    if (!applyInternship) return;
-    setApplications([...applications, {
-      id: applications.length + 1,
+    
+    // Create new application
+    const newApplication = {
+      id: Date.now(),
       company: applyInternship.company,
       title: applyInternship.title,
       status: 'Pending',
       appliedDate: new Date().toISOString().split('T')[0],
       lastUpdate: new Date().toISOString().split('T')[0],
-      files: uploadedFiles.map(f => ({ name: f.name, type: f.type })),
-      message: applicationMessage
-    }]);
-    setNotification(`Application submitted for ${applyInternship.title} at ${applyInternship.company}!`);
+      coverLetter: applicationMessage,
+      documents: uploadedFiles.map(file => ({
+        name: file.name,
+        type: file.type,
+        size: file.size
+      }))
+    };
+
+    // Add to applications list
+    setApplications(prev => [...prev, newApplication]);
+
+    // Add notification
+    addNotification(`Application submitted for ${applyInternship.title} at ${applyInternship.company}`, 'success');
+
+    // Reset form
     setShowApplyModal(false);
     setApplyInternship(null);
-    setUploadedFiles([]);
     setApplicationMessage('');
+    setUploadedFiles([]);
   };
 
   // Add 3 dummy current and 3 dummy past internships
@@ -1773,6 +1796,33 @@ function ProStudentDashboard() {
                         {report.status === 'Approved' && 'Your report has been approved.'}
                         {report.status === 'Rejected' && 'Your report needs revision. Please check the feedback.'}
                       </p>
+                      {(report.status === 'Rejected' || report.status === 'Flagged') && (
+                        <div style={{ 
+                          marginTop: 8, 
+                          padding: 12, 
+                          background: report.status === 'Rejected' ? '#fee2e2' : '#fef3c7',
+                          borderRadius: 6,
+                          border: `1px solid ${report.status === 'Rejected' ? '#fecaca' : '#fde68a'}`
+                        }}>
+                          <p style={{ 
+                            color: report.status === 'Rejected' ? '#dc2626' : '#d97706',
+                            fontSize: 14,
+                            marginBottom: 4,
+                            fontWeight: 500
+                          }}>
+                            {report.status === 'Rejected' ? 'Faculty Comments:' : 'SCAD Comments:'}
+                          </p>
+                          <p style={{ 
+                            color: report.status === 'Rejected' ? '#991b1b' : '#92400e',
+                            fontSize: 14,
+                            lineHeight: 1.5
+                          }}>
+                            {report.status === 'Rejected' 
+                              ? 'The report lacks sufficient technical details about the implementation process. Please include more information about the technologies used and challenges faced during the internship.'
+                              : 'The report needs additional clarification regarding the learning outcomes and their alignment with academic objectives. Please elaborate on how this internship contributed to your academic development.'}
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -3347,6 +3397,29 @@ function ProStudentDashboard() {
                         >
                           <FaDownload /> PDF
                         </button>
+                        {(r.status === 'Rejected' || r.status === 'Flagged') && (
+                          <button
+                            onClick={() => {
+                              setSelectedReport(r);
+                              setShowAppealModal(true);
+                            }}
+                            style={{
+                              background: '#f59e0b',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: 6,
+                              padding: '8px 14px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              fontWeight: 500
+                            }}
+                            title="Appeal Report"
+                          >
+                            <FaGavel /> Appeal
+                          </button>
+                        )}
                       </div>
                     </div>
                     
@@ -3365,6 +3438,33 @@ function ProStudentDashboard() {
                         {r.status === 'Approved' && 'Your report has been approved.'}
                         {r.status === 'Rejected' && 'Your report needs revision. Please check the feedback.'}
                       </p>
+                      {(r.status === 'Rejected' || r.status === 'Flagged') && (
+                        <div style={{ 
+                          marginTop: 8, 
+                          padding: 12, 
+                          background: r.status === 'Rejected' ? '#fee2e2' : '#fef3c7',
+                          borderRadius: 6,
+                          border: `1px solid ${r.status === 'Rejected' ? '#fecaca' : '#fde68a'}`
+                        }}>
+                          <p style={{ 
+                            color: r.status === 'Rejected' ? '#dc2626' : '#d97706',
+                            fontSize: 14,
+                            marginBottom: 4,
+                            fontWeight: 500
+                          }}>
+                            {r.status === 'Rejected' ? 'Faculty Comments:' : 'SCAD Comments:'}
+                          </p>
+                          <p style={{ 
+                            color: r.status === 'Rejected' ? '#991b1b' : '#92400e',
+                            fontSize: 14,
+                            lineHeight: 1.5
+                          }}>
+                            {r.status === 'Rejected' 
+                              ? 'The report lacks sufficient technical details about the implementation process. Please include more information about the technologies used and challenges faced during the internship.'
+                              : 'The report needs additional clarification regarding the learning outcomes and their alignment with academic objectives. Please elaborate on how this internship contributed to your academic development.'}
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -3521,23 +3621,6 @@ function ProStudentDashboard() {
                     background: '#f8fafc',
                     minWidth: '150px'
                   }}
-                  value={statusFilter}
-                  onChange={e => setStatusFilter(e.target.value)}
-                >
-                  <option value="">All Statuses</option>
-                  <option value="Open">Open</option>
-                  <option value="Closed">Closed</option>
-                </select>
-                <select
-                  style={{
-                    padding: '10px 16px',
-                    borderRadius: 8,
-                    border: '1px solid #e2e8f0',
-                    fontSize: 14,
-                    color: '#1e293b',
-                    background: '#f8fafc',
-                    minWidth: '150px'
-                  }}
                   value={industryFilter}
                   onChange={e => setIndustryFilter(e.target.value)}
                 >
@@ -3677,16 +3760,112 @@ function ProStudentDashboard() {
                     <p><b>Company:</b> {selectedInternship.company}</p>
                     <p><b>Duration:</b> {selectedInternship.duration}</p>
                     <p><b>Paid:</b> {selectedInternship.paid ? 'Yes' : 'No'}</p>
-                    {selectedInternship.paid && <p><b>Salary:</b> {selectedInternship.salary}</p>}
-                    <p><b>Skills Required:</b></p>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {selectedInternship.requirements.split(', ').map((req, idx) => (
-                        <li key={idx}>{req}</li>
-                      ))}
-                    </ul>
-                    <p style={{ marginTop: 16 }}><b>Job Description:</b></p>
-                    <p style={{ color: '#334155' }}>{selectedInternship.description}</p>
-                    <button style={{ marginTop: 24, background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 20px', cursor: 'pointer' }} onClick={() => setSelectedInternship(null)}>Close</button>
+                    <p><b>Location:</b> {selectedInternship.location} ({selectedInternship.type})</p>
+                    <p><b>Requirements:</b> {selectedInternship.requirements}</p>
+                    <p><b>Description:</b> {selectedInternship.description}</p>
+                    
+                    <div style={{ marginTop: 24 }}>
+                      <h3 style={{ color: '#1e293b', marginBottom: 12 }}>Upload Documents</h3>
+                      <div style={{ marginBottom: 16 }}>
+                        <input
+                          type="file"
+                          accept=".pdf,.doc,.docx"
+                          onChange={handleFileUpload}
+                          style={{
+                            display: 'none'
+                          }}
+                          id="document-upload"
+                        />
+                        <label
+                          htmlFor="document-upload"
+                          style={{
+                            display: 'inline-block',
+                            padding: '8px 16px',
+                            background: '#e0e7ff',
+                            color: '#2563eb',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            fontSize: 14,
+                            fontWeight: 500
+                          }}
+                        >
+                          <FaDownload style={{ marginRight: 8 }} />
+                          Upload CV/Resume
+                        </label>
+                      </div>
+                      
+                      {uploadedFiles.length > 0 && (
+                        <div style={{ marginBottom: 16 }}>
+                          <p style={{ color: '#475569', fontSize: 14, marginBottom: 8 }}>Uploaded Documents:</p>
+                          {uploadedFiles.map((file, index) => (
+                            <div key={index} style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              background: '#f8fafc',
+                              padding: '8px 12px',
+                              borderRadius: 6,
+                              marginBottom: 8
+                            }}>
+                              <FaFileAlt style={{ color: '#64748b' }} />
+                              <span style={{ color: '#475569', fontSize: 14 }}>{file.name}</span>
+                              <button
+                                onClick={() => handleRemoveFile(index)}
+                                style={{
+                                  marginLeft: 'auto',
+                                  background: 'none',
+                                  border: 'none',
+                                  color: '#ef4444',
+                                  cursor: 'pointer',
+                                  padding: 4
+                                }}
+                              >
+                                <FaTimesCircle />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div style={{ marginTop: 24, display: 'flex', gap: 12 }}>
+                      <button
+                        onClick={() => {
+                          setShowApplyModal(true);
+                          setApplyInternship(selectedInternship);
+                        }}
+                        style={{
+                          background: '#2563eb',
+                          color: '#fff',
+                          padding: '10px 20px',
+                          borderRadius: 8,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: 14,
+                          fontWeight: 500,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8
+                        }}
+                      >
+                        <FaCheckCircle /> Apply Now
+                      </button>
+                      <button
+                        onClick={() => setSelectedInternship(null)}
+                        style={{
+                          background: '#f1f5f9',
+                          color: '#475569',
+                          padding: '10px 20px',
+                          borderRadius: 8,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: 14,
+                          fontWeight: 500
+                        }}
+                      >
+                        Close
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -6086,57 +6265,121 @@ function ProStudentDashboard() {
           position: 'fixed',
           top: 0,
           left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0,0,0,0.7)',
+          width: '100vw',
+          height: '100vh',
+          background: 'rgba(0,0,0,0.3)',
+          zIndex: 2000,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 2000
+          justifyContent: 'center'
         }}>
           <div style={{
             background: '#fff',
             borderRadius: 16,
             padding: 32,
-            width: '90%',
+            minWidth: 320,
             maxWidth: 500,
+            width: '90%',
             boxShadow: '0 8px 32px #0005',
             position: 'relative'
           }}>
-            <h2 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Apply for {applyInternship.title} at {applyInternship.company}</h2>
-            <form onSubmit={handleSubmitApplication}>
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>Cover Letter / Message</label>
+            <h2 style={{ color: '#2563eb', fontSize: 22, marginBottom: 18 }}>Apply for {applyInternship.title}</h2>
+            
+            <div style={{ marginBottom: 24 }}>
+              <label style={{ display: 'block', color: '#475569', marginBottom: 8 }}>Cover Letter</label>
                 <textarea
                   value={applicationMessage}
                   onChange={e => setApplicationMessage(e.target.value)}
-                  placeholder="Write a message or cover letter..."
-                  style={{ width: '100%', minHeight: 80, borderRadius: 8, border: '1px solid #e2e8f0', padding: 10 }}
-                  required
+                placeholder="Write a brief cover letter explaining why you're interested in this position..."
+                style={{
+                  width: '100%',
+                  minHeight: 120,
+                  padding: 12,
+                  borderRadius: 8,
+                  border: '1px solid #e2e8f0',
+                  fontSize: 14,
+                  color: '#1e293b',
+                  background: '#f8fafc',
+                  resize: 'vertical'
+                }}
                 />
               </div>
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>Upload Documents (CV, certificates, etc.)</label>
-                <input
-                  type="file"
-                  multiple
-                  onChange={handleFileUpload}
-                  style={{ marginBottom: 10 }}
-                />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {uploadedFiles.map((file, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ color: '#2563eb', fontSize: 15 }}>{file.name}</span>
-                      <button type="button" onClick={() => handleRemoveFile(idx)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 16 }}>×</button>
+
+            <div style={{ marginBottom: 24 }}>
+              <p style={{ color: '#475569', marginBottom: 8 }}>Uploaded Documents:</p>
+              {uploadedFiles.length === 0 ? (
+                <p style={{ color: '#64748b', fontSize: 14 }}>No documents uploaded yet</p>
+              ) : (
+                uploadedFiles.map((file, index) => (
+                  <div key={index} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    background: '#f8fafc',
+                    padding: '8px 12px',
+                    borderRadius: 6,
+                    marginBottom: 8
+                  }}>
+                    <FaFileAlt style={{ color: '#64748b' }} />
+                    <span style={{ color: '#475569', fontSize: 14 }}>{file.name}</span>
+                    <button
+                      onClick={() => handleRemoveFile(index)}
+                      style={{
+                        marginLeft: 'auto',
+                        background: 'none',
+                        border: 'none',
+                        color: '#ef4444',
+                        cursor: 'pointer',
+                        padding: 4
+                      }}
+                    >
+                      <FaTimesCircle />
+                    </button>
                     </div>
-                  ))}
+                ))
+              )}
                 </div>
+
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+              <button
+                onClick={() => {
+                  setShowApplyModal(false);
+                  setApplyInternship(null);
+                  setApplicationMessage('');
+                  setUploadedFiles([]);
+                }}
+                style={{
+                  background: '#f1f5f9',
+                  color: '#475569',
+                  padding: '10px 20px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: 500
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmitApplication}
+                style={{
+                  background: '#2563eb',
+                  color: '#fff',
+                  padding: '10px 20px',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8
+                }}
+              >
+                <FaCheckCircle /> Submit Application
+              </button>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                <button type="button" onClick={() => { setShowApplyModal(false); setApplyInternship(null); setApplicationMessage(''); setUploadedFiles([]); }} style={{ background: '#64748b', color: '#fff', padding: '8px 16px', borderRadius: 6, border: 'none', cursor: 'pointer' }}>Cancel</button>
-                <button type="submit" style={{ background: '#2563eb', color: '#fff', padding: '8px 16px', borderRadius: 6, border: 'none', cursor: 'pointer' }}>Submit Application</button>
-              </div>
-            </form>
           </div>
         </div>
       )}

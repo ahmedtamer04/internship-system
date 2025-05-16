@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaBuilding, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaIndustry, FaUsers, FaEnvelope, FaDownload, FaInfoCircle, FaMoneyBillWave, FaSearch, FaClock, FaPhone, FaPhoneSlash, FaUser, FaChevronLeft, FaChevronRight, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaBuilding, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaIndustry, FaUsers, FaEnvelope, FaDownload, FaInfoCircle, FaMoneyBillWave, FaSearch, FaClock, FaPhone, FaPhoneSlash, FaUser, FaChevronLeft, FaChevronRight, FaMapMarkerAlt, FaChalkboardTeacher, FaPlus } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import jsPDF from 'jspdf';
 import { useNavigate } from 'react-router-dom';
@@ -10,9 +10,33 @@ function SCADDashboard() {
 
   // Dummy data
   const [companies, setCompanies] = useState([
-    { id: 1, name: 'TechCorp', industry: 'Software', status: 'Pending', logo: '🖥️', size: 'Medium' },
-    { id: 2, name: 'Orange Egypt', industry: 'Telecom', status: 'Pending', logo: '📱', size: 'Large' },
-    { id: 3, name: 'Siemens', industry: 'Engineering', status: 'Approved', logo: '⚙️', size: 'Large' },
+    { 
+      id: 1, 
+      name: 'TechCorp', 
+      industry: 'Software', 
+      status: 'Pending', 
+      logo: 'Techcorp.jpg', 
+      size: 'Medium',
+      email: 'contact@techcorp.com'
+    },
+    { 
+      id: 2, 
+      name: 'Orange Egypt', 
+      industry: 'Telecom', 
+      status: 'Pending', 
+      logo: 'Orange.png', 
+      size: 'Large',
+      email: 'careers@orange.eg'
+    },
+    { 
+      id: 3, 
+      name: 'Siemens', 
+      industry: 'Engineering', 
+      status: 'Pending', 
+      logo: 'Siemens.jpg', 
+      size: 'Large',
+      email: 'recruitment@siemens.com'
+    },
   ]);
   const [students] = useState([
     { id: 1, name: 'Ziad Khaled', major: 'Media Engineering', semester: 6, status: 'Active', email: 'ziad@guc.com' },
@@ -26,9 +50,37 @@ function SCADDashboard() {
       id: 1, 
       student: 'Ziad Khaled', 
       major: 'Media Engineering', 
-      title: 'AI Internship Experience', 
+      title: 'AI Internship Experience at TechCorp', 
       status: 'Pending', 
-      details: 'Worked on AI models at TechCorp. Implemented machine learning algorithms for data analysis.',
+      summary: 'AI Research Internship focusing on machine learning algorithms and data analysis.',
+      details: `Introduction:
+This report documents my internship experience at TechCorp, where I worked as an AI Research Intern from February 1st to May 1st, 2024. The internship focused on implementing and optimizing machine learning algorithms for data analysis and pattern recognition in large-scale datasets.
+
+Project Overview:
+During my internship, I was primarily involved in developing and implementing machine learning models for data analysis. The project aimed to improve the efficiency of data processing and pattern recognition in large datasets, with a specific focus on real-time analysis capabilities.
+
+Key Responsibilities:
+1. Implemented and optimized machine learning algorithms for data analysis
+2. Developed data preprocessing pipelines for large-scale datasets
+3. Created visualization tools for model performance analysis
+4. Collaborated with the research team on algorithm improvements
+5. Documented code and research findings
+
+Technical Achievements:
+- Successfully reduced data processing time by 40% through algorithm optimization
+- Implemented a new feature extraction method that improved model accuracy by 15%
+- Developed a real-time data analysis pipeline that could process 1 million records per minute
+- Created comprehensive documentation for all implemented algorithms
+
+Learning Outcomes:
+The internship provided valuable experience in:
+- Advanced machine learning techniques
+- Big data processing and optimization
+- Team collaboration in a research environment
+- Technical documentation and presentation skills
+
+Conclusion:
+This internship significantly enhanced my understanding of AI and machine learning applications in real-world scenarios. The experience gained in algorithm optimization and data processing will be invaluable for my future career in the field of artificial intelligence.`,
       clarification: '',
       companyName: 'TechCorp',
       supervisor: 'Dr. Mohamed Ali',
@@ -39,9 +91,38 @@ function SCADDashboard() {
       id: 2, 
       student: 'Lina Farouk', 
       major: 'Computer Science', 
-      title: 'Web Development Internship Report', 
+      title: 'Web Development Internship at Orange Egypt', 
       status: 'Flagged', 
-      details: 'Frontend development at Orange Egypt. Implemented responsive designs and REST APIs.',
+      summary: 'Frontend development internship focusing on responsive design and REST API implementation.',
+      details: `Introduction:
+This report outlines my experience as a Web Development Intern at Orange Egypt from January 15th to April 15th, 2024. The internship focused on frontend development and REST API implementation for the company's customer portal.
+
+Project Overview:
+The main project involved developing and enhancing the customer portal interface, implementing responsive designs, and creating RESTful APIs to improve user experience and system performance.
+
+Key Responsibilities:
+1. Developed responsive user interfaces using React and TypeScript
+2. Implemented RESTful APIs using Node.js and Express
+3. Created and maintained database schemas
+4. Conducted code reviews and implemented best practices
+5. Collaborated with UX designers on interface improvements
+
+Technical Achievements:
+- Reduced page load time by 35% through code optimization
+- Implemented a new caching system that improved API response time by 50%
+- Developed 15 new responsive components for the customer portal
+- Successfully integrated third-party payment gateway
+
+Learning Outcomes:
+The internship enhanced my skills in:
+- Modern frontend frameworks and libraries
+- Backend development and API design
+- Database optimization and management
+- Agile development methodologies
+- Team collaboration and code review processes
+
+Conclusion:
+This internship provided valuable hands-on experience in full-stack web development. The skills gained in both frontend and backend development have significantly contributed to my professional growth in the field of web development.`,
       clarification: '',
       companyName: 'Orange Egypt',
       supervisor: 'Eng. Sarah Ahmed',
@@ -52,9 +133,38 @@ function SCADDashboard() {
       id: 3, 
       student: 'Mariam Samir', 
       major: 'Media Engineering', 
-      title: 'Research Internship Report', 
+      title: 'Computer Vision Research Internship at GUC Labs', 
       status: 'Accepted', 
-      details: 'Research at GUC Labs focusing on computer vision applications. Successfully implemented and tested new algorithms.',
+      summary: 'Research internship focusing on computer vision algorithms and real-time object detection.',
+      details: `Introduction:
+This report details my research internship at GUC Labs from March 1st to June 1st, 2024, focusing on computer vision applications and algorithm development.
+
+Project Overview:
+The research project aimed to develop and implement new computer vision algorithms for object detection and recognition, with a focus on real-time processing capabilities.
+
+Key Responsibilities:
+1. Developed and tested computer vision algorithms
+2. Implemented real-time object detection systems
+3. Conducted performance analysis and optimization
+4. Documented research findings and methodologies
+5. Presented findings to the research team
+
+Technical Achievements:
+- Developed a new object detection algorithm with 92% accuracy
+- Reduced processing time by 45% through algorithm optimization
+- Implemented a real-time tracking system for multiple objects
+- Published research findings in the lab's technical journal
+
+Learning Outcomes:
+The internship provided experience in:
+- Advanced computer vision techniques
+- Research methodology and documentation
+- Algorithm optimization and testing
+- Technical presentation and communication
+- Academic research practices
+
+Conclusion:
+This research internship significantly enhanced my understanding of computer vision and its applications. The experience in algorithm development and research methodology will be valuable for my future career in computer vision and AI research.`,
       clarification: '',
       companyName: 'GUC Labs',
       supervisor: 'Prof. Ahmed Hassan',
@@ -65,9 +175,38 @@ function SCADDashboard() {
       id: 4,
       student: 'Omar Hassan',
       major: 'Computer Science',
-      title: 'Software Engineering Internship Report',
+      title: 'Backend Development Internship at IBM Egypt',
       status: 'Rejected',
-      details: 'Worked on backend development at IBM Egypt. Developed microservices architecture.',
+      summary: 'Backend development internship focusing on microservices architecture and cloud platform development.',
+      details: `Introduction:
+This report documents my internship experience at IBM Egypt from February 15th to May 15th, 2024, focusing on backend development and microservices architecture.
+
+Project Overview:
+The project involved developing and implementing microservices for the company's cloud platform, focusing on scalability and performance optimization.
+
+Key Responsibilities:
+1. Developed microservices using Spring Boot and Java
+2. Implemented RESTful APIs and database integrations
+3. Created automated testing suites
+4. Participated in code reviews and documentation
+5. Collaborated with DevOps team on deployment
+
+Technical Achievements:
+- Developed 8 microservices for the cloud platform
+- Implemented automated testing with 85% code coverage
+- Reduced API response time by 30%
+- Created comprehensive API documentation
+
+Learning Outcomes:
+The internship enhanced my skills in:
+- Microservices architecture
+- Cloud computing and deployment
+- Database design and optimization
+- Automated testing and CI/CD
+- Team collaboration and documentation
+
+Conclusion:
+Despite the project's technical challenges, this internship provided valuable experience in modern backend development practices. The skills gained in microservices architecture and cloud computing will be beneficial for my future career in software engineering.`,
       clarification: '',
       companyName: 'IBM Egypt',
       supervisor: 'Eng. Mahmoud Ali',
@@ -86,15 +225,37 @@ function SCADDashboard() {
   const [reportMajor, setReportMajor] = useState('');
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [selectedReport, setSelectedReport] = useState(null);
+  const [selectedInternship, setSelectedInternship] = useState(null);
+  const [showInternshipDetails, setShowInternshipDetails] = useState(false);
   const [clarificationDraft, setClarificationDraft] = useState('');
-  const [statistics] = useState({
-    totalCompanies: companies.length,
-    totalStudents: students.length,
-    totalReports: reports.length,
-    accepted: reports.filter(r => r.status === 'Accepted').length,
-    flagged: reports.filter(r => r.status === 'Flagged').length,
-    rejected: reports.filter(r => r.status === 'Rejected').length,
-    topMajors: [...new Set(students.map(s => s.major))]
+  const [statistics, setStatistics] = useState({
+    reportsPerCycle: [
+      { cycle: 1, accepted: 15, rejected: 5, flagged: 3 },
+      { cycle: 2, accepted: 18, rejected: 4, flagged: 2 },
+      { cycle: 3, accepted: 12, rejected: 6, flagged: 4 }
+    ],
+    averageReviewTime: 4.5, // in days
+    topCourses: [
+      { name: 'Software Engineering', count: 45 },
+      { name: 'Database Systems', count: 38 },
+      { name: 'Web Development', count: 35 },
+      { name: 'Machine Learning', count: 30 },
+      { name: 'Computer Networks', count: 28 }
+    ],
+    topRatedCompanies: [
+      { name: 'TechCorp', rating: 4.8, count: 25 },
+      { name: 'IBM Egypt', rating: 4.7, count: 20 },
+      { name: 'Orange Egypt', rating: 4.6, count: 18 },
+      { name: 'Valeo', rating: 4.5, count: 15 },
+      { name: 'Siemens', rating: 4.4, count: 12 }
+    ],
+    topCompaniesByCount: [
+      { name: 'TechCorp', count: 25 },
+      { name: 'IBM Egypt', count: 20 },
+      { name: 'Orange Egypt', count: 18 },
+      { name: 'Valeo', count: 15 },
+      { name: 'Siemens', count: 12 }
+    ]
   });
   const [showCompanyDetails, setShowCompanyDetails] = useState(null);
   const [internships] = useState([
@@ -223,46 +384,50 @@ function SCADDashboard() {
   // Download statistics
   const handleDownloadStats = (report) => {
     const doc = new jsPDF();
+    doc.text(report.title, 20, 20);
+    doc.text(`Generated on: ${report.date}`, 20, 30);
+    doc.save(`${report.title.toLowerCase().replace(/\s+/g, '-')}.pdf`);
+    addNotification('Report downloaded successfully!', 'success');
+  };
+
+  const handleDownloadReportPDF = (report) => {
+    const doc = new jsPDF();
     
-    // Add title
+    // Title
     doc.setFontSize(20);
     doc.text(report.title, 20, 20);
     
-    // Add date
+    // Status
     doc.setFontSize(12);
-    doc.text(`Generated on: ${report.date}`, 20, 30);
+    doc.setTextColor(100);
+    doc.text(`Status: ${report.status}`, 20, 30);
     
-    // Add content based on report type
-    if (report.statistics) {
-      doc.setFontSize(14);
-      doc.text('Overall Statistics:', 20, 45);
-      doc.setFontSize(12);
-      doc.text(`Total Companies: ${report.statistics.companies}`, 20, 55);
-      doc.text(`Total Students: ${report.statistics.students}`, 20, 65);
-      doc.text(`Total Reports: ${report.statistics.reports}`, 20, 75);
-      doc.text(`Accepted Reports: ${report.statistics.accepted}`, 20, 85);
-      doc.text(`Flagged Reports: ${report.statistics.flagged}`, 20, 95);
-      doc.text(`Rejected Reports: ${report.statistics.rejected}`, 20, 105);
-      doc.text(`Top Majors: ${report.statistics.majors.join(', ')}`, 20, 115);
-    } else if (report.students) {
-      doc.setFontSize(14);
-      doc.text('Student Distribution:', 20, 45);
-      doc.setFontSize(12);
-      report.students.forEach((student, index) => {
-        doc.text(`${student.name} - ${student.major} (Semester ${student.semester}) - ${student.status}`, 20, 55 + (index * 10));
-      });
-    } else if (report.reports) {
-      doc.setFontSize(14);
-      doc.text('Report Status Analysis:', 20, 45);
-      doc.setFontSize(12);
-      report.reports.forEach((report, index) => {
-        doc.text(`${report.student} - ${report.title} - ${report.status}${report.hasClarification ? ' (Has Clarification)' : ''}`, 20, 55 + (index * 10));
-      });
-    }
+    // Student Info
+    doc.setFontSize(14);
+    doc.setTextColor(0);
+    doc.text('Student Information', 20, 45);
+    doc.setFontSize(12);
+    doc.text(`Name: ${report.student}`, 30, 55);
+    doc.text(`Major: ${report.major}`, 30, 65);
+    
+    // Company Info
+    doc.setFontSize(14);
+    doc.text('Company Information', 20, 85);
+    doc.setFontSize(12);
+    doc.text(`Company: ${report.companyName}`, 30, 95);
+    doc.text(`Supervisor: ${report.supervisor}`, 30, 105);
+    doc.text(`Duration: ${report.startDate} to ${report.endDate}`, 30, 115);
+    
+    // Report Details
+    doc.setFontSize(14);
+    doc.text('Report Details', 20, 135);
+    doc.setFontSize(12);
+    const splitDetails = doc.splitTextToSize(report.details, 170);
+    doc.text(splitDetails, 30, 145);
     
     // Save the PDF
     doc.save(`${report.title.toLowerCase().replace(/\s+/g, '-')}.pdf`);
-    addNotification('📊 Report downloaded successfully!', 'success');
+    addNotification('Report downloaded successfully!', 'success');
   };
 
   // Filtered data
@@ -533,30 +698,42 @@ function SCADDashboard() {
   `}</style>
 
   // Add workshops dummy data
-  const [workshops] = useState([
+  const [workshops, setWorkshops] = useState([
     {
       id: 1,
-      title: 'Resume Building Workshop',
-      date: '2024-07-10',
-      time: '15:00',
-      description: 'Learn how to craft a professional resume that stands out to employers.',
-      online: true
+      title: 'Career Planning in Tech',
+      startDate: '2024-04-20',
+      endDate: '2024-04-20',
+      startTime: '14:00',
+      endTime: '16:00',
+      description: 'Learn how to plan your tech career path effectively',
+      speaker: 'Dr. Sarah Johnson',
+      speakerBio: 'Senior Career Counselor at SCAD Office',
+      agenda: ['Introduction to Tech Careers', 'Career Planning Steps', 'Q&A Session'],
+      type: 'live',
+      status: 'upcoming',
+      isRegistered: false,
+      meetingLink: 'https://meet.workshop.com/career-planning',
+      recordingUrl: null,
+      startsIn: 30 // minutes until start
     },
     {
       id: 2,
-      title: 'Interview Skills Bootcamp',
-      date: '2024-07-12',
-      time: '13:00',
-      description: 'Master the art of interviewing with tips from industry experts.',
-      online: true
-    },
-    {
-      id: 3,
-      title: 'Career Planning Q&A',
-      date: '2024-07-15',
-      time: '17:00',
-      description: 'Ask your questions and get guidance on your career path.',
-      online: false
+      title: 'Resume Building Workshop',
+      startDate: '2024-04-15',
+      endDate: '2024-04-15',
+      startTime: '15:30',
+      endTime: '17:30',
+      description: 'Master the art of creating an impressive tech resume',
+      speaker: 'Mark Thompson',
+      speakerBio: 'HR Manager at TechCorp',
+      agenda: ['Resume Basics', 'Technical Skills Section', 'Project Highlighting'],
+      type: 'recorded',
+      status: 'available',
+      recordingUrl: 'https://example.com/workshop-recording',
+      isRegistered: true,
+      meetingLink: null,
+      startsIn: null
     }
   ]);
 
@@ -688,6 +865,190 @@ function SCADDashboard() {
     },
     // ...rest of your styles
   };
+
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [showEvaluationModal, setShowEvaluationModal] = useState(false);
+  const [showClarificationModal, setShowClarificationModal] = useState(false);
+
+  const handleDownloadStatisticsPDF = () => {
+    const doc = new jsPDF();
+    let y = 20;
+    doc.setFontSize(18);
+    doc.text('SCAD Dashboard - Statistics Report', 20, y);
+    y += 10;
+    doc.setFontSize(12);
+    doc.text(`Generated on: ${new Date().toLocaleString()}`, 20, y);
+    y += 10;
+
+    // Reports per Cycle
+    doc.setFontSize(15);
+    doc.text('Reports per Cycle:', 20, y);
+    y += 8;
+    doc.setFontSize(12);
+    statistics.reportsPerCycle.forEach(cycle => {
+      doc.text(`Cycle ${cycle.cycle}: Accepted: ${cycle.accepted}, Rejected: ${cycle.rejected}, Flagged: ${cycle.flagged}`, 24, y);
+      y += 7;
+    });
+    y += 5;
+
+    // Average Review Time
+    doc.setFontSize(15);
+    doc.text('Average Review Time:', 20, y);
+    y += 8;
+    doc.setFontSize(12);
+    doc.text(`${statistics.averageReviewTime} days`, 24, y);
+    y += 10;
+
+    // Most Used Courses
+    doc.setFontSize(15);
+    doc.text('Most Used Courses:', 20, y);
+    y += 8;
+    doc.setFontSize(12);
+    statistics.topCourses.forEach(course => {
+      doc.text(`${course.name}: ${course.count}`, 24, y);
+      y += 7;
+    });
+    y += 5;
+
+    // Top Rated Companies
+    doc.setFontSize(15);
+    doc.text('Top Rated Companies:', 20, y);
+    y += 8;
+    doc.setFontSize(12);
+    statistics.topRatedCompanies.forEach(company => {
+      doc.text(`${company.name}: ${company.rating}/5.0 (${company.count} internships)`, 24, y);
+      y += 7;
+    });
+    y += 5;
+
+    // Top Companies by Internship Count
+    doc.setFontSize(15);
+    doc.text('Top Companies by Internship Count:', 20, y);
+    y += 8;
+    doc.setFontSize(12);
+    statistics.topCompaniesByCount.forEach((company, idx) => {
+      doc.text(`${idx + 1}. ${company.name}: ${company.count} internships`, 24, y);
+      y += 7;
+    });
+
+    doc.save('SCAD-Statistics-Report.pdf');
+  };
+
+  // Add notification when component mounts
+  useEffect(() => {
+    // Add appointment acceptance notification
+    addNotification('Ziad Khaled has accepted your appointment for today at 3:00 PM', 'success');
+  }, []); // Empty dependency array means this runs once when component mounts
+
+  const [showWorkshopModal, setShowWorkshopModal] = useState(false);
+  const [selectedWorkshop, setSelectedWorkshop] = useState(null);
+  const [workshopForm, setWorkshopForm] = useState({
+    title: '',
+    startDate: '',
+    endDate: '',
+    startTime: '',
+    endTime: '',
+    description: '',
+    speaker: '',
+    speakerBio: '',
+    agenda: [''],
+    type: 'live',
+    status: 'upcoming',
+    meetingLink: '',
+    recordingUrl: null,
+    startsIn: 30
+  });
+
+  const handleAddWorkshop = () => {
+    setSelectedWorkshop(null);
+    setWorkshopForm({
+      title: '',
+      startDate: '',
+      endDate: '',
+      startTime: '',
+      endTime: '',
+      description: '',
+      speaker: '',
+      speakerBio: '',
+      agenda: [''],
+      type: 'live',
+      status: 'upcoming',
+      meetingLink: '',
+      recordingUrl: null,
+      startsIn: 30
+    });
+    setShowWorkshopModal(true);
+  };
+
+  const handleEditWorkshop = (workshop) => {
+    setSelectedWorkshop(workshop);
+    setWorkshopForm(workshop);
+    setShowWorkshopModal(true);
+  };
+
+  const handleDeleteWorkshop = (id) => {
+    setWorkshops(prev => prev.filter(w => w.id !== id));
+    addNotification('Workshop deleted successfully', 'success');
+  };
+
+  const handleSubmitWorkshop = (e) => {
+    e.preventDefault();
+    if (selectedWorkshop) {
+      // Update existing workshop
+      setWorkshops(prev => prev.map(w => 
+        w.id === selectedWorkshop.id ? { ...workshopForm, id: w.id } : w
+      ));
+      addNotification('Workshop updated successfully', 'success');
+    } else {
+      // Add new workshop
+      setWorkshops(prev => [...prev, { ...workshopForm, id: Date.now(), status: 'upcoming' }]);
+      addNotification('Workshop added successfully', 'success');
+    }
+    setShowWorkshopModal(false);
+  };
+
+  const handleAddAgendaItem = () => {
+    setWorkshopForm(prev => ({
+      ...prev,
+      agenda: [...prev.agenda, '']
+    }));
+  };
+
+  const handleRemoveAgendaItem = (index) => {
+    setWorkshopForm(prev => ({
+      ...prev,
+      agenda: prev.agenda.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleAgendaChange = (index, value) => {
+    setWorkshopForm(prev => ({
+      ...prev,
+      agenda: prev.agenda.map((item, i) => i === index ? value : item)
+    }));
+  };
+
+  // Update workshop form when a workshop is selected for editing
+  useEffect(() => {
+    if (selectedWorkshop) {
+      setWorkshopForm({
+        title: selectedWorkshop.title,
+        startDate: selectedWorkshop.startDate,
+        endDate: selectedWorkshop.endDate,
+        startTime: selectedWorkshop.startTime,
+        endTime: selectedWorkshop.endTime,
+        description: selectedWorkshop.description,
+        speaker: selectedWorkshop.speaker,
+        speakerBio: selectedWorkshop.speakerBio,
+        agenda: selectedWorkshop.agenda,
+        type: selectedWorkshop.type,
+        status: selectedWorkshop.status,
+        meetingLink: selectedWorkshop.meetingLink,
+        recordingUrl: selectedWorkshop.recordingUrl,
+        startsIn: selectedWorkshop.startsIn
+      });
+    }
+  }, [selectedWorkshop]);
 
   return (
     <>
@@ -1028,6 +1389,59 @@ function SCADDashboard() {
                   <FaChartBar style={{ fontSize: '1.1rem' }} />
                   Statistics
                 </button>
+                <button 
+                  className={`scad-tab-btn${tab === 'appointments' ? ' active' : ''}`} 
+                  onClick={() => setTab('appointments')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'appointments' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'appointments' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'appointments' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaCalendarAlt style={{ fontSize: '1.1rem' }} />
+                  Appointments
+                </button>
+                {/* Add Workshops Tab Button */}
+                <button 
+                  className={`scad-tab-btn${tab === 'workshops' ? ' active' : ''}`} 
+                  onClick={() => setTab('workshops')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '12px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: tab === 'workshops' ? '#1e40af' : '#f1f5f9',
+                    color: tab === 'workshops' ? '#ffffff' : '#64748b',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                    '&:hover': {
+                      background: tab === 'workshops' ? '#1e40af' : '#e2e8f0',
+                      transform: 'translateY(-1px)'
+                    }
+                  }}
+                >
+                  <FaUsers style={{ fontSize: '1.1rem' }} />
+                  Workshops
+                </button>
               </div>
               <div style={{
                 position: 'absolute',
@@ -1181,19 +1595,7 @@ function SCADDashboard() {
                             gap: 12,
                             marginBottom: 16
                           }}>
-                            <div style={{
-                              fontSize: 24,
-                              background: '#f1f5f9',
-                              padding: '12px',
-                              borderRadius: 8,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: 48,
-                              height: 48
-                            }}>
-                              {c.logo}
-                        </div>
+                            {/* Logo box completely removed */}
                             <div>
                               <h3 style={{ 
                                 fontWeight: 600, 
@@ -1360,17 +1762,24 @@ function SCADDashboard() {
                           marginBottom: 24
                         }}>
                           <div style={{
-                            fontSize: 32,
-                            background: '#f1f5f9',
-                            padding: '16px',
+                            width: 100,
+                            height: 100,
                             borderRadius: 12,
+                            overflow: 'hidden',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            width: 64,
-                            height: 64
+                            background: '#f1f5f9'
                           }}>
-                            {showCompanyDetails.logo}
+                            <img 
+                              src={require(`../assets/${showCompanyDetails.logo}`)} 
+                              alt={`${showCompanyDetails.name} logo`}
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover'
+                              }}
+                            />
                           </div>
                           <div>
                             <h3 style={{
@@ -1394,53 +1803,52 @@ function SCADDashboard() {
 
                         <div style={{
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(2, 1fr)',
                           gap: 16,
                           marginBottom: 24
                         }}>
                           <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 12,
+                            padding: '12px 16px',
                             background: '#f8fafc',
-                            padding: 16,
                             borderRadius: 8
                           }}>
-                            <h4 style={{
-                              fontSize: 14,
-                              fontWeight: 600,
-                              color: '#64748b',
-                              margin: 0,
-                              marginBottom: 8
-                            }}>
-                              Industry
-                            </h4>
-                            <p style={{
-                              fontSize: 16,
-                              color: '#1e293b',
-                              margin: 0
-                            }}>
-                              {showCompanyDetails.industry}
-                            </p>
+                            <FaIndustry style={{ color: '#2563eb', fontSize: 20 }} />
+                            <div>
+                              <div style={{ fontSize: 14, color: '#64748b' }}>Industry</div>
+                              <div style={{ fontSize: 16, fontWeight: 500, color: '#1e293b' }}>{showCompanyDetails.industry}</div>
+                            </div>
                           </div>
+
                           <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 12,
+                            padding: '12px 16px',
                             background: '#f8fafc',
-                            padding: 16,
                             borderRadius: 8
                           }}>
-                            <h4 style={{
-                              fontSize: 14,
-                              fontWeight: 600,
-                              color: '#64748b',
-                              margin: 0,
-                              marginBottom: 8
-                            }}>
-                              Company Size
-                            </h4>
-                            <p style={{
-                              fontSize: 16,
-                              color: '#1e293b',
-                              margin: 0
-                            }}>
-                              {showCompanyDetails.size}
-                            </p>
+                            <FaUsers style={{ color: '#2563eb', fontSize: 20 }} />
+                            <div>
+                              <div style={{ fontSize: 14, color: '#64748b' }}>Company Size</div>
+                              <div style={{ fontSize: 16, fontWeight: 500, color: '#1e293b' }}>{showCompanyDetails.size}</div>
+                            </div>
+                          </div>
+
+                          <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 12,
+                            padding: '12px 16px',
+                            background: '#f8fafc',
+                            borderRadius: 8
+                          }}>
+                            <FaEnvelope style={{ color: '#2563eb', fontSize: 20 }} />
+                            <div>
+                              <div style={{ fontSize: 14, color: '#64748b' }}>Official Email</div>
+                              <div style={{ fontSize: 16, fontWeight: 500, color: '#1e293b' }}>{showCompanyDetails.email}</div>
+                            </div>
                           </div>
                         </div>
 
@@ -1824,7 +2232,65 @@ function SCADDashboard() {
                           <div style={{ color: '#475569', fontSize: 15 }}>
                             <FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {r.startDate} - {r.endDate}
                           </div>
-                          <p style={{ color: '#475569', fontSize: 14, margin: '8px 0' }}>{r.details}</p>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <button
+                              onClick={() => {
+                                setSelectedReport(r);
+                                setShowReportModal(true);
+                              }}
+                              style={{
+                                background: '#2563eb',
+                                color: 'white',
+                                border: 'none',
+                                padding: '8px 16px',
+                                borderRadius: 6,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                fontSize: 14
+                              }}
+                            >
+                              <FaInfoCircle /> View Details
+                            </button>
+                            <button
+                              onClick={() => {
+                                setSelectedReport(r);
+                                setShowEvaluationModal(true);
+                              }}
+                              style={{
+                                background: '#059669',
+                                color: 'white',
+                                border: 'none',
+                                padding: '8px 16px',
+                                borderRadius: 6,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                fontSize: 14
+                              }}
+                            >
+                              <FaFileAlt /> View Evaluation
+                            </button>
+                            <button
+                              onClick={() => handleDownloadReportPDF(r)}
+                              style={{
+                                background: '#7c3aed',
+                                color: 'white',
+                                border: 'none',
+                                padding: '8px 16px',
+                                borderRadius: 6,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                fontSize: 14
+                              }}
+                            >
+                              <FaDownload /> Download Evaluation
+                            </button>
+                          </div>
                           
                         {(r.status === 'Flagged' || r.status === 'Rejected') && (
                             <div style={{ 
@@ -1874,26 +2340,48 @@ function SCADDashboard() {
                               </div>
                           )}
                           
-                          <button
-                            className="scad-tab-btn"
-                            style={{
-                              background: '#2563eb',
-                              color: '#fff',
-                              padding: '10px 20px',
-                              borderRadius: 8,
-                              fontWeight: 600,
-                              fontSize: 15,
-                              marginTop: 8,
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: 6
-                            }}
-                            onClick={() => setSelectedReport(r)}
-                          >
-                            <FaInfoCircle /> View Details
-                          </button>
+                          <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
+                            <button
+                              className="scad-tab-btn"
+                              style={{
+                                flex: 1,
+                                background: '#2563eb',
+                                color: '#fff',
+                                padding: '10px 20px',
+                                borderRadius: 8,
+                                fontWeight: 600,
+                                fontSize: 15,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6
+                              }}
+                              onClick={() => setSelectedReport(r)}
+                            >
+                              <FaInfoCircle /> View Details
+                            </button>
+                            <button
+                              className="scad-tab-btn"
+                              style={{
+                                flex: 1,
+                                background: '#059669',
+                                color: '#fff',
+                                padding: '10px 20px',
+                                borderRadius: 8,
+                                fontWeight: 600,
+                                fontSize: 15,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6
+                              }}
+                              onClick={() => handleDownloadReportPDF(r)}
+                            >
+                              <FaDownload /> Download Report
+                            </button>
+                          </div>
                             </div>
                       ))
                         )}
@@ -1975,7 +2463,35 @@ function SCADDashboard() {
 
                         <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12, marginBottom: 24 }}>
                           <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Report Details</h4>
-                          <p style={{ color: '#1e293b', lineHeight: 1.6 }}>{selectedReport.details}</p>
+                          <div style={{ 
+                            color: '#1e293b', 
+                            lineHeight: 1.6,
+                            whiteSpace: 'pre-line',
+                            fontSize: '14px'
+                          }}>
+                            {selectedReport.details.split('\n\n').map((section, index) => {
+                              const [title, ...content] = section.split('\n');
+                              return (
+                                <div key={index} style={{ marginBottom: '20px' }}>
+                                  <h5 style={{ 
+                                    color: '#2563eb', 
+                                    fontSize: '16px', 
+                                    fontWeight: '600',
+                                    marginBottom: '8px'
+                                  }}>
+                                    {title.replace(':', '')}
+                                  </h5>
+                                  <div style={{ paddingLeft: '12px' }}>
+                                    {content.map((line, i) => (
+                                      <p key={i} style={{ marginBottom: '8px' }}>
+                                        {line}
+                                      </p>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
 
                         <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
@@ -2322,24 +2838,27 @@ function SCADDashboard() {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                gap: '8px'
+                                gap: '8px',
+                                padding: '12px 20px',
+                                borderRadius: '8px',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                                transition: 'all 0.2s ease',
+                                border: 'none',
+                                cursor: 'pointer',
+                                boxShadow: '0 2px 4px rgba(37, 99, 235, 0.1)',
+                                '&:hover': {
+                                  background: '#1d4ed8',
+                                  transform: 'translateY(-1px)',
+                                  boxShadow: '0 4px 6px rgba(37, 99, 235, 0.15)'
+                                }
+                              }}
+                              onClick={() => {
+                                setSelectedInternship(internship);
+                                setShowInternshipDetails(true);
                               }}
                             >
-                              <FaInfoCircle /> View Details
-                            </button>
-                            <button 
-                              className="company-tab-btn" 
-                              style={{ 
-                                flex: 1,
-                                background: '#059669',
-                                color: '#fff',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '8px'
-                              }}
-                            >
-                              <FaCheckCircle /> Apply Now
+                              <FaInfoCircle style={{ fontSize: '16px' }} /> View Details
                             </button>
                           </div>
                         </div>
@@ -2758,226 +3277,215 @@ function SCADDashboard() {
               )}
               {/* Statistics Tab */}
               {tab === 'statistics' && (
-                <>
-                  {/* Header and Description */}
-                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 10 }}>Real-Time Statistics</h2>
-                  <p style={{ color: '#64748b', fontSize: 15, marginBottom: 28, maxWidth: 600 }}>
-                    View key statistics about companies, students, and reports. Generate and download detailed reports for further analysis.
-                  </p>
-                  {/* Statistics Grid */}
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                    gap: 20,
-                    marginBottom: 36
+                <div style={{ padding: '24px' }}>
+                  <h2 style={{ color: '#1e293b', marginBottom: '24px' }}>Statistics Dashboard</h2>
+                  <button
+                    className="scad-tab-btn"
+                    style={{
+                      background: '#059669',
+                      color: '#fff',
+                      fontWeight: 700,
+                      fontSize: 16,
+                      padding: '12px 28px',
+                      borderRadius: 8,
+                      marginBottom: 24,
+                      minWidth: 180,
+                      boxShadow: '0 2px 8px #2563eb11',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10
+                    }}
+                    onClick={handleDownloadStatisticsPDF}
+                  >
+                    <FaDownload style={{ marginRight: 8 }} /> Generate Report
+                  </button>
+                  
+                  {/* Reports per Cycle */}
+                  <div style={{ marginBottom: '32px' }}>
+                    <h3 style={{ color: '#2563eb', marginBottom: '16px' }}>Reports per Cycle</h3>
+                    <div style={{ 
+                      display: 'grid', 
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+                      gap: '16px' 
+                    }}>
+                      {statistics.reportsPerCycle.map(cycle => (
+                        <div key={cycle.cycle} style={{
+                          background: '#fff',
+                          padding: '20px',
+                          borderRadius: '12px',
+                          border: '1px solid #e2e8f0',
+                          boxShadow: '0 2px 8px #2563eb11'
+                        }}>
+                          <h4 style={{ color: '#1e293b', marginBottom: '12px' }}>Cycle {cycle.cycle}</h4>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span style={{ color: '#64748b' }}>Accepted:</span>
+                              <span style={{ color: '#059669', fontWeight: '600' }}>{cycle.accepted}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span style={{ color: '#64748b' }}>Rejected:</span>
+                              <span style={{ color: '#dc2626', fontWeight: '600' }}>{cycle.rejected}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span style={{ color: '#64748b' }}>Flagged:</span>
+                              <span style={{ color: '#d97706', fontWeight: '600' }}>{cycle.flagged}</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Average Review Time */}
+                  <div style={{ 
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '32px',
+                    boxShadow: '0 2px 8px #2563eb11'
                   }}>
-                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <FaBuilding style={{ fontSize: 28, color: '#2563eb' }} />
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Total Companies</div>
-                        <div style={{ fontSize: 22, fontWeight: 800, color: '#2563eb' }}>{statistics.totalCompanies}</div>
+                    <h3 style={{ color: '#2563eb', marginBottom: '16px' }}>Average Review Time</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ 
+                        fontSize: '32px',
+                        fontWeight: '700',
+                        color: '#2563eb'
+                      }}>
+                        {statistics.averageReviewTime}
+                      </div>
+                      <div style={{ color: '#64748b' }}>days</div>
+                    </div>
+                  </div>
+
+                  {/* Top Courses and Companies */}
+                  <div style={{ 
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
+                    gap: '24px',
+                    marginBottom: '32px'
+                  }}>
+                    {/* Top Courses */}
+                    <div style={{
+                      background: '#fff',
+                      padding: '20px',
+                      borderRadius: '12px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 2px 8px #2563eb11'
+                    }}>
+                      <h3 style={{ color: '#2563eb', marginBottom: '16px' }}>Most Used Courses</h3>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {statistics.topCourses.map((course, index) => (
+                          <div key={index} style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: '8px 12px',
+                            background: '#f8fafc',
+                            borderRadius: '8px'
+                          }}>
+                            <span style={{ color: '#1e293b' }}>{course.name}</span>
+                            <span style={{ 
+                              color: '#2563eb',
+                              fontWeight: '600',
+                              background: '#e0e7ff',
+                              padding: '4px 12px',
+                              borderRadius: '12px'
+                            }}>
+                              {course.count}
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <FaUserGraduate style={{ fontSize: 28, color: '#7c3aed' }} />
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Total Students</div>
-                        <div style={{ fontSize: 22, fontWeight: 800, color: '#7c3aed' }}>{statistics.totalStudents}</div>
-                      </div>
-                    </div>
-                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <FaFileAlt style={{ fontSize: 28, color: '#1e40af' }} />
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Total Reports</div>
-                        <div style={{ fontSize: 22, fontWeight: 800, color: '#1e40af' }}>{statistics.totalReports}</div>
-                      </div>
-                    </div>
-                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <FaCheckCircle style={{ fontSize: 28, color: '#059669' }} />
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Accepted Reports</div>
-                        <div style={{ fontSize: 22, fontWeight: 800, color: '#059669' }}>{statistics.accepted}</div>
-                      </div>
-                    </div>
-                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <FaTimesCircle style={{ fontSize: 28, color: '#dc2626' }} />
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Flagged Reports</div>
-                        <div style={{ fontSize: 22, fontWeight: 800, color: '#dc2626' }}>{statistics.flagged}</div>
-                      </div>
-                    </div>
-                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <FaTimesCircle style={{ fontSize: 28, color: '#dc2626' }} />
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Rejected Reports</div>
-                        <div style={{ fontSize: 22, fontWeight: 800, color: '#dc2626' }}>{statistics.rejected}</div>
-                      </div>
-                    </div>
-                    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0', padding: 24, display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <FaIndustry style={{ fontSize: 28, color: '#475569' }} />
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 18, color: '#1e293b' }}>Top Majors</div>
-                        <div style={{ fontSize: 16, fontWeight: 600, color: '#475569' }}>{statistics.topMajors.join(', ')}</div>
+
+                    {/* Top Rated Companies */}
+                    <div style={{
+                      background: '#fff',
+                      padding: '20px',
+                      borderRadius: '12px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 2px 8px #2563eb11'
+                    }}>
+                      <h3 style={{ color: '#2563eb', marginBottom: '16px' }}>Top Rated Companies</h3>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {statistics.topRatedCompanies.map((company, index) => (
+                          <div key={index} style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: '8px 12px',
+                            background: '#f8fafc',
+                            borderRadius: '8px'
+                          }}>
+                            <div>
+                              <div style={{ color: '#1e293b', fontWeight: '500' }}>{company.name}</div>
+                              <div style={{ color: '#64748b', fontSize: '14px' }}>{company.count} internships</div>
+                            </div>
+                            <div style={{ 
+                              color: '#059669',
+                              fontWeight: '600',
+                              background: '#dcfce7',
+                              padding: '4px 12px',
+                              borderRadius: '12px'
+                            }}>
+                              {company.rating}/5.0
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
-                  {/* Report Generation Section */}
-                  <div style={{ marginTop: 10, padding: 28, background: '#f8fafc', borderRadius: 16, boxShadow: '0 2px 8px #2563eb11', border: '1px solid #e2e8f0' }}>
-                    <h3 style={{ color: '#2563eb', marginBottom: 18, fontSize: 20, fontWeight: 700 }}>Generate Reports</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
-                      {/* Overall Statistics Report */}
-                      <div style={{ background: '#fff', padding: 18, borderRadius: 10, boxShadow: '0 2px 4px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <h4 style={{ color: '#1e293b', marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Overall Statistics Report</h4>
-                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>Comprehensive overview of all statistics including companies, students, and reports.</p>
-                        <button 
-                          className="scad-tab-btn" 
-                          style={{ background: '#059669', color: '#fff', marginBottom: 8 }}
-                          onClick={() => {
-                            setGeneratedReport({ type: 'overall', data: statistics });
-                            setEditableReport({ ...statistics });
-                          }}
-                        >
-                          Generate Report
-                        </button>
-                        {generatedReport.type === 'overall' && editableReport && (
-                          <div style={{ marginTop: 10 }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc', fontSize: 14 }}>
-                              <tbody>
-                                <tr><td><b>Total Companies</b></td><td><input type="number" value={editableReport.totalCompanies} onChange={e => setEditableReport({ ...editableReport, totalCompanies: Number(e.target.value) })} /></td></tr>
-                                <tr><td><b>Total Students</b></td><td><input type="number" value={editableReport.totalStudents} onChange={e => setEditableReport({ ...editableReport, totalStudents: Number(e.target.value) })} /></td></tr>
-                                <tr><td><b>Total Reports</b></td><td><input type="number" value={editableReport.totalReports} onChange={e => setEditableReport({ ...editableReport, totalReports: Number(e.target.value) })} /></td></tr>
-                                <tr><td><b>Accepted Reports</b></td><td><input type="number" value={editableReport.accepted} onChange={e => setEditableReport({ ...editableReport, accepted: Number(e.target.value) })} /></td></tr>
-                                <tr><td><b>Flagged Reports</b></td><td><input type="number" value={editableReport.flagged} onChange={e => setEditableReport({ ...editableReport, flagged: Number(e.target.value) })} /></td></tr>
-                                <tr><td><b>Rejected Reports</b></td><td><input type="number" value={editableReport.rejected} onChange={e => setEditableReport({ ...editableReport, rejected: Number(e.target.value) })} /></td></tr>
-                                <tr><td><b>Top Majors</b></td><td><input type="text" value={editableReport.topMajors.join(', ')} onChange={e => setEditableReport({ ...editableReport, topMajors: e.target.value.split(',').map(m => m.trim()) })} /></td></tr>
-                              </tbody>
-                            </table>
-                            <button 
-                              className="scad-tab-btn" 
-                              style={{ background: '#2563eb', color: '#fff', marginTop: 12 }}
-                              onClick={() => {
-                                const report = {
-                                  title: 'Overall Statistics Report',
-                                  date: new Date().toLocaleDateString(),
-                                  statistics: { ...editableReport }
-                                };
-                                handleDownloadStats(report);
-                              }}
-                            >
-                              <FaDownload style={{ marginRight: 6 }} /> Download as PDF
-                            </button>
+
+                  {/* Top Companies by Count */}
+                  <div style={{
+                    background: '#fff',
+                    padding: '20px',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 2px 8px #2563eb11'
+                  }}>
+                    <h3 style={{ color: '#2563eb', marginBottom: '16px' }}>Top Companies by Internship Count</h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      {statistics.topCompaniesByCount.map((company, index) => (
+                        <div key={index} style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          padding: '8px 12px',
+                          background: '#f8fafc',
+                          borderRadius: '8px'
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div style={{ 
+                              width: '32px',
+                              height: '32px',
+                              background: '#e0e7ff',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#2563eb',
+                              fontWeight: '600'
+                            }}>
+                              {index + 1}
+                            </div>
+                            <span style={{ color: '#1e293b', fontWeight: '500' }}>{company.name}</span>
                           </div>
-                        )}
-                      </div>
-                      {/* Student Distribution Report */}
-                      <div style={{ background: '#fff', padding: 18, borderRadius: 10, boxShadow: '0 2px 4px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <h4 style={{ color: '#1e293b', marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Student Distribution Report</h4>
-                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>Breakdown of students by major, semester, and status.</p>
-                        <button 
-                          className="scad-tab-btn" 
-                          style={{ background: '#059669', color: '#fff', marginBottom: 8 }}
-                          onClick={() => {
-                            setGeneratedReport({ type: 'students', data: students });
-                            setEditableReport(students.map(s => ({ ...s })));
-                          }}
-                        >
-                          Generate Report
-                        </button>
-                        {generatedReport.type === 'students' && editableReport && (
-                          <div style={{ marginTop: 10, maxHeight: 200, overflowY: 'auto' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc', fontSize: 14 }}>
-                              <thead>
-                                <tr>
-                                  <th>Name</th>
-                                  <th>Major</th>
-                                  <th>Semester</th>
-                                  <th>Status</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {editableReport.map((s, idx) => (
-                                  <tr key={idx}>
-                                    <td><input type="text" value={s.name} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, name: e.target.value } : row))} /></td>
-                                    <td><input type="text" value={s.major} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, major: e.target.value } : row))} /></td>
-                                    <td><input type="number" value={s.semester} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, semester: Number(e.target.value) } : row))} /></td>
-                                    <td><input type="text" value={s.status} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, status: e.target.value } : row))} /></td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button 
-                              className="scad-tab-btn" 
-                              style={{ background: '#2563eb', color: '#fff', marginTop: 12 }}
-                              onClick={() => {
-                                const report = {
-                                  title: 'Student Distribution Report',
-                                  date: new Date().toLocaleDateString(),
-                                  students: editableReport
-                                };
-                                handleDownloadStats(report);
-                              }}
-                            >
-                              <FaDownload style={{ marginRight: 6 }} /> Download as PDF
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                      {/* Report Status Analysis */}
-                      <div style={{ background: '#fff', padding: 18, borderRadius: 10, boxShadow: '0 2px 4px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <h4 style={{ color: '#1e293b', marginBottom: 8, fontSize: 16, fontWeight: 700 }}>Report Status Analysis</h4>
-                        <p style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>Detailed analysis of report statuses and clarifications.</p>
-                        <button 
-                          className="scad-tab-btn" 
-                          style={{ background: '#059669', color: '#fff', marginBottom: 8 }}
-                          onClick={() => {
-                            setGeneratedReport({ type: 'reports', data: reports });
-                            setEditableReport(reports.map(r => ({ ...r })));
-                          }}
-                        >
-                          Generate Report
-                        </button>
-                        {generatedReport.type === 'reports' && editableReport && (
-                          <div style={{ marginTop: 10, maxHeight: 200, overflowY: 'auto' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', background: '#f8fafc', fontSize: 14 }}>
-                              <thead>
-                                <tr>
-                                  <th>Student</th>
-                                  <th>Title</th>
-                                  <th>Status</th>
-                                  <th>Clarification</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {editableReport.map((r, idx) => (
-                                  <tr key={idx}>
-                                    <td><input type="text" value={r.student} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, student: e.target.value } : row))} /></td>
-                                    <td><input type="text" value={r.title} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, title: e.target.value } : row))} /></td>
-                                    <td><input type="text" value={r.status} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, status: e.target.value } : row))} /></td>
-                                    <td><input type="text" value={r.clarification} onChange={e => setEditableReport(editableReport.map((row, i) => i === idx ? { ...row, clarification: e.target.value } : row))} /></td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button 
-                              className="scad-tab-btn" 
-                              style={{ background: '#2563eb', color: '#fff', marginTop: 12 }}
-                              onClick={() => {
-                                const report = {
-                                  title: 'Report Status Analysis',
-                                  date: new Date().toLocaleDateString(),
-                                  reports: editableReport
-                                };
-                                handleDownloadStats(report);
-                              }}
-                            >
-                              <FaDownload style={{ marginRight: 6 }} /> Download as PDF
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                          <span style={{ 
+                            color: '#2563eb',
+                            fontWeight: '600',
+                            background: '#e0e7ff',
+                            padding: '4px 12px',
+                            borderRadius: '12px'
+                          }}>
+                            {company.count} internships
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                </>
+                </div>
               )}
               {/* Appointments Tab */}
               {tab === 'appointments' && (
@@ -2992,7 +3500,7 @@ function SCADDashboard() {
                     <button className="scad-tab-btn" style={{ background: '#2563eb', color: '#fff', fontSize: 16, fontWeight: 700, padding: '12px 28px', borderRadius: 8, boxShadow: '0 2px 8px #2563eb11' }} onClick={() => setShowAppointmentModal(true)}>
                       + Request Appointment
                     </button>
-                        </div>
+                  </div>
                   {/* Appointments List Grid */}
                   <div style={{
                     display: 'grid',
@@ -3035,12 +3543,11 @@ function SCADDashboard() {
                           <div style={{ color: '#475569', fontSize: 15 }}><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {a.date} <b style={{ margin: '0 8px' }}>|</b> {a.time}</div>
                           <div style={{ color: '#475569', fontSize: 15 }}><FaInfoCircle style={{ marginRight: 6, color: '#64748b' }} /> {a.reason}</div>
                           <div style={{ color: '#475569', fontSize: 15 }}><b>Status:</b> <span style={{ color: a.status === 'accepted' ? '#059669' : a.status === 'rejected' ? '#dc2626' : '#fbbf24', fontWeight: 600 }}>{a.status}</span></div>
-                          <div style={{ color: '#475569', fontSize: 15 }}><b>SCAD Office:</b> {userOnline ? <span style={{ color: '#059669', fontWeight: 600 }}>(Online)</span> : <span style={{ color: '#64748b' }}>(Offline)</span>}</div>
+                          <div style={{ color: '#475569', fontSize: 15 }}><b>SCAD Office:</b> <span style={{ color: '#059669', fontWeight: 600 }}>(Online)</span></div>
                           {/* Actions */}
                           <div style={{ display: 'flex', gap: 10, marginTop: 12, justifyContent: 'flex-end' }}>
                             {a.status === 'pending' && <button className="scad-tab-btn" style={{ background: '#059669', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleAcceptAppointment(a.id)}><FaCheckCircle style={{ marginRight: 6 }} />Accept</button>}
                             {a.status === 'pending' && <button className="scad-tab-btn" style={{ background: '#dc2626', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleRejectAppointment(a.id)}><FaTimesCircle style={{ marginRight: 6 }} />Reject</button>}
-                            {a.status === 'accepted' && <button className="scad-tab-btn" style={{ background: a.online ? '#059669' : '#64748b', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleStartCall(a)}><FaCalendarAlt style={{ marginRight: 6 }} />Start Call</button>}
                             {a.status === 'accepted' && <button className="scad-tab-btn" style={{ background: a.online ? '#059669' : '#64748b', color: '#fff', fontWeight: 600, fontSize: 15 }} onClick={() => handleToggleOnline(a.id)}>{a.online ? 'You are Online' : 'Go Online for Call'}</button>}
                           </div>
                         </div>
@@ -3328,77 +3835,122 @@ function SCADDashboard() {
               )}
               {/* Workshops Tab */}
               {tab === 'workshops' && (
-                <>
-                  {/* Header and Description */}
-                  <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1e40af', marginBottom: 10 }}>Online Career Workshops</h2>
-                  <p style={{ color: '#64748b', fontSize: 15, marginBottom: 24, maxWidth: 600 }}>
-                    Join upcoming online workshops to enhance your career skills. All sessions are interactive and led by industry experts.
-                  </p>
-                  {/* Workshops Grid */}
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-                    gap: 20
-                  }}>
-                    {workshops.filter(w => w.online).length === 0 ? (
-                      <div style={{
-                        textAlign: 'center',
-                        padding: '48px 24px',
-                        background: '#f8fafc',
-                        borderRadius: 12,
-                        border: '1px dashed #e2e8f0',
-                        gridColumn: '1/-1'
-                      }}>
-                        <FaCalendarAlt style={{ fontSize: 48, color: '#94a3b8', marginBottom: 16 }} />
-                        <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1e293b', marginBottom: 8 }}>No online workshops available</h3>
-                        <p style={{ color: '#64748b', fontSize: 14, maxWidth: 400, margin: '0 auto' }}>
-                          Please check back later for new sessions.
-                        </p>
-                      </div>
-                    ) : (
-                      workshops.filter(w => w.online).map(w => (
-                        <div key={w.id} style={{
-                          background: '#fff',
-                          borderRadius: 12,
-                          padding: 20,
-                          border: '1px solid #e2e8f0',
-                          boxShadow: '0 2px 8px #2563eb11',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 12,
-                          position: 'relative'
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                            <FaChartBar style={{ fontSize: 24, color: '#2563eb', background: '#e0e7ff', borderRadius: 8, padding: 4 }} />
-                            <div style={{ fontWeight: 700, fontSize: 17, color: '#1e293b' }}>{w.title}</div>
-                          </div>
-                          <div style={{ color: '#475569', fontSize: 15 }}><FaCalendarAlt style={{ marginRight: 6, color: '#64748b' }} /> {w.date} <b style={{ margin: '0 8px' }}>|</b> <FaClock style={{ marginRight: 6, color: '#64748b' }} /> {w.time}</div>
-                          <div style={{ margin: '10px 0', color: '#475569', fontSize: 14 }}>{w.description}</div>
-                          <button
-                            className="scad-tab-btn"
+                <div style={{ background: '#fff', borderRadius: 20, padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                    <h2 style={{ color: '#1e293b', fontSize: 24 }}>Workshops</h2>
+                    <button
+                      onClick={() => {
+                        setSelectedWorkshop(null);
+                        setShowWorkshopModal(true);
+                      }}
+                      style={{
+                        background: '#2563eb',
+                        color: '#fff',
+                        padding: '12px 24px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        transition: 'all 0.2s'
+                      }}
+                    >
+                      <FaPlus />
+                      Create Workshop
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }}>
+                    {workshops.map((workshop) => (
+                      <div
+                        key={workshop.id}
+                        style={{
+                          background: '#f8fafc',
+                          padding: '20px',
+                          borderRadius: '12px',
+                          border: '1px solid #e2e8f0'
+                        }}
+                      >
+                        <h3 style={{ color: '#1e293b', marginBottom: '12px' }}>{workshop.title}</h3>
+                        <p style={{ color: '#475569', marginBottom: '8px' }}>{workshop.description}</p>
+                        <div style={{ marginBottom: '12px' }}>
+                          <p style={{ color: '#64748b', fontSize: '14px' }}>
+                            <FaCalendarAlt style={{ marginRight: '8px' }} />
+                            {workshop.startDate} to {workshop.endDate} at {workshop.startTime} - {workshop.endTime}
+                          </p>
+                          <p style={{ color: '#64748b', fontSize: '14px' }}>
+                            <FaUser style={{ marginRight: '8px' }} />
+                            {workshop.speaker}
+                          </p>
+                        </div>
+                        <div style={{ marginBottom: '16px' }}>
+                          <span
                             style={{
-                              background: '#059669',
-                              color: '#fff',
-                              padding: '10px 20px',
-                              borderRadius: 8,
-                              fontWeight: 600,
-                              fontSize: 15,
-                              marginTop: 8,
-                              cursor: 'pointer',
-                              alignSelf: 'flex-end',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 6
+                              background: workshop.status === 'upcoming' ? '#fef3c7' : '#dcfce7',
+                              color: workshop.status === 'upcoming' ? '#d97706' : '#16a34a',
+                              padding: '4px 8px',
+                              borderRadius: '999px',
+                              fontSize: '12px',
+                              fontWeight: '500'
                             }}
-                            aria-label={`Join ${w.title} workshop on ${w.date}`}
                           >
-                            <FaCheckCircle /> Join
+                            {workshop.status}
+                          </span>
+                          <span
+                            style={{
+                              background: workshop.type === 'live' ? '#dbeafe' : '#f3e8ff',
+                              color: workshop.type === 'live' ? '#1e40af' : '#7e22ce',
+                              padding: '4px 8px',
+                              borderRadius: '999px',
+                              fontSize: '12px',
+                              fontWeight: '500',
+                              marginLeft: '8px'
+                            }}
+                          >
+                            {workshop.type}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <button
+                            onClick={() => {
+                              setSelectedWorkshop(workshop);
+                              setShowWorkshopModal(true);
+                            }}
+                            style={{
+                              background: '#2563eb',
+                              color: '#fff',
+                              padding: '8px 16px',
+                              borderRadius: '8px',
+                              border: 'none',
+                              cursor: 'pointer',
+                              flex: 1
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => {
+                              setWorkshops(workshops.filter(w => w.id !== workshop.id));
+                              addNotification('Workshop deleted successfully', 'success');
+                            }}
+                            style={{
+                              background: '#dc2626',
+                              color: '#fff',
+                              padding: '8px 16px',
+                              borderRadius: '8px',
+                              border: 'none',
+                              cursor: 'pointer',
+                              flex: 1
+                            }}
+                          >
+                            Delete
                           </button>
                         </div>
-                      ))
-                    )}
+                      </div>
+                    ))}
                   </div>
-                </>
+                </div>
               )}
             </div>
           </section>
@@ -3599,6 +4151,578 @@ function SCADDashboard() {
           }
         `}
       </style>
+      {showInternshipDetails && selectedInternship && (
+        <div className="scad-modal-bg" onClick={() => setShowInternshipDetails(false)}>
+          <div className="scad-modal" onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ color: '#1e40af', fontSize: '24px', fontWeight: '600' }}>Internship Details</h2>
+              <button 
+                onClick={() => setShowInternshipDetails(false)}
+                style={{ 
+                  background: 'none', 
+                  border: 'none', 
+                  fontSize: '20px', 
+                  color: '#64748b',
+                  cursor: 'pointer'
+                }}
+              >
+                ×
+              </button>
+            </div>
+            
+            <div style={{ marginBottom: '24px' }}>
+              <h3 style={{ color: '#1e293b', fontSize: '20px', fontWeight: '600', marginBottom: '8px' }}>
+                {selectedInternship.title}
+              </h3>
+              <div style={{ color: '#475569', fontSize: '16px', marginBottom: '4px' }}>
+                <FaBuilding style={{ marginRight: '8px' }} />
+                {selectedInternship.companyName}
+              </div>
+            </div>
+
+            <div style={{ 
+              display: 'grid', 
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+              gap: '16px',
+              marginBottom: '24px'
+            }}>
+              <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px' }}>
+                <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Duration</div>
+                <div style={{ color: '#1e293b', fontSize: '16px', fontWeight: '500' }}>
+                  <FaCalendarAlt style={{ marginRight: '8px' }} />
+                  {selectedInternship.duration}
+                </div>
+              </div>
+
+              <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px' }}>
+                <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Location</div>
+                <div style={{ color: '#1e293b', fontSize: '16px', fontWeight: '500' }}>
+                  <FaMapMarkerAlt style={{ marginRight: '8px' }} />
+                  {selectedInternship.location}
+                </div>
+              </div>
+
+              <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px' }}>
+                <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Industry</div>
+                <div style={{ color: '#1e293b', fontSize: '16px', fontWeight: '500' }}>
+                  <FaBuilding style={{ marginRight: '8px' }} />
+                  {selectedInternship.industry}
+                </div>
+              </div>
+
+              <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px' }}>
+                <div style={{ color: '#64748b', fontSize: '14px', marginBottom: '4px' }}>Compensation</div>
+                <div style={{ color: '#1e293b', fontSize: '16px', fontWeight: '500' }}>
+                  <FaMoneyBillWave style={{ marginRight: '8px' }} />
+                  {selectedInternship.isPaid ? selectedInternship.salary : 'Unpaid'}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '24px' }}>
+              <h4 style={{ color: '#1e293b', fontSize: '18px', fontWeight: '600', marginBottom: '12px' }}>Description</h4>
+              <p style={{ color: '#475569', fontSize: '16px', lineHeight: '1.6' }}>
+                {selectedInternship.description}
+              </p>
+            </div>
+
+            {selectedInternship.requiredSkills && (
+              <div style={{ marginBottom: '24px' }}>
+                <h4 style={{ color: '#1e293b', fontSize: '18px', fontWeight: '600', marginBottom: '12px' }}>Required Skills</h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {selectedInternship.requiredSkills.map((skill, index) => (
+                    <span 
+                      key={index}
+                      style={{
+                        background: '#e0f2fe',
+                        color: '#0369a1',
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        fontSize: '14px',
+                        fontWeight: '500'
+                      }}
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+              <button 
+                className="scad-tab-btn"
+                style={{
+                  padding: '10px 20px',
+                  fontSize: '14px',
+                  background: '#f1f5f9',
+                  color: '#1e293b'
+                }}
+                onClick={() => setShowInternshipDetails(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Evaluation Modal */}
+      {showEvaluationModal && selectedReport && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: 'white',
+            padding: 24,
+            borderRadius: 12,
+            width: '80%',
+            maxWidth: 800,
+            maxHeight: '90vh',
+            overflowY: 'auto',
+            position: 'relative'
+          }}>
+            <button
+              onClick={() => setShowEvaluationModal(false)}
+              style={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                background: 'none',
+                border: 'none',
+                fontSize: 20,
+                cursor: 'pointer',
+                color: '#64748b'
+              }}
+            >
+              ×
+            </button>
+            
+            <h3 style={{ color: '#1e293b', marginBottom: 24, fontSize: 20 }}>Internship Evaluation Report</h3>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+              {/* Student Information */}
+              <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12 }}>
+                <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Student Information</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div>
+                    <span style={{ color: '#64748b', fontSize: 14 }}>Name:</span>
+                    <p style={{ color: '#1e293b', marginTop: 4 }}>{selectedReport.student}</p>
+                  </div>
+                  <div>
+                    <span style={{ color: '#64748b', fontSize: 14 }}>Major:</span>
+                    <p style={{ color: '#1e293b', marginTop: 4 }}>{selectedReport.major}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Company Information */}
+              <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12 }}>
+                <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Company Information</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div>
+                    <span style={{ color: '#64748b', fontSize: 14 }}>Company Name:</span>
+                    <p style={{ color: '#1e293b', marginTop: 4 }}>{selectedReport.companyName}</p>
+                  </div>
+                  <div>
+                    <span style={{ color: '#64748b', fontSize: 14 }}>Supervisor:</span>
+                    <p style={{ color: '#1e293b', marginTop: 4 }}>{selectedReport.supervisor}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Internship Duration */}
+              <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12, gridColumn: '1 / -1' }}>
+                <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Internship Duration</h4>
+                <div style={{ display: 'flex', gap: 24 }}>
+                  <div>
+                    <span style={{ color: '#64748b', fontSize: 14 }}>Start Date:</span>
+                    <p style={{ color: '#1e293b', marginTop: 4 }}>{selectedReport.startDate}</p>
+                  </div>
+                  <div>
+                    <span style={{ color: '#64748b', fontSize: 14 }}>End Date:</span>
+                    <p style={{ color: '#1e293b', marginTop: 4 }}>{selectedReport.endDate}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Report Status */}
+              <div style={{ background: '#f8fafc', padding: 20, borderRadius: 12, gridColumn: '1 / -1' }}>
+                <h4 style={{ color: '#2563eb', marginBottom: 16, fontSize: 16 }}>Report Status</h4>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{
+                    padding: '4px 12px',
+                    borderRadius: 12,
+                    fontSize: 14,
+                    fontWeight: 500,
+                    background: selectedReport.status === 'Accepted' ? '#dcfce7' : 
+                              selectedReport.status === 'Pending' ? '#fef9c3' :
+                              selectedReport.status === 'Flagged' ? '#fee2e2' : '#f1f5f9',
+                    color: selectedReport.status === 'Accepted' ? '#059669' :
+                          selectedReport.status === 'Pending' ? '#854d0e' :
+                          selectedReport.status === 'Flagged' ? '#dc2626' : '#64748b'
+                  }}>
+                    {selectedReport.status}
+                  </div>
+                  {selectedReport.clarification && (
+                    <p style={{ color: '#64748b', fontSize: 14, marginLeft: 8 }}>
+                      {selectedReport.clarification}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Workshop Modal */}
+      {showWorkshopModal && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1000
+          }}
+          onClick={() => setShowWorkshopModal(false)}
+        >
+          <div
+            style={{
+              background: '#fff',
+              padding: '24px',
+              borderRadius: '12px',
+              width: '90%',
+              maxWidth: '600px',
+              maxHeight: '90vh',
+              overflow: 'auto'
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h3 style={{ color: '#1e293b', fontSize: '20px', marginBottom: '20px' }}>
+              {selectedWorkshop ? 'Edit Workshop' : 'Create Workshop'}
+            </h3>
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              if (selectedWorkshop) {
+                setWorkshops(workshops.map(w => w.id === selectedWorkshop.id ? { ...w, ...workshopForm } : w));
+                addNotification('Workshop updated successfully', 'success');
+              } else {
+                setWorkshops([...workshops, { ...workshopForm, id: Date.now() }]);
+                addNotification('Workshop created successfully', 'success');
+              }
+              setShowWorkshopModal(false);
+              setSelectedWorkshop(null);
+              setWorkshopForm({
+                title: '',
+                startDate: '',
+                endDate: '',
+                startTime: '',
+                endTime: '',
+                description: '',
+                speaker: '',
+                speakerBio: '',
+                agenda: [''],
+                type: 'live',
+                status: 'upcoming',
+                meetingLink: '',
+                recordingUrl: null,
+                startsIn: 30
+              });
+            }}>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Workshop Title</label>
+                <input
+                  type="text"
+                  value={workshopForm.title}
+                  onChange={e => setWorkshopForm(prev => ({ ...prev, title: e.target.value }))}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    fontSize: '14px'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Description</label>
+                <textarea
+                  value={workshopForm.description}
+                  onChange={e => setWorkshopForm(prev => ({ ...prev, description: e.target.value }))}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    minHeight: '100px',
+                    fontSize: '14px'
+                  }}
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Start Date</label>
+                  <input
+                    type="date"
+                    value={workshopForm.startDate}
+                    onChange={e => setWorkshopForm(prev => ({ ...prev, startDate: e.target.value }))}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '14px'
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>End Date</label>
+                  <input
+                    type="date"
+                    value={workshopForm.endDate}
+                    onChange={e => setWorkshopForm(prev => ({ ...prev, endDate: e.target.value }))}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '14px'
+                    }}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Start Time</label>
+                  <input
+                    type="time"
+                    value={workshopForm.startTime}
+                    onChange={e => setWorkshopForm(prev => ({ ...prev, startTime: e.target.value }))}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '14px'
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>End Time</label>
+                  <input
+                    type="time"
+                    value={workshopForm.endTime}
+                    onChange={e => setWorkshopForm(prev => ({ ...prev, endTime: e.target.value }))}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '14px'
+                    }}
+                  />
+                </div>
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Speaker Name</label>
+                <input
+                  type="text"
+                  value={workshopForm.speaker}
+                  onChange={e => setWorkshopForm(prev => ({ ...prev, speaker: e.target.value }))}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    fontSize: '14px'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Speaker Bio</label>
+                <textarea
+                  value={workshopForm.speakerBio}
+                  onChange={e => setWorkshopForm(prev => ({ ...prev, speakerBio: e.target.value }))}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    minHeight: '80px',
+                    fontSize: '14px'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Workshop Type</label>
+                <select
+                  value={workshopForm.type}
+                  onChange={e => setWorkshopForm(prev => ({ ...prev, type: e.target.value }))}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    fontSize: '14px'
+                  }}
+                >
+                  <option value="live">Live</option>
+                  <option value="recorded">Recorded</option>
+                </select>
+              </div>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#475569' }}>Meeting Link</label>
+                <input
+                  type="url"
+                  value={workshopForm.meetingLink}
+                  onChange={e => setWorkshopForm(prev => ({ ...prev, meetingLink: e.target.value }))}
+                  required={workshopForm.type === 'live'}
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    fontSize: '14px'
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <label style={{ color: '#475569' }}>Agenda Items</label>
+                  <button
+                    type="button"
+                    onClick={() => setWorkshopForm(prev => ({ ...prev, agenda: [...prev.agenda, ''] }))}
+                    style={{
+                      background: '#2563eb',
+                      color: '#fff',
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: '14px'
+                    }}
+                  >
+                    Add Item
+                  </button>
+                </div>
+                {workshopForm.agenda.map((item, index) => (
+                  <div key={index} style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                    <input
+                      type="text"
+                      value={item}
+                      onChange={e => {
+                        const newAgenda = [...workshopForm.agenda];
+                        newAgenda[index] = e.target.value;
+                        setWorkshopForm(prev => ({ ...prev, agenda: newAgenda }));
+                      }}
+                      required
+                      placeholder={`Agenda item ${index + 1}`}
+                      style={{
+                        flex: 1,
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '14px'
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newAgenda = workshopForm.agenda.filter((_, i) => i !== index);
+                        setWorkshopForm(prev => ({ ...prev, agenda: newAgenda }));
+                      }}
+                      style={{
+                        background: '#dc2626',
+                        color: '#fff',
+                        padding: '8px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        cursor: 'pointer',
+                        fontSize: '14px'
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowWorkshopModal(false);
+                    setSelectedWorkshop(null);
+                    setWorkshopForm({
+                      title: '',
+                      startDate: '',
+                      endDate: '',
+                      startTime: '',
+                      endTime: '',
+                      description: '',
+                      speaker: '',
+                      speakerBio: '',
+                      agenda: [''],
+                      type: 'live',
+                      status: 'upcoming',
+                      meetingLink: '',
+                      recordingUrl: null,
+                      startsIn: 30
+                    });
+                  }}
+                  style={{
+                    padding: '10px 20px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    background: '#f8fafc',
+                    color: '#475569',
+                    cursor: 'pointer',
+                    fontSize: '14px'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 20px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: '#2563eb',
+                    color: '#fff',
+                    cursor: 'pointer',
+                    fontSize: '14px'
+                  }}
+                >
+                  {selectedWorkshop ? 'Update Workshop' : 'Create Workshop'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }
