@@ -1,4 +1,4 @@
-  import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { FaUserTie, FaUserGraduate, FaFileAlt, FaCalendarAlt, FaChartBar, FaCheckCircle, FaTimesCircle, FaEnvelope, FaDownload, FaInfoCircle, FaPlus, FaClock, FaBuilding, FaSearch, FaBookmark, FaHistory, FaUsers, FaGraduationCap, FaClipboardCheck, FaBriefcase, FaChartLine } from 'react-icons/fa';
 import scadLogo from '../assets/scad logo.png';
 import slimProfile from '../assets/Slim.jpeg';
@@ -92,7 +92,7 @@ function FacultyDashboard() {
   const [showStudentDetails, setShowStudentDetails] = useState(null);
   const [showReportDetails, setShowReportDetails] = useState(null);
   const [showCompanyDetails, setShowCompanyDetails] = useState(null);
-  const [notification, setNotification] = useState('');
+  const [notifications, setNotifications] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [majorFilter, setMajorFilter] = useState('');
@@ -141,21 +141,29 @@ function FacultyDashboard() {
   // Handlers
   const handleEvaluateReport = (reportId, evaluation) => {
     setReports(reports.map(r => r.id === reportId ? { ...r, evaluation } : r));
-    setNotification(`Report evaluation submitted: ${evaluation}`);
+    handleNotification(`Report evaluation submitted: ${evaluation}`, 'success');
   };
 
   const handleApproveReport = (reportId) => {
     setReports(reports.map(r => r.id === reportId ? { ...r, status: 'Accepted', evaluation: 'Accepted' } : r));
-    setNotification('Report accepted successfully!');
+    handleNotification('Report accepted successfully!', 'success');
   };
 
   const handleRejectReport = (reportId) => {
+    if (!comment.trim()) {
+      handleNotification('Please provide a reason before proceeding.', 'error');
+      return;
+    }
     setCommentReport({ id: reportId, action: 'reject' });
     setComment('');
     setShowCommentModal(true);
   };
 
   const handleFlagReport = (reportId) => {
+    if (!comment.trim()) {
+      handleNotification('Please provide a reason before proceeding.', 'error');
+      return;
+    }
     setCommentReport({ id: reportId, action: 'flag' });
     setComment('');
     setShowCommentModal(true);
@@ -163,7 +171,7 @@ function FacultyDashboard() {
 
   const handleCommentSubmit = () => {
     if (!comment.trim()) {
-      setNotification('Please provide a reason before proceeding.');
+      handleNotification('Please provide a reason before proceeding.', 'error');
       return;
     }
 
@@ -179,7 +187,7 @@ function FacultyDashboard() {
       return r;
     }));
 
-    setNotification(`Report ${commentReport.action === 'reject' ? 'rejected' : 'flagged'} with reason.`);
+    handleNotification(`Report ${commentReport.action === 'reject' ? 'rejected' : 'flagged'} with reason.`, 'success');
     setShowCommentModal(false);
     setCommentReport(null);
     setComment('');
@@ -265,7 +273,7 @@ function FacultyDashboard() {
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
 
-    setNotification('📊 Statistics report downloaded!');
+    handleNotification('📊 Statistics report downloaded!', 'success');
   };
 
   // Filtered data
@@ -679,13 +687,21 @@ function FacultyDashboard() {
               borderRadius: '8px',
               marginBottom: '16px'
             }}>
-              <strong>Company:</strong> {showReportDetails.company}<br />
-              <strong>Submission Date:</strong> {showReportDetails.submissionDate}<br />
-              <strong>Status:</strong> {showReportDetails.status}
-            </div>
-            <div style={{ marginBottom: '16px' }}>
-              <h4 style={{ color: '#1e40af', marginBottom: '8px' }}>Project Details</h4>
-              <p style={{ color: '#475569', lineHeight: '1.6' }}>{showReportDetails.details}</p>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Company:</strong> {showReportDetails.company}
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Company Supervisor:</strong> {showReportDetails.supervisor}
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Internship Period:</strong> {showReportDetails.startDate} - {showReportDetails.endDate}
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Submission Date:</strong> {showReportDetails.submissionDate}
+              </div>
+              <div>
+                <strong>Status:</strong> {showReportDetails.status}
+              </div>
             </div>
             {showReportDetails.comment && (
               <div style={{
@@ -824,6 +840,40 @@ function FacultyDashboard() {
         </div>
       </div>
     );
+  };
+
+  // Add notification handler
+  const handleNotification = (message, type = 'info') => {
+    const id = Date.now();
+    setNotifications(prev => [...prev, {
+      id,
+      type,
+      message,
+      date: new Date().toLocaleString()
+    }]);
+
+    // Automatically dismiss notification after 5 seconds
+    setTimeout(() => {
+      handleDismissNotification(id);
+    }, 5000);
+  };
+
+  // Update all notification calls to use handleNotification
+  const handleEvaluationSubmit = (evaluation) => {
+    handleNotification(`Report evaluation submitted: ${evaluation}`, 'success');
+  };
+
+  const handleAcceptReport = () => {
+    handleNotification('Report accepted successfully!', 'success');
+  };
+
+  const handleDownloadStatistics = () => {
+    handleNotification('📊 Statistics report downloaded!', 'success');
+  };
+
+  // Add handleDismissNotification function
+  const handleDismissNotification = (id) => {
+    setNotifications(prev => prev.filter(notification => notification.id !== id));
   };
 
   return (
@@ -1141,12 +1191,12 @@ function FacultyDashboard() {
                               <span>{report.company}</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
-                              <FaCalendarAlt style={{ color: '#64748b', fontSize: '16px' }} />
-                              <span>{report.submissionDate ? `Submitted: ${report.submissionDate}` : 'Not submitted yet'}</span>
+                              <FaUserTie style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>Supervisor: {report.supervisor}</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
-                              <FaUserTie style={{ color: '#64748b', fontSize: '16px' }} />
-                              <span>{report.supervisor}</span>
+                              <FaCalendarAlt style={{ color: '#64748b', fontSize: '16px' }} />
+                              <span>Period: {report.startDate} - {report.endDate}</span>
                             </div>
                           </div>
 
@@ -1508,6 +1558,10 @@ function FacultyDashboard() {
                           <span style={{ fontWeight: '600', color: '#059669' }}>{statistics.submittedReports}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Average Review Time</span>
+                          <span style={{ fontWeight: '600', color: '#2563eb' }}>{averageReviewTime}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span style={{ color: '#64748b', fontSize: '14px' }}>Average Rating</span>
                           <span style={{ fontWeight: '600', color: '#1e293b' }}>{statistics.averageRating}/5.0</span>
                         </div>
@@ -1541,6 +1595,10 @@ function FacultyDashboard() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span style={{ color: '#64748b', fontSize: '14px' }}>Average Company Rating</span>
                           <span style={{ fontWeight: '600', color: '#1e293b' }}>{statistics.averageRating}/5.0</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: '#64748b', fontSize: '14px' }}>Top Company by Internships</span>
+                          <span style={{ fontWeight: '600', color: '#2563eb' }}>{topCompaniesByInternships[0].name} ({topCompaniesByInternships[0].totalInterns})</span>
                         </div>
                       </div>
                     </div>
@@ -1705,6 +1763,42 @@ function FacultyDashboard() {
                           ))}
                         </div>
                       </div>
+
+                      {/* Top Companies by Internship Count */}
+                      <div>
+                        <h4 style={{
+                          fontSize: '16px',
+                          fontWeight: '600',
+                          color: '#1e293b',
+                          marginBottom: '16px'
+                        }}>
+                          Top Companies by Internship Count
+                        </h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          {topCompaniesByInternships.map(company => (
+                            <div key={company.id} style={{
+                              background: '#f8fafc',
+                              padding: '12px',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center'
+                            }}>
+                              <span style={{ color: '#64748b', fontSize: '14px' }}>{company.name}</span>
+                              <span style={{ 
+                                background: '#dbeafe',
+                                color: '#2563eb',
+                                padding: '4px 12px',
+                                borderRadius: '20px',
+                                fontSize: '14px',
+                                fontWeight: '600'
+                              }}>
+                                {company.totalInterns} internships
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </>
@@ -1713,11 +1807,53 @@ function FacultyDashboard() {
           </section>
         </div>
 
-        {/* Notification */}
-        {notification && (
-          <div style={styles.toast}>
-            <FaInfoCircle style={{ fontSize: '16px' }} />
-            {notification}
+        {/* Replace NotificationContainer with a custom notification system */}
+        {notifications.length > 0 && (
+          <div style={{
+            position: 'fixed',
+            top: '20px',
+            right: '20px',
+            zIndex: 1000,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px'
+          }}>
+            {notifications.map(notification => (
+              <div
+                key={notification.id}
+                style={{
+                  background: notification.type === 'success' ? '#dcfce7' : 
+                             notification.type === 'error' ? '#fee2e2' : '#dbeafe',
+                  color: notification.type === 'success' ? '#059669' :
+                         notification.type === 'error' ? '#dc2626' : '#2563eb',
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  animation: 'slideIn 0.3s ease'
+                }}
+              >
+                {notification.type === 'success' && <FaCheckCircle />}
+                {notification.type === 'error' && <FaTimesCircle />}
+                {notification.type === 'info' && <FaInfoCircle />}
+                <span>{notification.message}</span>
+                <button
+                  onClick={() => handleDismissNotification(notification.id)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'inherit',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    marginLeft: '10px'
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
           </div>
         )}
       </div>
