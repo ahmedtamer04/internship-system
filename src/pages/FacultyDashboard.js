@@ -150,20 +150,12 @@ function FacultyDashboard() {
   };
 
   const handleRejectReport = (reportId) => {
-    if (!comment.trim()) {
-      handleNotification('Please provide a reason before proceeding.', 'error');
-      return;
-    }
     setCommentReport({ id: reportId, action: 'reject' });
     setComment('');
     setShowCommentModal(true);
   };
 
   const handleFlagReport = (reportId) => {
-    if (!comment.trim()) {
-      handleNotification('Please provide a reason before proceeding.', 'error');
-      return;
-    }
     setCommentReport({ id: reportId, action: 'flag' });
     setComment('');
     setShowCommentModal(true);
@@ -787,6 +779,13 @@ function FacultyDashboard() {
           <h3 style={{ margin: '0 0 20px 0', color: '#1e40af' }}>
             {commentReport.action === 'reject' ? 'Reject Report' : 'Flag Report'}
           </h3>
+          <p style={{ 
+            color: '#64748b', 
+            marginBottom: '16px',
+            fontSize: '14px'
+          }}>
+            Please provide a reason for {commentReport.action === 'reject' ? 'rejecting' : 'flagging'} this report.
+          </p>
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
@@ -798,7 +797,9 @@ function FacultyDashboard() {
               borderRadius: '8px',
               border: '1px solid #e2e8f0',
               marginBottom: '20px',
-              resize: 'vertical'
+              resize: 'vertical',
+              fontSize: '14px',
+              fontFamily: 'inherit'
             }}
           />
           <div style={{
@@ -818,7 +819,9 @@ function FacultyDashboard() {
                 color: '#475569',
                 border: 'none',
                 borderRadius: '8px',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: '500'
               }}
             >
               Cancel
@@ -831,10 +834,108 @@ function FacultyDashboard() {
                 color: '#fff',
                 border: 'none',
                 borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}
+            >
+              {commentReport.action === 'reject' ? 'Reject Report' : 'Flag Report'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderCompanyDetailsModal = () => {
+    if (!showCompanyDetails) return null;
+
+    return (
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'rgba(0, 0, 0, 0.5)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000
+      }}>
+        <div style={{
+          background: '#fff',
+          borderRadius: '12px',
+          padding: '24px',
+          width: '90%',
+          maxWidth: '600px',
+          maxHeight: '90vh',
+          overflowY: 'auto'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '20px'
+          }}>
+            <h2 style={{ margin: 0, color: '#1e40af' }}>Company Details</h2>
+            <button
+              onClick={() => setShowCompanyDetails(null)}
+              style={{
+                background: 'none',
+                border: 'none',
+                fontSize: '20px',
+                cursor: 'pointer',
+                color: '#64748b'
+              }}
+            >
+              ×
+            </button>
+          </div>
+
+          <div style={{ marginBottom: '20px' }}>
+            <h3 style={{ color: '#1e40af', marginBottom: '8px' }}>{showCompanyDetails.name}</h3>
+            <div style={{
+              padding: '12px',
+              background: '#f8fafc',
+              borderRadius: '8px',
+              marginBottom: '16px'
+            }}>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Industry:</strong> {showCompanyDetails.industry}
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Status:</strong> {showCompanyDetails.status}
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Total Interns:</strong> {showCompanyDetails.totalInterns}
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>Current Interns:</strong> {showCompanyDetails.currentInterns}
+              </div>
+              <div>
+                <strong>Rating:</strong> {showCompanyDetails.rating}/5.0
+              </div>
+            </div>
+          </div>
+
+          <div style={{
+            display: 'flex',
+            gap: '12px',
+            justifyContent: 'flex-end'
+          }}>
+            <button
+              onClick={() => setShowCompanyDetails(null)}
+              style={{
+                padding: '10px 20px',
+                background: '#f1f5f9',
+                color: '#475569',
+                border: 'none',
+                borderRadius: '8px',
                 cursor: 'pointer'
               }}
             >
-              {commentReport.action === 'reject' ? 'Reject' : 'Flag'}
+              Close
             </button>
           </div>
         </div>
@@ -1857,8 +1958,9 @@ function FacultyDashboard() {
           </div>
         )}
       </div>
-      {renderCommentModal()}
       {renderReportDetailsModal()}
+      {renderCommentModal()}
+      {renderCompanyDetailsModal()}
     </>
   );
 }
